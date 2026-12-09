@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Official season leaderboards, Sunday recaps, player profiles, shot heatmaps, and head-to-head stats for the Sunday Goalty World Championships." />
+  <title>Sunday Goalty World Championships — League Stats</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="site-shell">
+    <header class="site-header">
+      <div id="brand-home" class="brand-wrap" title="Return to Season Leaderboard">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+            <path d="M4 20V11a8 8 0 0 1 16 0v9" />
+            <line x1="2" y1="20" x2="22" y2="20" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Sunday Goalty <span>WC</span></h1>
+          <span class="brand-sub">World Championships · Official Stats</span>
+        </div>
+      </div>
+
+      <div class="header-center">
+        <div id="season-switcher" class="nav-pills" role="group" aria-label="Select season"></div>
+        <nav class="nav-pills" aria-label="Primary navigation">
+          <button type="button" class="nav-btn active" data-nav="leaderboard">Leaderboard</button>
+          <button type="button" class="nav-btn" data-nav="weeks">Weekly Recaps</button>
+          <button type="button" class="nav-btn" data-nav="player">Players</button>
+          <button type="button" class="nav-btn" data-nav="records">Records &amp; Compare</button>
+          <button type="button" class="nav-btn" data-nav="teams">Team Builder</button>
+        </nav>
+      </div>
+
+      <div class="header-right">
+        <button id="btn-theme" type="button" class="btn">Light Mode</button>
+      </div>
+    </header>
+
+    <main id="app-content" style="display:flex; flex-direction:column; gap:16px;"></main>
+
+    <footer class="site-footer">
+      <span><strong>Sunday Goalty World Championships</strong> · Read-Only Public Stats Portal</span>
+      <span>Powered by Goalty Studio · Mod +/- = G + A + BLK − Drops − TA − Stalls − 0.5×TA_GS</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
