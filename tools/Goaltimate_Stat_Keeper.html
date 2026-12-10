@@ -1599,7 +1599,7 @@
                   <th data-sort="totalBlocks" class="sortable" title="Field + Goal-Shot Blocks">BLK<span class="sort-arrow"></span></th>
                   <th data-sort="totalTO" class="sortable" title="Drops + Throwaways + TA GS + Stalls">TO<span class="sort-arrow"></span></th>
                   <th data-sort="toPlusMinus" class="sortable" title="G + A + BLK - TO">TO +/-<span class="sort-arrow"></span></th>
-                  <th data-sort="modPlusMinus" class="sortable" style="color:var(--team-a-bright);" title="G + A + BLK - Drops - TA - Stalls - (0.5 * TA_GS)">Mod +/-<span class="sort-arrow"></span></th>
+                  <th data-sort="modPlusMinus" class="sortable" style="color:var(--team-a-bright);" title="G + A + BLK + (0.5 * BLK_GS) - Drops - TA - Stalls - (0.5 * TA_GS)">Mod +/-<span class="sort-arrow"></span></th>
                   <th data-sort="shotNum" class="sortable" title="A / (A + TA_GS)">Shot %<span class="sort-arrow"></span></th>
                 </tr>
               </thead>
@@ -2056,7 +2056,7 @@
       const totalBlocks = r.block + r.blockGS;
       const totalTO = r.drop + r.throwaway + r.taGS + r.stall;
       const toPlusMinus = goals + r.assist + totalBlocks - totalTO;
-      const modPlusMinus = goals + r.assist + totalBlocks - r.drop - r.throwaway - r.stall - (r.taGS * 0.5);
+      const modPlusMinus = goals + r.assist + r.block + (r.blockGS * 0.5) - r.drop - r.throwaway - r.stall - (r.taGS * 0.5);
       const denom = r.assist + r.taGS;
       const shotNum = denom > 0 ? Math.round((r.assist / denom) * 100) : -1;
       const shotPct = denom > 0 ? `${shotNum}%` : '–';

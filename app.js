@@ -160,7 +160,7 @@
     const totalBlocks = r.block + r.blockGS;
     const totalTO = r.drop + r.throwaway + r.taGS + r.stall;
     const toPlusMinus = goals + r.assist + totalBlocks - totalTO;
-    const modPlusMinus = goals + r.assist + totalBlocks - r.drop - r.throwaway - r.stall - (r.taGS * 0.5);
+    const modPlusMinus = goals + r.assist + r.block + (r.blockGS * 0.5) - r.drop - r.throwaway - r.stall - (r.taGS * 0.5);
     const denom = r.assist + r.taGS;
     const shotNum = denom > 0 ? Math.round((r.assist / denom) * 100) : -1;
     const shotPct = denom > 0 ? `${shotNum}%` : '–';
@@ -611,7 +611,7 @@
                 ${th('totalBlocks', perNight ? 'BLK/D' : 'BLK', 'Field + Goal-Shot Blocks')}
                 ${th('totalTO', perNight ? 'TO/D' : 'TO', 'Total Turnovers')}
                 ${th('toPlusMinus', perNight ? 'TO±/D' : 'TO +/-', 'G + A + BLK - TO')}
-                ${th('modPlusMinus', perNight ? 'Mod±/D' : 'Mod +/-', 'G + A + BLK - Drops - TA - Stalls - 0.5*TA_GS')}
+                ${th('modPlusMinus', perNight ? 'Mod±/D' : 'Mod +/-', 'G + A + BLK + 0.5*BLK_GS - Drops - TA - Stalls - 0.5*TA_GS')}
                 ${th('shotNum', 'Shooting %', 'A / (A + TA_GS)')}
               </tr>
             </thead>
