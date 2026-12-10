@@ -1879,7 +1879,7 @@
   function getPlayerTbRating(p) {
     if (p.isGuest) return p.guestRating ?? 1.0;
     if (!p.gamesPlayed || p.gamesPlayed <= 0) return 0;
-    return (p.goals + p.assist + (p.totalBlocks * 0.5)) / p.gamesPlayed;
+    return p.modPlusMinus / p.gamesPlayed;
   }
 
   function generateFairTeams(roster) {
@@ -1965,9 +1965,9 @@
         <div>
           <div class="eyebrow c-cyan">Loose-Balance Matchmaker · ${seriesList.length ? `${activeSeason} Ratings` : '2026 Ratings'}</div>
           <h2 class="view-title">Sunday Fair-Team Generator</h2>
-          <div class="view-sub">Balanced using <strong>(Goals + Assists + 0.5 × Blocks) per Game</strong>. Click <strong>Shuffle Fair Teams</strong> to browse fresh, even lineups.</div>
+          <div class="view-sub">Balanced using <strong>Points per Game (Pts / GP)</strong>. Click <strong>Shuffle Fair Teams</strong> to browse fresh, even lineups.</div>
         </div>
-        <span class="badge-chip b-cyan">Formula: (G + A + 0.5×BLK) / GP</span>
+        <span class="badge-chip b-cyan">Formula: Pts / GP</span>
       </div>
 
       <section class="panel">
