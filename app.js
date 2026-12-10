@@ -14,6 +14,7 @@
   let searchQuery = '';
   let sortCol = 'seriesWinPct';
   let sortDir = 'desc';
+  let lbMobileAllCols = false;
 
   let selectedWeekId = null;
   let weekTeamFilter = 'ALL'; // 'ALL' | 'Dark' | 'Light'
@@ -510,9 +511,9 @@
       return (valForSort(a, sortCol) - valForSort(b, sortCol)) * dir || b.modPlusMinus - a.modPlusMinus;
     });
 
-    const th = (key, label, title = '') => {
+    const th = (key, label, title = '', extraCls = '') => {
       const isS = sortCol === key;
-      return `<th class="sortable ${isS ? 'sorted' : ''}" data-sort="${key}" title="${esc(title)}">${label}<span class="sort-arrow">${isS ? (sortDir === 'asc' ? '▲' : '▼') : ''}</span></th>`;
+      return `<th class="sortable ${isS ? 'sorted' : ''} ${extraCls}" data-sort="${key}" title="${esc(title)}">${label}<span class="sort-arrow">${isS ? (sortDir === 'asc' ? '▲' : '▼') : ''}</span></th>`;
     };
 
     const totalGames = seriesList.reduce((acc, s) => acc + (s.teams?.A?.wins || 0) + (s.teams?.B?.wins || 0), 0);
@@ -604,32 +605,33 @@
               <button type="button" class="seg-btn ${minGP === 25 ? 'active' : ''}" data-min-gp="25">25+ GP</button>
             </div>
           </div>
-          <div class="toolbar-group">
-            <span class="eyebrow">Click any player for full profile</span>
+          <div class="toolbar-group toolbar-right">
+            <span class="eyebrow desktop-only-hint">Click any player for full profile</span>
             <div class="seg-bar">
               <button type="button" class="seg-btn ${!perNight ? 'active' : ''}" data-stat-mode="TOTALS">Season Totals</button>
               <button type="button" class="seg-btn ${perNight ? 'active' : ''}" data-stat-mode="PER_NIGHT">Per Day Avg</button>
             </div>
+            <button type="button" id="btn-lb-cols" class="btn mobile-only-btn">${lbMobileAllCols ? 'Compact' : 'All Stats'}</button>
           </div>
         </div>
 
         <div class="table-wrap">
-          <table class="data-table">
+          <table class="data-table lb-table ${lbMobileAllCols ? 'show-all-cols' : ''}">
             <thead>
               <tr>
-                <th class="left" style="width:54px;">#</th>
+                <th class="left col-rank" style="width:54px;">#</th>
                 <th class="left sticky-col col-divider sortable ${sortCol === 'name' ? 'sorted' : ''}" data-sort="name">Player<span class="sort-arrow">${sortCol === 'name' ? (sortDir === 'asc' ? '▲' : '▼') : ''}</span></th>
-                ${th('gamesPlayed', 'GP', 'Individual Games Played')}
-                ${th('gameWinPct', 'Game W%', 'Individual Game Win Percentage')}
+                ${th('gamesPlayed', 'GP', 'Individual Games Played', 'col-extra')}
+                ${th('gameWinPct', 'Game W%', 'Individual Game Win Percentage', 'col-extra')}
                 ${th('seriesWinPct', 'Series W%', 'Series Win Percentage')}
-                ${has2Pt ? th('pts', perNight ? 'PTS/D' : 'PTS', 'Points') : ''}
+                ${has2Pt ? th('pts', perNight ? 'PTS/D' : 'PTS', 'Points', 'col-extra') : ''}
                 ${th('goals', perNight ? 'G/D' : 'G', 'Goals')}
                 ${th('assist', perNight ? 'A/D' : 'A', 'Assists')}
                 ${th('totalBlocks', perNight ? 'BLK/D' : 'BLK', 'Field + Goal-Shot Blocks')}
-                ${th('totalTO', perNight ? 'TO/D' : 'TO', 'Total Turnovers')}
-                ${th('toPlusMinus', perNight ? 'TO±/D' : 'TO +/-', 'G + A + BLK - TO')}
+                ${th('totalTO', perNight ? 'TO/D' : 'TO', 'Total Turnovers', 'col-extra')}
+                ${th('toPlusMinus', perNight ? 'TO±/D' : 'TO +/-', 'G + A + BLK - TO', 'col-extra')}
                 ${th('modPlusMinus', perNight ? 'Mod±/D' : 'Mod +/-', '2G + 2A + 2BLK + 0.5*BLK_GS - Drops - 0.5*TA - 0.5*Stalls - 0.25*TA_GS')}
-                ${th('shotNum', 'Shooting %', 'A / (A + TA_GS)')}
+                ${th('shotNum', 'Shooting %', 'A / (A + TA_GS)', 'col-extra')}
               </tr>
             </thead>
             <tbody>
@@ -640,24 +642,24 @@
                 const modPM = perNight ? p.modPlusMinus / div : p.modPlusMinus;
                 return `
                   <tr>
-                    <td class="left mono c-muted">${idx + 1}</td>
+                    <td class="left mono c-muted col-rank">${idx + 1}</td>
                     <td class="left sticky-col col-divider">
                       <button type="button" class="player-link-btn" onclick="_sgwcOpenPlayer('${esc(p.name)}')">
                         ${esc(p.name)}
                         ${p.streak ? `<span class="streak-pill ${p.streak.type === 'hot' ? 'streak-hot' : 'streak-cold'}" title="${esc(p.streak.detail)}">${esc(p.streak.short)}</span>` : ''}
                       </button>
                     </td>
-                    <td class="mono">${p.gamesPlayed}</td>
-                    <td class="mono" title="${p.gameWins}W / ${p.gamesPlayed}G" style="font-weight:800;">${p.gameWinPct >= 0 ? p.gameWinPct + '%' : '–'}</td>
+                    <td class="mono col-extra">${p.gamesPlayed}</td>
+                    <td class="mono col-extra" title="${p.gameWins}W / ${p.gamesPlayed}G" style="font-weight:800;">${p.gameWinPct >= 0 ? p.gameWinPct + '%' : '–'}</td>
                     <td class="mono" title="${p.seriesWins}W / ${p.seriesPlayed}S" style="font-weight:800;">${p.seriesWinPct >= 0 ? p.seriesWinPct + '%' : '–'}</td>
-                    ${has2Pt ? `<td class="mono" style="font-weight:800;">${dVal(p.pts)}</td>` : ''}
+                    ${has2Pt ? `<td class="mono col-extra" style="font-weight:800;">${dVal(p.pts)}</td>` : ''}
                     <td class="mono" style="font-weight:800;">${dVal(p.goals)}</td>
                     <td class="mono">${dVal(p.assist)}</td>
                     <td class="mono" title="Field: ${p.block}, GS: ${p.blockGS}">${dVal(p.totalBlocks)}</td>
-                    <td class="mono" title="Drop: ${p.drop}, TA: ${p.throwaway}, TA-GS: ${p.taGS}, Stall: ${p.stall}">${dVal(p.totalTO)}</td>
-                    <td class="mono ${signedTxtClass(toPM)}" style="font-weight:700;">${fmtSigned(toPM)}</td>
+                    <td class="mono col-extra" title="Drop: ${p.drop}, TA: ${p.throwaway}, TA-GS: ${p.taGS}, Stall: ${p.stall}">${dVal(p.totalTO)}</td>
+                    <td class="mono col-extra ${signedTxtClass(toPM)}" style="font-weight:700;">${fmtSigned(toPM)}</td>
                     <td><span class="${pmClass(modPM)}">${fmtSigned(modPM)}</span></td>
-                    <td class="mono">${p.shotNum >= 0 ? p.shotPct : '<span class="c-muted">–</span>'}</td>
+                    <td class="mono col-extra">${p.shotNum >= 0 ? p.shotPct : '<span class="c-muted">–</span>'}</td>
                   </tr>
                 `;
               }).join('') : `
@@ -677,6 +679,7 @@
     wireYouTubeFacades(container);
     document.querySelectorAll('[data-stat-mode]').forEach((b) => b.addEventListener('click', () => { statMode = b.dataset.statMode; render(); }));
     document.querySelectorAll('[data-min-gp]').forEach((b) => b.addEventListener('click', () => { minGP = Number(b.dataset.minGp); render(); }));
+    document.getElementById('btn-lb-cols')?.addEventListener('click', () => { lbMobileAllCols = !lbMobileAllCols; render(); });
     document.getElementById('lb-search').addEventListener('input', (e) => { searchQuery = e.target.value; render(); document.getElementById('lb-search')?.focus(); });
     document.querySelectorAll('th.sortable').forEach((thEl) => thEl.addEventListener('click', () => {
       const k = thEl.dataset.sort;
