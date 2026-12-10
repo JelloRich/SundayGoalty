@@ -3,7 +3,7 @@
    Read-only static portal powered by league_data.json (+ Goalty Studio JSON)
    ========================================================================= */
 (function () {
-  const THEME_KEY = 'sgwc_theme_v1';
+  const THEME_KEY = 'sgwc_theme_v2';
   const STAT_PTS = { goal1: 1, goal2: 2 };
 
   let DATA = null;
@@ -46,6 +46,12 @@
   const fmtSigned = (n) => {
     const v = Math.abs(n) < 0.005 ? 0 : (Number.isInteger(n) ? n : Number(n.toFixed(2)));
     return v > 0 ? `+${v}` : `${v}`;
+  };
+  const roundQuarter = (n) => Math.round(n * 4) / 4;
+  const fmtPts = (n) => {
+    const v = roundQuarter(n);
+    const clean = Math.abs(v) < 0.005 ? 0 : v;
+    return Number.isInteger(clean) ? String(clean) : String(Number(clean.toFixed(2)));
   };
   const fmtDec = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
   const pmClass = (n) => (n > 0 ? 'pm-pill pm-pos' : (n < 0 ? 'pm-pill pm-neg' : 'pm-pill pm-zero'));
@@ -161,7 +167,8 @@
     const totalBlocks = r.block + r.blockGS;
     const totalTO = r.drop + r.throwaway + r.taGS + r.stall;
     const toPlusMinus = goals + r.assist + totalBlocks - totalTO;
-    const modPlusMinus = (goals * 2) + (r.assist * 2) + (r.block * 2) + (r.blockGS * 0.5) - r.drop - (r.throwaway * 0.5) - (r.stall * 0.5) - (r.taGS * 0.25);
+    const rawPtsScore = goals + r.assist + r.block + (r.blockGS * 0.25) - (r.drop * 0.5) - (r.throwaway * 0.25) - (r.stall * 0.25) - (r.taGS * 0.125);
+    const modPlusMinus = roundQuarter(rawPtsScore);
     const denom = r.assist + r.taGS;
     const shotNum = denom > 0 ? Math.round((r.assist / denom) * 100) : -1;
     const shotPct = denom > 0 ? `${shotNum}%` : '–';
@@ -305,13 +312,13 @@
       return { type: 'hot', short: `🔥 ${winStreak}W`, label: `🔥 ${winStreak}-Series Win Streak`, detail: `Won ${winStreak} straight series (${fmtSigned(recentModAvg)} Mod/day last 3)` };
     }
     if (recentModAvg >= 6.0 && recentModAvg >= seasonModAvg + 1.8) {
-      return { type: 'hot', short: '🔥 Hot', label: `🔥 Hot Form (${fmtSigned(recentModAvg)}/day)`, detail: `Averaging ${fmtSigned(recentModAvg)} Mod +/- over last 3 days (vs ${fmtSigned(seasonModAvg)} season avg)` };
+      return { type: 'hot', short: '🔥 Hot', label: `🔥 Hot Form (${fmtPts(recentModAvg)}/day)`, detail: `Averaging ${fmtPts(recentModAvg)} Pts over last 3 days (vs ${fmtPts(seasonModAvg)} season avg)` };
     }
     if (lossStreak >= 3) {
       return { type: 'cold', short: `❄️ ${lossStreak}L`, label: `❄️ ${lossStreak}-Series Skid`, detail: `Dropped ${lossStreak} straight series (${fmtSigned(recentModAvg)} Mod/day last 3)` };
     }
     if (recentModAvg <= -1.5 && recentModAvg <= seasonModAvg - 2.0) {
-      return { type: 'cold', short: '❄️ Cold', label: `❄️ Cold Stretch (${fmtSigned(recentModAvg)}/day)`, detail: `Averaging ${fmtSigned(recentModAvg)} Mod +/- over last 3 days (vs ${fmtSigned(seasonModAvg)} season avg)` };
+      return { type: 'cold', short: '❄️ Cold', label: `❄️ Cold Stretch (${fmtPts(recentModAvg)}/day)`, detail: `Averaging ${fmtPts(recentModAvg)} Pts over last 3 days (vs ${fmtPts(seasonModAvg)} season avg)` };
     }
     return null;
   }
@@ -550,12 +557,12 @@
             <div class="podium-left">
               ${avatarHtml(topMod.name, 'avatar-sm', 'av-mod')}
               <div style="min-width:0;">
-                <div class="eyebrow">Modified +/- Leader</div>
+                <div class="eyebrow">Points Leader</div>
                 <div class="podium-name">${esc(topMod.name)}</div>
                 <div class="podium-sub">${topMod.seriesPlayed} Ser · ${topMod.gameWinPct}% W (${topMod.gamesPlayed} GP)</div>
               </div>
             </div>
-            <div class="podium-val c-green">${fmtSigned(topMod.modPlusMinus)}</div>
+            <div class="podium-val c-green">${fmtPts(topMod.modPlusMinus)}</div>
           </button>` : ''}
         ${topGoals ? `
           <button type="button" class="podium-card p-goals" onclick="_sgwcOpenPlayer('${esc(topGoals.name)}')">
@@ -623,64 +630,91 @@
                 <th class="left sticky-col col-divider sortable ${sortCol === 'name' ? 'sorted' : ''}" data-sort="name">Player<span class="sort-arrow">${sortCol === 'name' ? (sortDir === 'asc' ? '▲' : '▼') : ''}</span></th>
                 ${th('gamesPlayed', 'GP', 'Individual Games Played', 'col-extra')}
                 ${th('gameWinPct', 'Game W%', 'Individual Game Win Percentage', 'col-extra')}
-                ${th('seriesWinPct', 'Series W%', 'Series Win Percentage')}
+                ${th('seriesWinPct', 'Series W%', 'Series Win Percentage', 'col-highlight')}
                 ${has2Pt ? th('pts', perNight ? 'PTS/D' : 'PTS', 'Points', 'col-extra') : ''}
-                ${th('goals', perNight ? 'G/D' : 'G', 'Goals')}
-                ${th('assist', perNight ? 'A/D' : 'A', 'Assists')}
+                ${th('goals', perNight ? '<span class="lbl-desktop">Goals/D</span><span class="lbl-mobile">G/D</span>' : '<span class="lbl-desktop">Goals</span><span class="lbl-mobile">G</span>', 'Goals')}
+                ${th('assist', perNight ? '<span class="lbl-desktop">Assists/D</span><span class="lbl-mobile">A/D</span>' : '<span class="lbl-desktop">Assists</span><span class="lbl-mobile">A</span>', 'Assists')}
                 ${th('totalBlocks', perNight ? 'BLK/D' : 'BLK', 'Field + Goal-Shot Blocks')}
                 ${th('totalTO', perNight ? 'TO/D' : 'TO', 'Total Turnovers', 'col-extra')}
-                ${th('toPlusMinus', perNight ? 'TO±/D' : 'TO +/-', 'G + A + BLK - TO', 'col-extra')}
-                ${th('modPlusMinus', perNight ? 'Mod±/D' : 'Mod +/-', '2G + 2A + 2BLK + 0.5*BLK_GS - Drops - 0.5*TA - 0.5*Stalls - 0.25*TA_GS')}
+                ${th('toPlusMinus', perNight ? 'TO±/D' : 'TO +/-', 'G + A + BLK + BLK_GS - Drops - TA - TA_GS - Stalls', 'col-extra')}
+                ${th('modPlusMinus', perNight ? 'Pts/D' : 'Pts', 'G + A + BLK + 0.25*BLK_GS - 0.5*Drops - 0.25*TA - 0.25*Stalls - 0.125*TA_GS')}
                 ${th('shotNum', 'Shooting %', 'A / (A + TA_GS)', 'col-extra')}
               </tr>
             </thead>
-            <tbody>
-              ${filtered.length ? filtered.map((p, idx) => {
-                const div = perNight ? Math.max(1, p.seriesPlayed) : 1;
-                const dVal = (n) => (perNight ? (n / div).toFixed(1) : n);
-                const toPM = perNight ? p.toPlusMinus / div : p.toPlusMinus;
-                const modPM = perNight ? p.modPlusMinus / div : p.modPlusMinus;
-                return `
-                  <tr>
-                    <td class="left mono c-muted col-rank">${idx + 1}</td>
-                    <td class="left sticky-col col-divider">
-                      <button type="button" class="player-link-btn" onclick="_sgwcOpenPlayer('${esc(p.name)}')">
-                        ${esc(p.name)}
-                        ${p.streak ? `<span class="streak-pill ${p.streak.type === 'hot' ? 'streak-hot' : 'streak-cold'}" title="${esc(p.streak.detail)}">${esc(p.streak.short)}</span>` : ''}
-                      </button>
-                    </td>
-                    <td class="mono col-extra">${p.gamesPlayed}</td>
-                    <td class="mono col-extra" title="${p.gameWins}W / ${p.gamesPlayed}G" style="font-weight:800;">${p.gameWinPct >= 0 ? p.gameWinPct + '%' : '–'}</td>
-                    <td class="mono" title="${p.seriesWins}W / ${p.seriesPlayed}S" style="font-weight:800;">${p.seriesWinPct >= 0 ? p.seriesWinPct + '%' : '–'}</td>
-                    ${has2Pt ? `<td class="mono col-extra" style="font-weight:800;">${dVal(p.pts)}</td>` : ''}
-                    <td class="mono" style="font-weight:800;">${dVal(p.goals)}</td>
-                    <td class="mono">${dVal(p.assist)}</td>
-                    <td class="mono" title="Field: ${p.block}, GS: ${p.blockGS}">${dVal(p.totalBlocks)}</td>
-                    <td class="mono col-extra" title="Drop: ${p.drop}, TA: ${p.throwaway}, TA-GS: ${p.taGS}, Stall: ${p.stall}">${dVal(p.totalTO)}</td>
-                    <td class="mono col-extra ${signedTxtClass(toPM)}" style="font-weight:700;">${fmtSigned(toPM)}</td>
-                    <td><span class="${pmClass(modPM)}">${fmtSigned(modPM)}</span></td>
-                    <td class="mono col-extra">${p.shotNum >= 0 ? p.shotPct : '<span class="c-muted">–</span>'}</td>
-                  </tr>
-                `;
-              }).join('') : `
-                <tr>
-                  <td colspan="${has2Pt ? 13 : 12}" class="left c-muted" style="padding:22px 16px;">
-                    No players match this filter yet.
-                    ${minGP > 0 ? `<button type="button" class="btn" style="margin-left:12px;" data-min-gp="0">Show All Players</button>` : ''}
-                  </td>
-                </tr>
-              `}
+            <tbody id="lb-tbody">
             </tbody>
           </table>
         </div>
       </section>
     `;
 
+    const buildLbRows = () => {
+      const q = searchQuery.trim().toLowerCase();
+      const pool = allPlayers.filter((p) => p.gamesPlayed >= minGP);
+      const rowsData = pool.filter((p) => !q || p.name.toLowerCase().includes(q));
+      rowsData.sort((a, b) => {
+        if (sortCol === 'name') return a.name.localeCompare(b.name) * dir;
+        return (valForSort(a, sortCol) - valForSort(b, sortCol)) * dir || b.modPlusMinus - a.modPlusMinus;
+      });
+      return rowsData.length ? rowsData.map((p, idx) => {
+        const div = perNight ? Math.max(1, p.seriesPlayed) : 1;
+        const dVal = (n) => (perNight ? (n / div).toFixed(1) : n);
+        const toPM = perNight ? p.toPlusMinus / div : p.toPlusMinus;
+        const modPM = perNight ? p.modPlusMinus / div : p.modPlusMinus;
+        return `
+          <tr>
+            <td class="left mono c-muted col-rank">${idx + 1}</td>
+            <td class="left sticky-col col-divider">
+              <button type="button" class="player-link-btn" onclick="_sgwcOpenPlayer('${esc(p.name)}')">
+                ${esc(p.name)}
+                ${p.streak ? `<span class="streak-pill ${p.streak.type === 'hot' ? 'streak-hot' : 'streak-cold'}" title="${esc(p.streak.detail)}">${esc(p.streak.short)}</span>` : ''}
+              </button>
+            </td>
+            <td class="mono col-extra">${p.gamesPlayed}</td>
+            <td class="mono col-extra" title="${p.gameWins}W / ${p.gamesPlayed}G">${p.gameWinPct >= 0 ? p.gameWinPct + '%' : '–'}</td>
+            <td class="mono col-highlight" title="${p.seriesWins}W / ${p.seriesPlayed}S" style="font-weight:800;">${p.seriesWinPct >= 0 ? p.seriesWinPct + '%' : '–'}</td>
+            ${has2Pt ? `<td class="mono col-extra" style="font-weight:800;">${dVal(p.pts)}</td>` : ''}
+            <td class="mono">${dVal(p.goals)}</td>
+            <td class="mono">${dVal(p.assist)}</td>
+            <td class="mono" title="Field: ${p.block}, GS: ${p.blockGS}">${dVal(p.totalBlocks)}</td>
+            <td class="mono col-extra" title="Drop: ${p.drop}, TA: ${p.throwaway}, TA-GS: ${p.taGS}, Stall: ${p.stall}">${dVal(p.totalTO)}</td>
+            <td class="mono col-extra ${signedTxtClass(toPM)}" style="font-weight:700;">${fmtSigned(toPM)}</td>
+            <td><span class="${pmClass(modPM)}">${fmtPts(modPM)}</span></td>
+            <td class="mono col-extra">${p.shotNum >= 0 ? p.shotPct : '<span class="c-muted">–</span>'}</td>
+          </tr>
+        `;
+      }).join('') : `
+        <tr>
+          <td colspan="${has2Pt ? 13 : 12}" class="left c-muted" style="padding:22px 16px;">
+            No players match this filter yet.
+            ${minGP > 0 ? `<button type="button" class="btn" style="margin-left:12px;" data-min-gp="0">Show All Players</button>` : ''}
+          </td>
+        </tr>
+      `;
+    };
+
+    const renderLbTbody = () => {
+      const tbody = document.getElementById('lb-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = buildLbRows();
+      tbody.querySelectorAll('[data-min-gp]').forEach((b) => b.addEventListener('click', () => { minGP = Number(b.dataset.minGp); render(); }));
+    };
+
+    renderLbTbody();
     wireYouTubeFacades(container);
     document.querySelectorAll('[data-stat-mode]').forEach((b) => b.addEventListener('click', () => { statMode = b.dataset.statMode; render(); }));
     document.querySelectorAll('[data-min-gp]').forEach((b) => b.addEventListener('click', () => { minGP = Number(b.dataset.minGp); render(); }));
     document.getElementById('btn-lb-cols')?.addEventListener('click', () => { lbMobileAllCols = !lbMobileAllCols; render(); });
-    document.getElementById('lb-search').addEventListener('input', (e) => { searchQuery = e.target.value; render(); document.getElementById('lb-search')?.focus(); });
+    document.getElementById('lb-search').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      if (searchQuery.trim().length > 0 && minGP !== 0) {
+        minGP = 0;
+        document.querySelectorAll('.toolbar [data-min-gp]').forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.minGp) === 0);
+        });
+      }
+      renderLbTbody();
+    });
     document.querySelectorAll('th.sortable').forEach((thEl) => thEl.addEventListener('click', () => {
       const k = thEl.dataset.sort;
       if (sortCol === k) sortDir = sortDir === 'desc' ? 'asc' : 'desc';
@@ -779,49 +813,46 @@
                         <div class="podium-sub">${mvp.team} · ${mvp.goals}G · ${mvp.assist}A · ${mvp.totalBlocks}B</div>
                       </div>
                     </div>
-                    <div class="podium-val c-green">${fmtSigned(mvp.modPlusMinus)}</div>
+                    <div class="podium-val c-green">${fmtPts(mvp.modPlusMinus)}</div>
                   </button>
                 `).join('')}
               </div>
             ` : ''}
           </div>
 
-          ${week.recap ? `
-            <div class="recap-story">
-              <div class="eyebrow c-cyan">Sunday Broadcast Desk</div>
-              <p class="recap-story-text">${esc(week.recap)}</p>
-            </div>
-          ` : ''}
-
           ${week.notes ? `<div class="note-callout"><strong>Series Note:</strong> ${esc(week.notes)}</div>` : ''}
 
-          <section class="panel yt-recap-card">
-            ${week.youtubeId
-              ? buildYouTubeFacade(week.youtubeId, `Goaltimate Highlights: ${week.label}`, 'Click to play this series highlight reel')
-              : `
-                <div class="yt-embed-shell" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:18px; text-align:center;">
-                  <span class="yt-play-btn" style="opacity:0.85;" aria-hidden="true">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="#ffffff"><polygon points="8,5 19,12 8,19" /></svg>
-                  </span>
-                  <div style="font-size:16px; font-weight:800; color:#f8fafc;">Highlight Video Slot Ready</div>
-                  <div style="font-size:13.5px; color:rgba(248,250,252,0.72);">Add YouTube link for ${esc(week.label)} to embed here</div>
-                </div>
-              `}
-            <div class="yt-spotlight-info">
-              <div class="eyebrow c-red">Game Film · ${esc(DATA.youtube?.channelName || '@jellorich221')}</div>
-              <div style="font-size:23px; font-weight:900; line-height:1.15;">${esc(week.label)} Highlights</div>
-              <p class="yt-spotlight-desc">
-                ${week.youtubeId
-                  ? 'Watch the full highlight reel from this Sunday series right here, or open it directly on YouTube.'
-                  : 'Every tracked Sunday has highlights posted on the channel — click below to browse @jellorich221 on YouTube.'}
-              </p>
-              <div class="yt-actions">
-                ${week.youtubeId
-                  ? `<a class="btn btn-yt" href="https://www.youtube.com/watch?v=${esc(week.youtubeId)}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>`
-                  : `<a class="btn btn-yt" href="${esc(DATA.youtube?.channelUrl || 'https://www.youtube.com/@jellorich221')}/videos" target="_blank" rel="noopener noreferrer">Find on @jellorich221 ↗</a>`}
+          <div class="recap-media-grid ${week.recap ? '' : 'recap-media-single'}">
+            ${week.recap ? `
+              <div class="recap-story">
+                <div class="eyebrow c-cyan">Sunday AI Commentator's Booth</div>
+                <p class="recap-story-text">${esc(week.recap)}</p>
               </div>
-            </div>
-          </section>
+            ` : ''}
+
+            <section class="panel yt-recap-card">
+              ${week.youtubeId
+                ? buildYouTubeFacade(week.youtubeId, `Goaltimate Highlights: ${week.label}`, 'Click to play this series highlight reel')
+                : `
+                  <div class="yt-embed-shell" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:18px; text-align:center;">
+                    <span class="yt-play-btn" style="opacity:0.85;" aria-hidden="true">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="#ffffff"><polygon points="8,5 19,12 8,19" /></svg>
+                    </span>
+                    <div style="font-size:16px; font-weight:800; color:#f8fafc;">Highlight Video Slot Ready</div>
+                    <div style="font-size:13.5px; color:rgba(248,250,252,0.72);">Add YouTube link for ${esc(week.label)} to embed here</div>
+                  </div>
+                `}
+              <div class="yt-recap-footer">
+                <div style="min-width:0;">
+                  <div class="eyebrow c-red">Game Film · ${esc(DATA.youtube?.channelName || '@jellorich221')}</div>
+                  <div class="yt-recap-title">${esc(week.label)} Highlights</div>
+                </div>
+                ${week.youtubeId
+                  ? `<a class="btn btn-yt" href="https://www.youtube.com/watch?v=${esc(week.youtubeId)}" target="_blank" rel="noopener noreferrer">YouTube ↗</a>`
+                  : `<a class="btn btn-yt" href="${esc(DATA.youtube?.channelUrl || 'https://www.youtube.com/@jellorich221')}/videos" target="_blank" rel="noopener noreferrer">@jellorich221 ↗</a>`}
+              </div>
+            </section>
+          </div>
 
           <section class="panel">
             <div class="toolbar">
@@ -845,12 +876,12 @@
                     <th>GP</th>
                     <th>W</th>
                     ${week.has2Pt ? '<th>PTS</th>' : ''}
-                    <th>G</th>
-                    <th>A</th>
+                    <th><span class="lbl-desktop">Goals</span><span class="lbl-mobile">G</span></th>
+                    <th><span class="lbl-desktop">Assists</span><span class="lbl-mobile">A</span></th>
                     <th>BLK</th>
                     <th>TO</th>
                     <th>TO +/-</th>
-                    <th>Mod +/-</th>
+                    <th>Pts</th>
                     <th>Shooting %</th>
                   </tr>
                 </thead>
@@ -880,7 +911,7 @@
                       <td class="mono" title="Field: ${r.block}, GS: ${r.blockGS}">${r.totalBlocks}</td>
                       <td class="mono" title="Drop: ${r.drop}, TA: ${r.throwaway}, TA-GS: ${r.taGS}, Stall: ${r.stall}">${r.totalTO}</td>
                       <td class="mono ${signedTxtClass(r.toPlusMinus)}">${fmtSigned(r.toPlusMinus)}</td>
-                      <td><span class="${pmClass(r.modPlusMinus)}">${fmtSigned(r.modPlusMinus)}</span></td>
+                      <td><span class="${pmClass(r.modPlusMinus)}">${fmtPts(r.modPlusMinus)}</span></td>
                       <td class="mono">${r.shotNum >= 0 ? r.shotPct : '<span class="c-muted">–</span>'}</td>
                     </tr>
                   `).join('')}
@@ -927,7 +958,7 @@
     const maxSerWinPct = Math.max(...serLeadersPool.map((x) => x.seriesWinPct));
 
     if (p.modPlusMinus === maxMod && p.modPlusMinus > 0) {
-      badges.push({ label: 'MVP Leader', desc: 'Leads the league in Modified +/-.', cls: 'm-gold', tone: 'c-gold', icon: medalImgHtml('mvp_leader', 'MVP Leader') });
+      badges.push({ label: 'MVP Leader', desc: 'Leads the league in total Points.', cls: 'm-gold', tone: 'c-gold', icon: medalImgHtml('mvp_leader', 'MVP Leader') });
     }
     if (serLeadersPool.some((x) => x.name === p.name) && p.seriesWinPct === maxSerWinPct && maxSerWinPct > 0) {
       badges.push({ label: 'Series Win % Leader', desc: `Highest Series Win % (${p.seriesWinPct}%).`, cls: 'm-gold', tone: 'c-gold', icon: medalImgHtml('series_champion', 'Series Win % Leader') });
@@ -935,7 +966,7 @@
     if (p.nightMvps >= 1) {
       badges.push({
         label: p.nightMvps > 1 ? `Series MVP ×${p.nightMvps}` : 'Series MVP',
-        desc: `Top Modified +/- in ${p.nightMvps} Sunday series.`,
+        desc: `Top Points in ${p.nightMvps} Sunday series.`,
         cls: 'm-ruby', tone: 'c-gold', icon: medalImgHtml('series_mvp', 'Series MVP', p.nightMvps)
       });
     }
@@ -1037,7 +1068,7 @@
   }
 
   const FORM_TREND_META = {
-    modPlusMinus: { label: 'Mod +/-', stroke: '#22d3ee', fill: 'rgba(34,211,238,0.12)', signed: true, fmt: fmtSigned, dotColor: (v) => (v >= 0 ? '#34d399' : '#fb7185') },
+    modPlusMinus: { label: 'Points', stroke: '#22d3ee', fill: 'rgba(34,211,238,0.12)', signed: true, fmt: fmtPts, dotColor: (v) => (v >= 0 ? '#34d399' : '#fb7185') },
     goals:        { label: 'Goals', stroke: '#22d3ee', fill: 'rgba(34,211,238,0.12)', signed: false, fmt: (v) => String(v), dotColor: () => '#22d3ee' },
     assist:       { label: 'Assists', stroke: '#38bdf8', fill: 'rgba(56,189,248,0.12)', signed: false, fmt: (v) => String(v), dotColor: () => '#38bdf8' },
     totalBlocks:  { label: 'Blocks', stroke: '#fbbf24', fill: 'rgba(251,191,36,0.14)', signed: false, fmt: (v) => String(v), dotColor: () => '#fbbf24' },
@@ -1162,7 +1193,7 @@
           <div class="toolbar-group">
             <span class="eyebrow">Player Profile</span>
             <select id="player-select" class="select-input">
-              ${allPlayers.map((x) => `<option value="${esc(x.name)}" ${x.name === p.name ? 'selected' : ''}>${esc(x.name)} (${x.gamesPlayed} GP · ${fmtSigned(x.modPlusMinus)} Mod)</option>`).join('')}
+              ${[...allPlayers].sort((a, b) => a.name.localeCompare(b.name)).map((x) => `<option value="${esc(x.name)}" ${x.name === p.name ? 'selected' : ''}>${esc(x.name)} (${x.gamesPlayed} GP · ${fmtPts(x.modPlusMinus)} Pts)</option>`).join('')}
             </select>
           </div>
           <span class="eyebrow">${allPlayers.length} players in ${activeSeason === 'ALL' ? 'all-time' : activeSeason}</span>
@@ -1192,9 +1223,9 @@
 
         <div class="kpi-grid-6" style="margin-top:18px;">
           <div class="kpi-card">
-            <span class="eyebrow">Mod +/-</span>
-            <span class="kpi-val ${signedTxtClass(p.modPlusMinus)}">${fmtSigned(p.modPlusMinus)}</span>
-            <span class="kpi-sub">${fmtSigned(p.modPlusMinus / Math.max(1, p.seriesPlayed))} / day</span>
+            <span class="eyebrow">Points</span>
+            <span class="kpi-val ${signedTxtClass(p.modPlusMinus)}">${fmtPts(p.modPlusMinus)}</span>
+            <span class="kpi-sub">${fmtPts(p.modPlusMinus / Math.max(1, p.seriesPlayed))} / day</span>
           </div>
           <div class="kpi-card">
             <span class="eyebrow">Series MVPs</span>
@@ -1261,7 +1292,7 @@
               </div>
               <div class="toolbar-group">
                 <select id="form-stat-select" class="select-input" aria-label="Select stat for form trend">
-                  <option value="modPlusMinus" ${formTrendStat === 'modPlusMinus' ? 'selected' : ''}>Mod +/-</option>
+                  <option value="modPlusMinus" ${formTrendStat === 'modPlusMinus' ? 'selected' : ''}>Points</option>
                   <option value="goals" ${formTrendStat === 'goals' ? 'selected' : ''}>Goals</option>
                   <option value="assist" ${formTrendStat === 'assist' ? 'selected' : ''}>Assists</option>
                   <option value="totalBlocks" ${formTrendStat === 'totalBlocks' ? 'selected' : ''}>Blocks</option>
@@ -1278,8 +1309,8 @@
               <div class="eyebrow">Single-Day Highs</div>
               <div class="highs-grid">
                 <div class="high-tile">
-                  <span class="eyebrow">Best Mod +/-</span>
-                  <span class="high-val c-green">${fmtSigned(bestMod.row.modPlusMinus)}</span>
+                  <span class="eyebrow">Best Points</span>
+                  <span class="high-val c-green">${fmtPts(bestMod.row.modPlusMinus)}</span>
                   <span class="high-meta">${esc(bestMod.series.shortLabel)}</span>
                 </div>
                 <div class="high-tile">
@@ -1414,7 +1445,7 @@
                 ${logTh('totalBlocks', 'BLK')}
                 ${logTh('totalTO', 'TO')}
                 ${logTh('toPlusMinus', 'TO +/-')}
-                ${logTh('modPlusMinus', 'Mod +/-')}
+                ${logTh('modPlusMinus', 'Pts')}
                 ${logTh('shotNum', 'Shooting %')}
               </tr>
             </thead>
@@ -1435,7 +1466,7 @@
                   <td class="mono">${row.totalBlocks}</td>
                   <td class="mono">${row.totalTO}</td>
                   <td class="mono ${signedTxtClass(row.toPlusMinus)}">${fmtSigned(row.toPlusMinus)}</td>
-                  <td><span class="${pmClass(row.modPlusMinus)}">${fmtSigned(row.modPlusMinus)}</span></td>
+                  <td><span class="${pmClass(row.modPlusMinus)}">${fmtPts(row.modPlusMinus)}</span></td>
                   <td class="mono">${row.shotPct}</td>
                 </tr>
               `).join('')}
@@ -1547,7 +1578,7 @@
     const topSniper = [...allPlayers].filter((x) => (x.assist + x.taGS) >= 20).sort((a, b) => b.shotNum - a.shotNum || b.assist - a.assist)[0];
 
     const superlatives = [
-      unluckiest ? { title: 'Unluckiest Masterclass', sub: `Best Mod +/- in a series loss · ${unluckiest.series.shortLabel}`, name: unluckiest.row.name, val: fmtSigned(unluckiest.row.modPlusMinus), cls: 'c-red', bar: 's-rose', onClick: `_sgwcOpenWeek('${esc(unluckiest.series.id)}')` } : null,
+      unluckiest ? { title: 'Unluckiest Masterclass', sub: `Most Points in a series loss · ${unluckiest.series.shortLabel}`, name: unluckiest.row.name, val: fmtPts(unluckiest.row.modPlusMinus), cls: 'c-red', bar: 's-rose', onClick: `_sgwcOpenWeek('${esc(unluckiest.series.id)}')` } : null,
       mostTO ? { title: 'Charity Award (Most TO)', sub: `Single-day giveaways · ${mostTO.series.shortLabel}`, name: mostTO.row.name, val: `${mostTO.row.totalTO} TO`, cls: 'c-amber', bar: 's-amber', onClick: `_sgwcOpenWeek('${esc(mostTO.series.id)}')` } : null,
       losingMvpKing ? { title: 'Losing-Team MVP Collector', sub: 'Series MVPs won on the losing side', name: losingMvpKing.player.name, val: `${losingMvpKing.count}×`, cls: 'c-purple', bar: '', onClick: `_sgwcOpenPlayer('${esc(losingMvpKing.player.name)}')` } : null,
       cleanest ? { title: 'Cleanest Hands', sub: `Lowest turnovers/day (${regs25.length ? '25+ GP' : 'all'})`, name: cleanest.name, val: `${(cleanest.totalTO / Math.max(1, cleanest.seriesPlayed)).toFixed(1)}/d`, cls: 'c-green', bar: 's-green', onClick: `_sgwcOpenPlayer('${esc(cleanest.name)}')` } : null,
@@ -1556,7 +1587,7 @@
     ].filter(Boolean);
 
     const recordItems = [
-      { title: 'Highest Single-Day Mod +/-', rec: recMod, val: fmtSigned(recMod.row.modPlusMinus), cls: 'c-green' },
+      { title: 'Most Points in a Day', rec: recMod, val: fmtPts(recMod.row.modPlusMinus), cls: 'c-green' },
       { title: 'Most Goals in a Day', rec: recG, val: `${recG.row.goals} G`, cls: 'c-cyan' },
       { title: 'Most Assists in a Day', rec: recA, val: `${recA.row.assist} A`, cls: 'c-sky' },
       { title: 'Most Blocks in a Day', rec: recB, val: `${recB.row.totalBlocks} BLK`, cls: 'c-amber' },
@@ -1578,7 +1609,7 @@
 
     const compareMetrics = [
       { label: 'Game W%', a: Math.max(0, pA.gameWinPct), b: Math.max(0, pB.gameWinPct), fmt: (v) => `${v}%` },
-      { label: 'Mod +/-', a: pA.modPlusMinus, b: pB.modPlusMinus, fmt: fmtSigned },
+      { label: 'Points', a: pA.modPlusMinus, b: pB.modPlusMinus, fmt: fmtPts },
       { label: 'G / Day', a: pA.goals / Math.max(1, pA.seriesPlayed), b: pB.goals / Math.max(1, pB.seriesPlayed), fmt: (v) => v.toFixed(1) },
       { label: 'A / Day', a: pA.assist / Math.max(1, pA.seriesPlayed), b: pB.assist / Math.max(1, pB.seriesPlayed), fmt: (v) => v.toFixed(1) },
       { label: 'BLK / Day', a: pA.totalBlocks / Math.max(1, pA.seriesPlayed), b: pB.totalBlocks / Math.max(1, pB.seriesPlayed), fmt: (v) => v.toFixed(1) },
@@ -2020,9 +2051,11 @@
       });
     });
     document.getElementById('tb-search')?.addEventListener('input', (e) => {
+      const pos = e.target.selectionStart ?? e.target.value.length;
       tbSearch = e.target.value;
       render();
-      document.getElementById('tb-search')?.focus();
+      const el = document.getElementById('tb-search');
+      if (el) { el.focus(); el.setSelectionRange(pos, pos); }
     });
     document.getElementById('tb-last-crew')?.addEventListener('click', () => {
       tbSelected = new Set(sourceSeries[0] ? getSeriesPlayerRows(sourceSeries[0]).filter((r) => !isExcludedPlayer(r.name)).map((r) => r.name) : []);
@@ -2097,7 +2130,7 @@
   }
 
   async function boot() {
-    try { applyTheme(localStorage.getItem(THEME_KEY) || 'dark'); } catch { applyTheme('dark'); }
+    try { applyTheme(localStorage.getItem(THEME_KEY) || 'light'); } catch { applyTheme('light'); }
     document.getElementById('btn-theme').addEventListener('click', () => {
       applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
     });

@@ -1521,7 +1521,7 @@
             <div class="leader-left">
               <div id="leader-mod-av" class="leader-monogram av-mod">–</div>
               <div style="min-width:0;">
-                <div class="section-eyebrow">Mod +/- Leader</div>
+                <div class="section-eyebrow">Points Leader</div>
                 <div id="leader-mod-name" class="leader-name">–</div>
                 <div id="leader-mod-sub" class="leader-sub">No activity yet</div>
               </div>
@@ -1599,7 +1599,7 @@
                   <th data-sort="totalBlocks" class="sortable" title="Field + Goal-Shot Blocks">BLK<span class="sort-arrow"></span></th>
                   <th data-sort="totalTO" class="sortable" title="Drops + Throwaways + TA GS + Stalls">TO<span class="sort-arrow"></span></th>
                   <th data-sort="toPlusMinus" class="sortable" title="G + A + BLK - TO">TO +/-<span class="sort-arrow"></span></th>
-                  <th data-sort="modPlusMinus" class="sortable" style="color:var(--team-a-bright);" title="2G + 2A + 2BLK + 0.5*BLK_GS - Drops - 0.5*TA - 0.5*Stalls - 0.25*TA_GS">Mod +/-<span class="sort-arrow"></span></th>
+                  <th data-sort="modPlusMinus" class="sortable" style="color:var(--team-a-bright);" title="G + A + BLK + 0.25*BLK_GS - 0.5*Drops - 0.25*TA - 0.25*Stalls - 0.125*TA_GS">Pts<span class="sort-arrow"></span></th>
                   <th data-sort="shotNum" class="sortable" title="A / (A + TA_GS)">Shot %<span class="sort-arrow"></span></th>
                 </tr>
               </thead>
@@ -2056,7 +2056,7 @@
       const totalBlocks = r.block + r.blockGS;
       const totalTO = r.drop + r.throwaway + r.taGS + r.stall;
       const toPlusMinus = goals + r.assist + totalBlocks - totalTO;
-      const modPlusMinus = (goals * 2) + (r.assist * 2) + (r.block * 2) + (r.blockGS * 0.5) - r.drop - (r.throwaway * 0.5) - (r.stall * 0.5) - (r.taGS * 0.25);
+      const modPlusMinus = Math.round((goals + r.assist + r.block + (r.blockGS * 0.25) - (r.drop * 0.5) - (r.throwaway * 0.25) - (r.stall * 0.25) - (r.taGS * 0.125)) * 4) / 4;
       const denom = r.assist + r.taGS;
       const shotNum = denom > 0 ? Math.round((r.assist / denom) * 100) : -1;
       const shotPct = denom > 0 ? `${shotNum}%` : '–';
@@ -2904,8 +2904,8 @@
       const isSeason = state.boxFilter === 'SEASON';
       const rows = isSeason ? computeSeasonRows() : [...computeTeamStats('A').rows, ...computeTeamStats('B').rows];
       const header = isSeason
-        ? ['Player', 'Series', 'Ser W%', 'GP', 'Game W%', 'PTS', 'G', '1G', '2G', 'A', 'Total BLK', 'Block', 'Block GS', 'Total TO', 'Drop', 'Throwaway', 'TA GS', 'Stall', 'TO +/-', 'Mod +/-', 'Shot %']
-        : ['Team', 'Player', 'PTS', 'G', '1G', '2G', 'A', 'Total BLK', 'Block', 'Block GS', 'Total TO', 'Drop', 'Throwaway', 'TA GS', 'Stall', 'TO +/-', 'Mod +/-', 'Shot %'];
+        ? ['Player', 'Series', 'Ser W%', 'GP', 'Game W%', 'PTS', 'G', '1G', '2G', 'A', 'Total BLK', 'Block', 'Block GS', 'Total TO', 'Drop', 'Throwaway', 'TA GS', 'Stall', 'TO +/-', 'Points', 'Shot %']
+        : ['Team', 'Player', 'PTS', 'G', '1G', '2G', 'A', 'Total BLK', 'Block', 'Block GS', 'Total TO', 'Drop', 'Throwaway', 'TA GS', 'Stall', 'TO +/-', 'Points', 'Shot %'];
       const lines = [header.join(sep)];
       for (const r of rows) {
         if (isSeason) {
