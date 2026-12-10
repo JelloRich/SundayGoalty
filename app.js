@@ -43,7 +43,7 @@
     return parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : String(name || '–').slice(0, 2).toUpperCase();
   };
   const fmtSigned = (n) => {
-    const v = Math.abs(n) < 0.05 ? 0 : (Number.isInteger(n) ? n : Number(n.toFixed(1)));
+    const v = Math.abs(n) < 0.005 ? 0 : (Number.isInteger(n) ? n : Number(n.toFixed(2)));
     return v > 0 ? `+${v}` : `${v}`;
   };
   const fmtDec = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
@@ -160,7 +160,7 @@
     const totalBlocks = r.block + r.blockGS;
     const totalTO = r.drop + r.throwaway + r.taGS + r.stall;
     const toPlusMinus = goals + r.assist + totalBlocks - totalTO;
-    const modPlusMinus = goals + r.assist + r.block + (r.blockGS * 0.5) - r.drop - r.throwaway - r.stall - (r.taGS * 0.5);
+    const modPlusMinus = (goals * 2) + (r.assist * 2) + (r.block * 2) + (r.blockGS * 0.5) - r.drop - (r.throwaway * 0.5) - (r.stall * 0.5) - (r.taGS * 0.25);
     const denom = r.assist + r.taGS;
     const shotNum = denom > 0 ? Math.round((r.assist / denom) * 100) : -1;
     const shotPct = denom > 0 ? `${shotNum}%` : '–';
@@ -611,7 +611,7 @@
                 ${th('totalBlocks', perNight ? 'BLK/D' : 'BLK', 'Field + Goal-Shot Blocks')}
                 ${th('totalTO', perNight ? 'TO/D' : 'TO', 'Total Turnovers')}
                 ${th('toPlusMinus', perNight ? 'TO±/D' : 'TO +/-', 'G + A + BLK - TO')}
-                ${th('modPlusMinus', perNight ? 'Mod±/D' : 'Mod +/-', 'G + A + BLK + 0.5*BLK_GS - Drops - TA - Stalls - 0.5*TA_GS')}
+                ${th('modPlusMinus', perNight ? 'Mod±/D' : 'Mod +/-', '2G + 2A + 2BLK + 0.5*BLK_GS - Drops - 0.5*TA - 0.5*Stalls - 0.25*TA_GS')}
                 ${th('shotNum', 'Shooting %', 'A / (A + TA_GS)')}
               </tr>
             </thead>
