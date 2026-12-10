@@ -249,6 +249,7 @@
 
   const EXCLUDED_GLOBAL_PLAYERS = new Set(['unknown', 'empire jersey']);
   const isExcludedPlayer = (name) => EXCLUDED_GLOBAL_PLAYERS.has(String(name || '').trim().toLowerCase());
+  const isCommissioner = (name) => String(name || '').trim().toLowerCase() === 'jeff bell';
 
   function aggregateSeasonPlayers(seriesList) {
     const map = new Map();
@@ -679,7 +680,7 @@
         </div>
 
         <p class="pts-footnote">
-          <strong>What are Pts?</strong> Points measure a player's overall impact using a weighted box score. Goals, assists, and field blocks are worth <strong>+1</strong> (goal-shot blocks <strong>+0.25</strong>), while drops (<strong>−0.5</strong>), throwaways/stalls (<strong>−0.25</strong>), and missed goal shots (<strong>−0.125</strong>) carry smaller penalties.
+          <strong>What are Points?</strong> One stat to rule them all. Summarizes a player's performance. Goals, Assists, and field blocks are worth the most. Negative points for turnovers are reduced.
         </p>
       </section>
     `;
@@ -702,7 +703,7 @@
             <td class="left mono c-muted col-rank">${idx + 1}</td>
             <td class="left sticky-col col-divider">
               <button type="button" class="player-link-btn" onclick="_sgwcOpenPlayer('${esc(p.name)}')">
-                ${esc(p.name)}
+                ${esc(p.name)}${isCommissioner(p.name) ? '<span class="commish-crown" title="League Commissioner &amp; Founder">👑</span>' : ''}
                 ${p.streak ? `<span class="streak-pill ${p.streak.type === 'hot' ? 'streak-hot' : 'streak-cold'}" title="${esc(p.streak.detail)}">${esc(p.streak.short)}</span>` : ''}
               </button>
             </td>
@@ -1002,6 +1003,15 @@
     const serLeadersPool = serPool.length ? serPool : allPlayers;
     const maxSerWinPct = Math.max(...serLeadersPool.map((x) => x.seriesWinPct));
 
+    if (isCommissioner(p.name)) {
+      badges.push({
+        label: 'The Commish',
+        desc: 'League Founder, Commissioner & Sunday Organizer.',
+        cls: 'm-gold',
+        tone: 'c-gold',
+        icon: medalImgHtml('commissioner', 'The Commish')
+      });
+    }
     if (p.modPlusMinus === maxMod && p.modPlusMinus > 0) {
       badges.push({ label: 'MVP Leader', desc: 'Leads the league in total Points.', cls: 'm-gold', tone: 'c-gold', icon: medalImgHtml('mvp_leader', 'MVP Leader') });
     }
@@ -1173,7 +1183,9 @@
     if (!seriesList.length) { renderLeaderboard(container); return; }
 
     const allPlayers = aggregateSeasonPlayers(seriesList).sort((a, b) => b.modPlusMinus - a.modPlusMinus);
-    let p = allPlayers.find((x) => x.name === selectedPlayer) || allPlayers[0];
+    let p = allPlayers.find((x) => x.name === selectedPlayer)
+      || allPlayers.find((x) => x.name === 'Jeff Bell')
+      || allPlayers[0];
     selectedPlayer = p.name;
 
     const badges = computePlayerBadges(p, allPlayers);
@@ -1238,27 +1250,32 @@
           <div class="toolbar-group">
             <span class="eyebrow">Player Profile</span>
             <select id="player-select" class="select-input">
-              ${[...allPlayers].sort((a, b) => a.name.localeCompare(b.name)).map((x) => `<option value="${esc(x.name)}" ${x.name === p.name ? 'selected' : ''}>${esc(x.name)} (${x.gamesPlayed} GP · ${fmtPts(x.modPlusMinus)} Pts)</option>`).join('')}
+              ${[...allPlayers].sort((a, b) => a.name.localeCompare(b.name)).map((x) => `<option value="${esc(x.name)}" ${x.name === p.name ? 'selected' : ''}>${isCommissioner(x.name) ? '👑 ' : ''}${esc(x.name)} (${x.gamesPlayed} GP · ${fmtPts(x.modPlusMinus)} Pts)</option>`).join('')}
             </select>
           </div>
           <span class="eyebrow">${allPlayers.length} players in ${activeSeason === 'ALL' ? 'all-time' : activeSeason}</span>
         </div>
         <div class="player-directory">
-          ${allPlayers.slice(0, 18).map((x) => `<button type="button" class="dir-chip ${x.name === p.name ? 'active' : ''}" onclick="_sgwcOpenPlayer('${esc(x.name)}')">${esc(x.name)}</button>`).join('')}
+          ${allPlayers.slice(0, 18).map((x) => `<button type="button" class="dir-chip ${x.name === p.name ? 'active' : ''}" onclick="_sgwcOpenPlayer('${esc(x.name)}')">${isCommissioner(x.name) ? '👑 ' : ''}${esc(x.name)}</button>`).join('')}
         </div>
       </div>
 
-      <section class="panel">
+      <section class="panel ${isCommissioner(p.name) ? 'panel-commish' : ''}">
         <div class="profile-hero">
           <div class="profile-id">
-            ${avatarHtml(p.name, 'avatar-lg')}
+            ${avatarHtml(p.name, `avatar-lg ${isCommissioner(p.name) ? 'avatar-commish' : ''}`)}
             <div>
-              <div class="eyebrow c-cyan">${activeSeason === 'ALL' ? 'All-Time Profile' : `${activeSeason} Season Profile`}</div>
-              <h2 class="profile-name">${esc(p.name)}</h2>
+              <div class="eyebrow ${isCommissioner(p.name) ? 'c-gold' : 'c-cyan'}">
+                ${isCommissioner(p.name) ? '👑 League Commissioner &amp; Founder' : (activeSeason === 'ALL' ? 'All-Time Profile' : `${activeSeason} Season Profile`)}
+              </div>
+              <div class="profile-name-row">
+                <h2 class="profile-name">${esc(p.name)}</h2>
+                ${isCommissioner(p.name) ? '<span class="commish-pill">COMMISSIONER</span>' : ''}
+              </div>
               <div class="profile-badges">
                 <span class="badge-chip">${p.seriesPlayed} Series (${p.seriesWins}W–${p.seriesPlayed - p.seriesWins}L)</span>
                 <span class="badge-chip">${p.gamesPlayed} GP (${p.gameWins}W–${p.gamesPlayed - p.gameWins}L)</span>
-                <span class="badge-chip b-gold">★ ${p.nightMvps} Series ${p.nightMvps === 1 ? 'MVP' : 'MVPs'}</span>
+                ${p.nightMvps > 0 ? `<span class="badge-chip b-gold">★ ${p.nightMvps} Series ${p.nightMvps === 1 ? 'MVP' : 'MVPs'}</span>` : ''}
                 ${p.streak ? `<span class="streak-pill ${p.streak.type === 'hot' ? 'streak-hot' : 'streak-cold'}" style="padding:4px 12px; font-size:15.5px;" title="${esc(p.streak.detail)}">${esc(p.streak.label)}</span>` : ''}
               </div>
             </div>
