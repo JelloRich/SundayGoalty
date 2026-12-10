@@ -377,17 +377,22 @@
           <line x1="16" y1="117.5" x2="302" y2="117.5" class="turf-line-soft" stroke-width="1.2" stroke-dasharray="4 5" />
           <text x="294" y="112" text-anchor="end" font-size="8.5" fill="rgba(255,255,255,0.48)" font-weight="800">5 YD</text>
           <line x1="16" y1="211" x2="302" y2="211" class="turf-line" stroke-width="2" stroke-dasharray="8 6" />
-          <path d="M 105.4 211 C 105.4 286, 126.5 323.2, 159 323.2 C 191.5 323.2, 212.6 286, 212.6 211" fill="rgba(255,255,255,0.09)" class="turf-line" stroke-width="2.4" />
-          <text x="159" y="275" text-anchor="middle" font-size="10.5" class="turf-label">GOAL AREA (6×6 YD)</text>
-          <path d="M 105.4 211 Q 159 182 212.6 211" fill="none" stroke="#facc15" stroke-width="3" stroke-opacity="0.78" />
+          <path d="M 93.5 211 C 93.5 292.5, 120 332.6, 159 332.6 C 198 332.6, 224.5 292.5, 224.5 211" fill="rgba(255,255,255,0.09)" class="turf-line" stroke-width="2.4" />
+          <line x1="93.5" y1="211" x2="105.4" y2="211" class="turf-line" stroke-width="2" />
+          <line x1="212.6" y1="211" x2="224.5" y2="211" class="turf-line" stroke-width="2" />
+          <text x="159" y="278" text-anchor="middle" font-size="10.5" class="turf-label">GOAL AREA</text>
           <line x1="105.4" y1="211" x2="212.6" y2="211" stroke="#facc15" stroke-width="5.2" stroke-linecap="round" />
-          <circle cx="105.4" cy="211" r="4.4" fill="#ef4444" stroke="#fff" stroke-width="1.4" />
-          <circle cx="212.6" cy="211" r="4.4" fill="#ef4444" stroke="#fff" stroke-width="1.4" />
-          <circle cx="112" cy="259" r="3.6" fill="#ef4444" stroke="#fff" stroke-width="1.2" />
-          <circle cx="206" cy="259" r="3.6" fill="#ef4444" stroke="#fff" stroke-width="1.2" />
-          <circle cx="129.5" cy="302" r="3.6" fill="#ef4444" stroke="#fff" stroke-width="1.2" />
-          <circle cx="188.5" cy="302" r="3.6" fill="#ef4444" stroke="#fff" stroke-width="1.2" />
-          <circle cx="159" cy="323.2" r="3.6" fill="#ef4444" stroke="#fff" stroke-width="1.2" />
+          <circle cx="105.4" cy="211" r="2.7" fill="#a16207" />
+          <circle cx="212.6" cy="211" r="2.7" fill="#a16207" />
+          <circle cx="93.5" cy="211" r="3.6" fill="#ef4444" stroke="#fff" stroke-width="1.2" />
+          <circle cx="224.5" cy="211" r="3.6" fill="#ef4444" stroke="#fff" stroke-width="1.2" />
+          <circle cx="95.8" cy="249.2" r="3.6" fill="#ef4444" stroke="#fff" stroke-width="1.2" />
+          <circle cx="222.2" cy="249.2" r="3.6" fill="#ef4444" stroke="#fff" stroke-width="1.2" />
+          <circle cx="104.4" cy="286.5" r="3.6" fill="#ef4444" stroke="#fff" stroke-width="1.2" />
+          <circle cx="213.6" cy="286.5" r="3.6" fill="#ef4444" stroke="#fff" stroke-width="1.2" />
+          <circle cx="124.3" cy="318.8" r="3.6" fill="#ef4444" stroke="#fff" stroke-width="1.2" />
+          <circle cx="193.7" cy="318.8" r="3.6" fill="#ef4444" stroke="#fff" stroke-width="1.2" />
+          <circle cx="159" cy="332.6" r="3.6" fill="#ef4444" stroke="#fff" stroke-width="1.2" />
       `
       : `
           <rect x="0" y="0" width="338" height="412" class="turf-margin" />
@@ -406,17 +411,22 @@
           <line x1="302" y1="24" x2="302" y2="398" class="turf-line-soft" stroke-width="1.3" />
           <line x1="16" y1="398" x2="302" y2="398" class="turf-line-soft" stroke-width="1.1" stroke-dasharray="4 4" />
           <line x1="16" y1="299" x2="302" y2="299" class="turf-line" stroke-width="1.6" stroke-dasharray="7 5" />
-          <path d="M 126 299 C 126 345, 139 365, 159 365 C 179 365, 192 345, 192 299" fill="rgba(255,255,255,0.08)" class="turf-line" stroke-width="2" />
-          <text x="159" y="336" text-anchor="middle" font-size="8.5" class="turf-label">GOAL AREA</text>
-          <path d="M 126 299 Q 159 281 192 299" fill="none" stroke="#facc15" stroke-width="2.3" stroke-opacity="0.72" />
+          <path d="M 118.7 299 C 118.7 349, 135 370.5, 159 370.5 C 183 370.5, 199.3 349, 199.3 299" fill="rgba(255,255,255,0.08)" class="turf-line" stroke-width="2" />
+          <line x1="118.7" y1="299" x2="126" y2="299" class="turf-line" stroke-width="1.6" />
+          <line x1="192" y1="299" x2="199.3" y2="299" class="turf-line" stroke-width="1.6" />
+          <text x="159" y="338" text-anchor="middle" font-size="8.5" class="turf-label">GOAL AREA</text>
           <line x1="126" y1="299" x2="192" y2="299" stroke="#facc15" stroke-width="4" stroke-linecap="round" />
-          <circle cx="126" cy="299" r="3.4" fill="#ef4444" stroke="#fff" stroke-width="1.2" />
-          <circle cx="192" cy="299" r="3.4" fill="#ef4444" stroke="#fff" stroke-width="1.2" />
-          <circle cx="130" cy="328" r="2.7" fill="#ef4444" stroke="#fff" stroke-width="1" />
-          <circle cx="188" cy="328" r="2.7" fill="#ef4444" stroke="#fff" stroke-width="1" />
-          <circle cx="141" cy="353" r="2.7" fill="#ef4444" stroke="#fff" stroke-width="1" />
-          <circle cx="177" cy="353" r="2.7" fill="#ef4444" stroke="#fff" stroke-width="1" />
-          <circle cx="159" cy="365" r="2.7" fill="#ef4444" stroke="#fff" stroke-width="1" />
+          <circle cx="126" cy="299" r="2.1" fill="#a16207" />
+          <circle cx="192" cy="299" r="2.1" fill="#a16207" />
+          <circle cx="118.7" cy="299" r="2.7" fill="#ef4444" stroke="#fff" stroke-width="1" />
+          <circle cx="199.3" cy="299" r="2.7" fill="#ef4444" stroke="#fff" stroke-width="1" />
+          <circle cx="120" cy="321.8" r="2.7" fill="#ef4444" stroke="#fff" stroke-width="1" />
+          <circle cx="198" cy="321.8" r="2.7" fill="#ef4444" stroke="#fff" stroke-width="1" />
+          <circle cx="125.3" cy="344.1" r="2.7" fill="#ef4444" stroke="#fff" stroke-width="1" />
+          <circle cx="192.7" cy="344.1" r="2.7" fill="#ef4444" stroke="#fff" stroke-width="1" />
+          <circle cx="137.8" cy="363" r="2.7" fill="#ef4444" stroke="#fff" stroke-width="1" />
+          <circle cx="180.2" cy="363" r="2.7" fill="#ef4444" stroke="#fff" stroke-width="1" />
+          <circle cx="159" cy="370.5" r="2.7" fill="#ef4444" stroke="#fff" stroke-width="1" />
       `;
 
     return `

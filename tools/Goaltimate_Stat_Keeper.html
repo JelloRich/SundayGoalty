@@ -1675,26 +1675,31 @@
                 <!-- Dashed Goal Line (y = 35 yd -> svgY = 299) -->
                 <line x1="16" y1="299" x2="302" y2="299" class="turf-line" stroke-width="1.6" stroke-dasharray="7 5" />
 
-                <!-- U-Shaped Goal Area (6 yd x 6 yd = 66 x 66) -->
-                <path d="M 126 299 C 126 345, 139 365, 159 365 C 179 365, 192 345, 192 299"
+                <!-- Expanded U-Shaped Goal Area (2 ft wider each side, 1.5 ft deeper) -->
+                <path d="M 118.7 299 C 118.7 349, 135 370.5, 159 370.5 C 183 370.5, 199.3 349, 199.3 299"
                       fill="rgba(255, 255, 255, 0.09)" class="turf-line" stroke-width="2.1" />
-                <text x="159" y="336" text-anchor="middle" font-size="8.5" class="turf-label" style="letter-spacing:0.12em;">GOAL AREA</text>
+                <line x1="118.7" y1="299" x2="126" y2="299" class="turf-line" stroke-width="1.6" />
+                <line x1="192" y1="299" x2="199.3" y2="299" class="turf-line" stroke-width="1.6" />
+                <text x="159" y="338" text-anchor="middle" font-size="8.5" class="turf-label" style="letter-spacing:0.12em;">GOAL AREA</text>
 
-                <!-- Yellow/Gold Goaltimate Arch -->
-                <path d="M 126 299 Q 159 281 192 299" fill="none" stroke="#facc15" stroke-width="2.4" stroke-opacity="0.72" />
+                <!-- Yellow/Gold Goaltimate Hoop + Darker Yellow Poles -->
                 <line x1="126" y1="299" x2="192" y2="299" stroke="#facc15" stroke-width="4.2" stroke-linecap="round" />
+                <circle cx="126" cy="299" r="2.1" fill="#a16207" />
+                <circle cx="192" cy="299" r="2.1" fill="#a16207" />
 
-                <!-- Official 7 Goal Area Cones -->
-                <circle cx="126" cy="299" r="3.6" fill="#ef4444" stroke="#ffffff" stroke-width="1.3" />
-                <circle cx="192" cy="299" r="3.6" fill="#ef4444" stroke="#ffffff" stroke-width="1.3" />
-                <circle cx="130" cy="328" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
-                <circle cx="188" cy="328" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
-                <circle cx="141" cy="353" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
-                <circle cx="177" cy="353" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
-                <circle cx="159" cy="365" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
+                <!-- 9 Evenly Spaced Goal Area Cones -->
+                <circle cx="118.7" cy="299" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
+                <circle cx="199.3" cy="299" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
+                <circle cx="120" cy="321.8" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
+                <circle cx="198" cy="321.8" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
+                <circle cx="125.3" cy="344.1" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
+                <circle cx="192.7" cy="344.1" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
+                <circle cx="137.8" cy="363" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
+                <circle cx="180.2" cy="363" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
+                <circle cx="159" cy="370.5" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
               </g>
 
-              <!-- VIEW 2: SUPER ZOOMED-IN NET VIEW (0–10 yd in front of hoop + HUGE 126x126 Goal Area, 21 units/yd) -->
+              <!-- VIEW 2: SUPER ZOOMED-IN NET VIEW (0–10 yd in front of hoop + HUGE Goal Area, 21 units/yd) -->
               <g id="field-bg-zoom" class="hidden">
                 <rect x="0" y="0" width="338" height="412" class="turf-play" />
 
@@ -1710,23 +1715,28 @@
                 <line x1="0" y1="232" x2="338" y2="232" class="turf-line" stroke-width="2" stroke-dasharray="8 6" />
                 <text x="10" y="224" font-size="8.5" class="turf-label" style="letter-spacing:0.1em;">GOAL LINE</text>
 
-                <!-- MASSIVE U-Shaped Goal Area (6 yd x 6 yd = 126 x 126 units!) -->
-                <path d="M 106 232 C 106 320, 130 358, 169 358 C 208 358, 232 320, 232 232"
+                <!-- Expanded U-Shaped Goal Area (2 ft wider each side, 1.5 ft deeper) -->
+                <path d="M 92 232 C 92 327.5, 123.5 368.5, 169 368.5 C 214.5 368.5, 246 327.5, 246 232"
                       fill="rgba(255, 255, 255, 0.1)" class="turf-line" stroke-width="2.6" />
-                <text x="169" y="302" text-anchor="middle" font-size="11" class="turf-label" style="letter-spacing:0.16em;">GOAL AREA</text>
+                <line x1="92" y1="232" x2="106" y2="232" class="turf-line" stroke-width="2" />
+                <line x1="232" y1="232" x2="246" y2="232" class="turf-line" stroke-width="2" />
+                <text x="169" y="306" text-anchor="middle" font-size="11" class="turf-label" style="letter-spacing:0.16em;">GOAL AREA</text>
 
-                <!-- Yellow/Gold Goaltimate Arch (Hoop: x = 106..232, 126 units wide!) -->
-                <path d="M 106 232 Q 169 200 232 232" fill="none" stroke="#facc15" stroke-width="3.2" stroke-opacity="0.78" />
+                <!-- Yellow/Gold Goaltimate Hoop + Darker Yellow Poles (x = 106..232) -->
                 <line x1="106" y1="232" x2="232" y2="232" stroke="#facc15" stroke-width="5.5" stroke-linecap="round" />
+                <circle cx="106" cy="232" r="2.8" fill="#a16207" />
+                <circle cx="232" cy="232" r="2.8" fill="#a16207" />
 
-                <!-- Official 7 Goal Area Cones (scaled cleanly) -->
-                <circle cx="106" cy="232" r="5" fill="#ef4444" stroke="#ffffff" stroke-width="1.6" />
-                <circle cx="232" cy="232" r="5" fill="#ef4444" stroke="#ffffff" stroke-width="1.6" />
-                <circle cx="113" cy="288" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
-                <circle cx="225" cy="288" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
-                <circle cx="135" cy="336" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
-                <circle cx="203" cy="336" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
-                <circle cx="169" cy="358" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
+                <!-- 9 Evenly Spaced Goal Area Cones -->
+                <circle cx="92" cy="232" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
+                <circle cx="246" cy="232" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
+                <circle cx="94.6" cy="275.6" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
+                <circle cx="243.4" cy="275.6" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
+                <circle cx="104.7" cy="318.2" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
+                <circle cx="233.3" cy="318.2" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
+                <circle cx="128.6" cy="354.2" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
+                <circle cx="209.4" cy="354.2" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
+                <circle cx="169" cy="368.5" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
               </g>
 
               <!-- Dynamic Layers: Pass Trajectories, Plotted Pins, Live Hover Preview -->
