@@ -476,6 +476,82 @@ table.data-table tbody tr:hover td.col-highlight {
 .lbl-mobile { display: none; }
 .lbl-desktop { display: inline; }
 
+/* Points (?) info button, breakdown card & footnote */
+.pts-info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  margin-left: 5px;
+  border-radius: 50%;
+  border: 1px solid var(--border-bright);
+  background: var(--well);
+  color: var(--cyan-bright);
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1;
+  vertical-align: middle;
+  cursor: pointer;
+  transition: background 120ms ease, transform 80ms ease;
+}
+.pts-info-btn:hover {
+  background: var(--cyan-bright);
+  color: var(--cyan-fg);
+  border-color: var(--cyan-bright);
+}
+.pts-help-card {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--well);
+  border: 1px solid var(--border-medium);
+  border-left: 3px solid var(--cyan-bright);
+}
+.pts-help-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.pts-help-close {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-muted);
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.pts-help-close:hover { color: var(--text-primary); background: var(--surface-3); }
+.pts-help-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pts-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid var(--border-hairline);
+  background: var(--surface-1);
+  color: var(--text-secondary);
+}
+.pts-chip.pos strong { color: var(--emerald-bright); }
+.pts-chip.neg strong { color: var(--rose-bright); }
+
+.pts-footnote {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-hairline);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+.pts-footnote strong { color: var(--text-primary); }
+
 .player-link-btn {
   display: inline-flex;
   align-items: center;

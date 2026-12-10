@@ -15,6 +15,7 @@
   let sortCol = 'seriesWinPct';
   let sortDir = 'desc';
   let lbMobileAllCols = false;
+  let showPtsHelp = false;
 
   let selectedWeekId = null;
   let weekTeamFilter = 'ALL'; // 'ALL' | 'Dark' | 'Light'
@@ -309,13 +310,13 @@
     const seasonModAvg = p.modPlusMinus / Math.max(1, p.seriesPlayed);
 
     if (winStreak >= 3) {
-      return { type: 'hot', short: `🔥 ${winStreak}W`, label: `🔥 ${winStreak}-Series Win Streak`, detail: `Won ${winStreak} straight series (${fmtSigned(recentModAvg)} Mod/day last 3)` };
+      return { type: 'hot', short: `🔥 ${winStreak}W`, label: `🔥 ${winStreak}-Series Win Streak`, detail: `Won ${winStreak} straight series (${fmtPts(recentModAvg)} Pts/day last 3)` };
     }
     if (recentModAvg >= 6.0 && recentModAvg >= seasonModAvg + 1.8) {
       return { type: 'hot', short: '🔥 Hot', label: `🔥 Hot Form (${fmtPts(recentModAvg)}/day)`, detail: `Averaging ${fmtPts(recentModAvg)} Pts over last 3 days (vs ${fmtPts(seasonModAvg)} season avg)` };
     }
     if (lossStreak >= 3) {
-      return { type: 'cold', short: `❄️ ${lossStreak}L`, label: `❄️ ${lossStreak}-Series Skid`, detail: `Dropped ${lossStreak} straight series (${fmtSigned(recentModAvg)} Mod/day last 3)` };
+      return { type: 'cold', short: `❄️ ${lossStreak}L`, label: `❄️ ${lossStreak}-Series Skid`, detail: `Dropped ${lossStreak} straight series (${fmtPts(recentModAvg)} Pts/day last 3)` };
     }
     if (recentModAvg <= -1.5 && recentModAvg <= seasonModAvg - 2.0) {
       return { type: 'cold', short: '❄️ Cold', label: `❄️ Cold Stretch (${fmtPts(recentModAvg)}/day)`, detail: `Averaging ${fmtPts(recentModAvg)} Pts over last 3 days (vs ${fmtPts(seasonModAvg)} season avg)` };
@@ -622,6 +623,24 @@
           </div>
         </div>
 
+        ${showPtsHelp ? `
+          <div class="pts-help-card" role="region" aria-label="Points breakdown">
+            <div class="pts-help-head">
+              <span class="eyebrow c-cyan">How Points (Pts) Work</span>
+              <button type="button" id="btn-close-pts-help" class="pts-help-close" aria-label="Close">✕</button>
+            </div>
+            <div class="pts-help-pills">
+              <span class="pts-chip pos">Goal <strong>+1</strong></span>
+              <span class="pts-chip pos">Assist <strong>+1</strong></span>
+              <span class="pts-chip pos">Field Block <strong>+1</strong></span>
+              <span class="pts-chip pos">Goal-Shot Block <strong>+0.25</strong></span>
+              <span class="pts-chip neg">Drop <strong>−0.5</strong></span>
+              <span class="pts-chip neg">Throwaway / Stall <strong>−0.25</strong></span>
+              <span class="pts-chip neg">Missed Goal Shot <strong>−0.125</strong></span>
+            </div>
+          </div>
+        ` : ''}
+
         <div class="table-wrap">
           <table class="data-table lb-table ${lbMobileAllCols ? 'show-all-cols' : ''}">
             <thead>
@@ -637,7 +656,7 @@
                 ${th('totalBlocks', perNight ? 'BLK/D' : 'BLK', 'Field + Goal-Shot Blocks')}
                 ${th('totalTO', perNight ? 'TO/D' : 'TO', 'Total Turnovers', 'col-extra')}
                 ${th('toPlusMinus', perNight ? 'TO±/D' : 'TO +/-', 'G + A + BLK + BLK_GS - Drops - TA - TA_GS - Stalls', 'col-extra')}
-                ${th('modPlusMinus', perNight ? 'Pts/D' : 'Pts', 'G + A + BLK + 0.25*BLK_GS - 0.5*Drops - 0.25*TA - 0.25*Stalls - 0.125*TA_GS')}
+                ${th('modPlusMinus', `${perNight ? 'Pts/D' : 'Pts'}<button type="button" id="btn-pts-help" class="pts-info-btn" title="What are Pts?" aria-label="What are Pts?">?</button>`, 'Overall impact score: +1 for Goals, Assists & Field Blocks; +0.25 for Goal-Shot Blocks; −0.5 for Drops; −0.25 for Throwaways & Stalls; −0.125 for Missed Goal Shots.')}
                 ${th('shotNum', 'Shooting %', 'A / (A + TA_GS)', 'col-extra')}
               </tr>
             </thead>
@@ -645,6 +664,10 @@
             </tbody>
           </table>
         </div>
+
+        <p class="pts-footnote">
+          <strong>What are Pts?</strong> Points measure a player's overall impact using a weighted box score. Goals, assists, and field blocks are worth <strong>+1</strong> (goal-shot blocks <strong>+0.25</strong>), while drops (<strong>−0.5</strong>), throwaways/stalls (<strong>−0.25</strong>), and missed goal shots (<strong>−0.125</strong>) carry smaller penalties.
+        </p>
       </section>
     `;
 
@@ -705,6 +728,15 @@
     document.querySelectorAll('[data-stat-mode]').forEach((b) => b.addEventListener('click', () => { statMode = b.dataset.statMode; render(); }));
     document.querySelectorAll('[data-min-gp]').forEach((b) => b.addEventListener('click', () => { minGP = Number(b.dataset.minGp); render(); }));
     document.getElementById('btn-lb-cols')?.addEventListener('click', () => { lbMobileAllCols = !lbMobileAllCols; render(); });
+    document.getElementById('btn-pts-help')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showPtsHelp = !showPtsHelp;
+      render();
+    });
+    document.getElementById('btn-close-pts-help')?.addEventListener('click', () => {
+      showPtsHelp = false;
+      render();
+    });
     document.getElementById('lb-search').addEventListener('input', (e) => {
       searchQuery = e.target.value;
       if (searchQuery.trim().length > 0 && minGP !== 0) {
