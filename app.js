@@ -28,8 +28,11 @@
   let compareB = null;
 
   // Sunday Fair-Team Generator state
+  let tbInitialized = false;
+  let tbPickerOpen = true;
   let tbSelected = new Set();
-  let tbGuests = []; // [{ name, rating: 0 }]
+  let tbGuests = []; // [{ name, rating: 1.0 }]
+  let tbLocks = new Map(); // name -> 'D' | 'L'
   let tbMetric = 'PER_GAME'; // 'PER_GAME' | 'PER_DAY'
   let tbSearch = '';
   let tbResult = null; // { dark: [], light: [], avgDark, avgLight, diff, fairnessPct }
@@ -1885,8 +1888,15 @@
   function generateFairTeams(roster) {
     if (roster.length < 2) return null;
     const n = roster.length;
-    const darkSize = Math.ceil(n / 2);
-    const rated = roster.map((p) => ({ ...p, rating: getPlayerTbRating(p) }));
+    const rated = roster.map((p) => ({ ...p, rating: getPlayerTbRating(p), lock: tbLocks.get(p.name) || null }));
+
+    const lockedDark = rated.filter((p) => p.lock === 'D');
+    const lockedLight = rated.filter((p) => p.lock === 'L');
+    const free = rated.filter((p) => !p.lock);
+
+    const targetDark = Math.ceil(n / 2);
+    const darkSize = Math.max(lockedDark.length, Math.min(n - lockedLight.length, targetDark));
+    const needDark = Math.max(0, Math.min(free.length, darkSize - lockedDark.length));
 
     const sigOf = (a, b) => {
       const sA = a.map((x) => x.name).sort().join('|');
@@ -1896,14 +1906,16 @@
 
     const candidates = [];
     const seen = new Set();
-    for (let t = 0; t < 600; t++) {
-      const arr = [...rated];
+    const trials = free.length > 1 ? 600 : 1;
+    for (let t = 0; t < trials; t++) {
+      const arr = [...free];
       for (let i = arr.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [arr[i], arr[j]] = [arr[j], arr[i]];
       }
-      const dark = arr.slice(0, darkSize);
-      const light = arr.slice(darkSize);
+      const dark = [...lockedDark, ...arr.slice(0, needDark)];
+      const light = [...lockedLight, ...arr.slice(needDark)];
+      if (!dark.length || !light.length) continue;
       const sig = sigOf(dark, light);
       if (seen.has(sig)) continue;
       seen.add(sig);
@@ -1914,9 +1926,9 @@
       candidates.push({ dark, light, avgDark, avgLight, diff, sig });
     }
 
+    if (!candidates.length) return null;
     candidates.sort((a, b) => a.diff - b.diff);
     const bestDiff = candidates[0]?.diff ?? 0;
-    // Loose fairness band so repeated shuffles give genuinely fresh & varied balanced teams!
     const tolerance = 0.22;
     let pool = candidates.filter((c) => c.diff <= bestDiff + tolerance);
     if (pool.length < 12) pool = candidates.slice(0, Math.min(18, candidates.length));
@@ -1924,8 +1936,8 @@
     const freshPool = pool.filter((c) => c.sig !== tbLastSig);
     const pickFrom = freshPool.length ? freshPool : pool;
     const chosen = pickFrom[Math.floor(Math.random() * pickFrom.length)];
-    chosen.dark.sort((a, b) => b.rating - a.rating);
-    chosen.light.sort((a, b) => b.rating - a.rating);
+    chosen.dark.sort((a, b) => (b.lock ? 1 : 0) - (a.lock ? 1 : 0) || b.rating - a.rating);
+    chosen.light.sort((a, b) => (b.lock ? 1 : 0) - (a.lock ? 1 : 0) || b.rating - a.rating);
     tbLastSig = chosen.sig;
     tbIteration += 1;
     tbCopied = false;
@@ -1936,12 +1948,13 @@
     const seriesList = getActiveSeriesList();
     // Fall back to all series if user is viewing empty 2027 season so they can still build Sunday teams using 2026 ratings!
     const sourceSeries = seriesList.length ? seriesList : (DATA?.series || []);
-    const allPlayers = aggregateSeasonPlayers(sourceSeries).sort((a, b) => b.gamesPlayed - a.gamesPlayed || getPlayerTbRating(b) - getPlayerTbRating(a));
+    const allPlayers = aggregateSeasonPlayers(sourceSeries).sort((a, b) => b.seriesPlayed - a.seriesPlayed || b.gamesPlayed - a.gamesPlayed || a.name.localeCompare(b.name));
 
     // First time opening Team Builder: pre-select the most recent Sunday's crew so it's ready in 1 click!
-    if (tbSelected.size === 0 && tbGuests.length === 0 && sourceSeries.length > 0) {
+    if (!tbInitialized && sourceSeries.length > 0) {
+      tbInitialized = true;
       for (const r of getSeriesPlayerRows(sourceSeries[0])) {
-        tbSelected.add(r.name);
+        if (!isExcludedPlayer(r.name)) tbSelected.add(r.name);
       }
     }
 
@@ -1949,8 +1962,8 @@
     const metricUnit = 'pts/G';
 
     const rosterPool = [
-      ...allPlayers,
-      ...tbGuests.map((g) => ({ name: g.name, isGuest: true, guestRating: g.rating, gamesPlayed: 0, seriesPlayed: 0, goals: 0, assist: 0, totalBlocks: 0 }))
+      ...tbGuests.map((g) => ({ name: g.name, isGuest: true, guestRating: g.rating, gamesPlayed: 0, seriesPlayed: 0, goals: 0, assist: 0, totalBlocks: 0 })),
+      ...allPlayers
     ];
     const selectedRoster = rosterPool.filter((p) => tbSelected.has(p.name));
 
@@ -1959,58 +1972,75 @@
     }
 
     const visiblePool = rosterPool.filter((p) => !tbSearch || p.name.toLowerCase().includes(tbSearch.toLowerCase()));
+    const lockedCount = Array.from(tbLocks.keys()).filter((k) => tbSelected.has(k)).length;
 
     container.innerHTML = `
       <div class="view-header">
         <div>
           <div class="eyebrow c-cyan">Loose-Balance Matchmaker · ${seriesList.length ? `${activeSeason} Ratings` : '2026 Ratings'}</div>
-          <h2 class="view-title">Sunday Fair-Team Generator</h2>
-          <div class="view-sub">Balanced using <strong>Points per Game (Pts / GP)</strong>. Click <strong>Shuffle Fair Teams</strong> to browse fresh, even lineups.</div>
+          <h2 class="view-title">Sunday Team Generator</h2>
+          <div class="view-sub tb-desktop-sub">Balanced using <strong>Points per Game (Pts / GP)</strong> · Players sorted by Sunday attendance.</div>
         </div>
-        <span class="badge-chip b-cyan">Formula: Pts / GP</span>
+        <span class="badge-chip b-cyan tb-desktop-sub">Formula: Pts / GP</span>
       </div>
 
-      <section class="panel">
-        <div class="toolbar">
-          <div class="toolbar-group">
-            <span class="eyebrow c-cyan">${selectedRoster.length} Players Selected</span>
-            <input id="tb-search" type="search" class="search-input" placeholder="Filter players..." value="${esc(tbSearch)}" />
+      <section class="panel ${tbPickerOpen ? '' : 'tb-picker-collapsed'}">
+        <div class="toolbar" style="${tbPickerOpen ? '' : 'margin-bottom:0;'}">
+          <div class="toolbar-group tb-picker-head-row">
+            <span class="eyebrow c-cyan">${selectedRoster.length} Selected${lockedCount ? ` · ${lockedCount} Locked` : ''}</span>
+            <button type="button" class="btn tb-toggle-picker-btn" id="tb-toggle-picker">${tbPickerOpen ? 'Hide Picker ▲' : 'Edit Players ▼'}</button>
           </div>
-          <div class="toolbar-group">
-            <button type="button" class="btn" id="tb-last-crew">Last Sunday's Crew</button>
-            <button type="button" class="btn" id="tb-top-12">Top 12 Regulars</button>
-            <button type="button" class="btn" id="tb-clear">Clear</button>
-          </div>
+          ${tbPickerOpen ? `
+            <div class="toolbar-group tb-quick-btns">
+              <button type="button" class="btn" id="tb-last-crew">Last Crew</button>
+              <button type="button" class="btn" id="tb-top-12">Top 12</button>
+              <button type="button" class="btn" id="tb-clear">Clear</button>
+            </div>
+          ` : ''}
         </div>
 
-        <div class="toolbar" style="margin-bottom:4px;">
-          <form id="tb-guest-form" class="toolbar-group" style="width:100%;">
-            <input id="tb-guest-name" type="text" class="search-input" placeholder="Add guest player name..." style="flex:1; min-width:200px;" />
-            <button type="submit" class="btn">+ Add Guest (1.00)</button>
-          </form>
-        </div>
+        ${tbPickerOpen ? `
+          <div class="toolbar" style="margin-bottom:8px;">
+            <input id="tb-search" type="search" class="search-input" placeholder="Filter players (sorted by attendance)..." value="${esc(tbSearch)}" style="flex:1; min-width:180px;" />
+          </div>
 
-        <div class="tb-picker-grid">
-          ${visiblePool.map((p) => {
-            const isSel = tbSelected.has(p.name);
-            const r = getPlayerTbRating(p);
-            return `
-              <button type="button" class="tb-chip ${isSel ? 'selected' : ''}" data-tb-toggle="${esc(p.name)}">
-                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(p.name)}${p.isGuest ? ' (Guest)' : ''}</span>
-                <span class="tb-chip-stat">${fmtRating(r)}</span>
-              </button>
-            `;
-          }).join('')}
-        </div>
+          <div class="toolbar" style="margin-bottom:8px;">
+            <form id="tb-guest-form" class="tb-guest-form">
+              <input id="tb-guest-name" type="text" class="search-input" placeholder="Add guest player name..." />
+              <div class="tb-guest-controls">
+                <select id="tb-guest-tier" class="select-input" aria-label="Guest skill tier">
+                  <option value="0.5">New / Casual (0.50)</option>
+                  <option value="1.0" selected>Average (1.00)</option>
+                  <option value="1.5">Strong (1.50)</option>
+                  <option value="2.0">Star (2.00)</option>
+                </select>
+                <button type="submit" class="btn">+ Add Guest</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="tb-picker-grid">
+            ${visiblePool.map((p) => {
+              const isSel = tbSelected.has(p.name);
+              const r = getPlayerTbRating(p);
+              return `
+                <button type="button" class="tb-chip ${isSel ? 'selected' : ''}" data-tb-toggle="${esc(p.name)}">
+                  <span class="tb-chip-name">${esc(p.name)}${p.isGuest ? ' (Guest)' : ''}</span>
+                  <span class="tb-chip-stat">${fmtRating(r)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        ` : ''}
       </section>
 
       <section class="panel">
-        <div class="toolbar" style="margin-bottom:14px;">
+        <div class="toolbar" style="margin-bottom:12px;">
           <div>
             <div class="eyebrow c-green">Generated Sunday Matchup</div>
-            <div style="font-size:17px; color:var(--text-secondary);">Loose fairness band gives you new combinations every click while keeping Dark vs. Light evenly matched</div>
+            <div class="tb-matchup-hint">Use <strong>🔒</strong> to lock captains to a team, or <strong>⇄</strong> to swap sides</div>
           </div>
-          <div class="toolbar-group">
+          <div class="toolbar-group tb-action-bar">
             <button type="button" class="btn btn-cyan" id="tb-shuffle" ${selectedRoster.length < 2 ? 'disabled style="opacity:0.45; cursor:not-allowed;"' : ''}>Shuffle Fair Teams${tbIteration ? ` (#${tbIteration + 1})` : ''}</button>
             ${tbResult ? `<button type="button" class="btn" id="tb-copy">${tbCopied ? 'Copied!' : 'Copy Teams'}</button>` : ''}
           </div>
@@ -2018,12 +2048,12 @@
 
         ${tbResult ? `
           <div class="tb-balance-bar">
-            <div class="mono" style="font-size:17.5px; font-weight:800;">
-              <span class="c-cyan">Dark Avg: ${fmtRating(tbResult.avgDark)} ${metricUnit}</span>
+            <div class="mono tb-avg-line">
+              <span class="c-cyan">Dark ${fmtRating(tbResult.avgDark)}</span>
               <span class="c-muted"> · </span>
-              <span class="c-amber">Light Avg: ${fmtRating(tbResult.avgLight)} ${metricUnit}</span>
+              <span class="c-amber">Light ${fmtRating(tbResult.avgLight)}</span>
             </div>
-            <span class="badge-chip b-green">Spread: ${tbResult.diff.toFixed(2)} ${metricUnit} · Option #${tbIteration}</span>
+            <span class="badge-chip b-green">Spread: ${tbResult.diff.toFixed(2)} ${metricUnit}</span>
           </div>
 
           <div class="tb-teams-grid">
@@ -2036,12 +2066,19 @@
                 <span class="mono c-cyan" style="font-weight:800;">Avg ${fmtRating(tbResult.avgDark)}</span>
               </div>
               <div class="tb-roster-list">
-                ${tbResult.dark.map((p) => `
-                  <div class="tb-roster-row">
-                    <span>${esc(p.name)}${p.isGuest ? ' <span class="c-muted" style="font-size:14px;">(Guest)</span>' : ''}</span>
-                    <span class="mono c-cyan">${fmtRating(p.rating)} <span class="c-muted" style="font-size:14px;">${metricUnit}</span></span>
-                  </div>
-                `).join('')}
+                ${tbResult.dark.map((p) => {
+                  const isLocked = tbLocks.get(p.name) === 'D';
+                  return `
+                    <div class="tb-roster-row ${isLocked ? 'is-locked-d' : ''}">
+                      <span class="tb-roster-name">${esc(p.name)}${p.isGuest ? ' <span class="c-muted" style="font-size:12px;">(Guest)</span>' : ''}</span>
+                      <span class="tb-roster-actions">
+                        <span class="mono c-cyan tb-roster-pts">${fmtRating(p.rating)}</span>
+                        <button type="button" class="tb-row-btn ${isLocked ? 'locked-d' : ''}" data-tb-lock="${esc(p.name)}" data-tb-team="D" title="${isLocked ? 'Unlock player' : 'Lock to Dark'}" aria-label="${isLocked ? 'Unlock' : 'Lock to Dark'}">${isLocked ? '🔒' : '🔓'}</button>
+                        <button type="button" class="tb-row-btn" data-tb-swap="${esc(p.name)}" data-tb-from="D" title="Move to Light" aria-label="Move to Light">⇄</button>
+                      </span>
+                    </div>
+                  `;
+                }).join('')}
               </div>
             </div>
 
@@ -2054,33 +2091,91 @@
                 <span class="mono c-amber" style="font-weight:800;">Avg ${fmtRating(tbResult.avgLight)}</span>
               </div>
               <div class="tb-roster-list">
-                ${tbResult.light.map((p) => `
-                  <div class="tb-roster-row">
-                    <span>${esc(p.name)}${p.isGuest ? ' <span class="c-muted" style="font-size:14px;">(Guest)</span>' : ''}</span>
-                    <span class="mono c-amber">${fmtRating(p.rating)} <span class="c-muted" style="font-size:14px;">${metricUnit}</span></span>
-                  </div>
-                `).join('')}
+                ${tbResult.light.map((p) => {
+                  const isLocked = tbLocks.get(p.name) === 'L';
+                  return `
+                    <div class="tb-roster-row ${isLocked ? 'is-locked-l' : ''}">
+                      <span class="tb-roster-name">${esc(p.name)}${p.isGuest ? ' <span class="c-muted" style="font-size:12px;">(Guest)</span>' : ''}</span>
+                      <span class="tb-roster-actions">
+                        <span class="mono c-amber tb-roster-pts">${fmtRating(p.rating)}</span>
+                        <button type="button" class="tb-row-btn ${isLocked ? 'locked-l' : ''}" data-tb-lock="${esc(p.name)}" data-tb-team="L" title="${isLocked ? 'Unlock player' : 'Lock to Light'}" aria-label="${isLocked ? 'Unlock' : 'Lock to Light'}">${isLocked ? '🔒' : '🔓'}</button>
+                        <button type="button" class="tb-row-btn" data-tb-swap="${esc(p.name)}" data-tb-from="L" title="Move to Dark" aria-label="Move to Dark">⇄</button>
+                      </span>
+                    </div>
+                  `;
+                }).join('')}
               </div>
             </div>
           </div>
         ` : `
           <div class="conn-empty">
-            <span>Select at least <strong>2 players</strong> above, then click <strong>Shuffle Fair Teams</strong> to generate balanced Dark vs. Light squads.</span>
+            <span>Select at least <strong>2 players</strong> above to generate balanced Dark vs. Light squads.</span>
           </div>
         `}
       </section>
     `;
 
+    const recomputeTbStats = () => {
+      if (!tbResult) return;
+      tbResult.avgDark = tbResult.dark.length ? tbResult.dark.reduce((s, x) => s + x.rating, 0) / tbResult.dark.length : 0;
+      tbResult.avgLight = tbResult.light.length ? tbResult.light.reduce((s, x) => s + x.rating, 0) / tbResult.light.length : 0;
+      tbResult.diff = Math.abs(tbResult.avgDark - tbResult.avgLight);
+      tbCopied = false;
+    };
+
     container.querySelectorAll('[data-tb-toggle]').forEach((b) => {
       b.addEventListener('click', () => {
         const name = b.dataset.tbToggle;
-        if (tbSelected.has(name)) tbSelected.delete(name);
-        else tbSelected.add(name);
+        if (tbSelected.has(name)) {
+          tbSelected.delete(name);
+          tbLocks.delete(name);
+        } else {
+          tbSelected.add(name);
+        }
         tbResult = null;
         tbIteration = 0;
         tbLastSig = '';
         render();
       });
+    });
+    container.querySelectorAll('[data-tb-lock]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const name = b.dataset.tbLock;
+        const team = b.dataset.tbTeam;
+        if (tbLocks.get(name) === team) tbLocks.delete(name);
+        else tbLocks.set(name, team);
+        if (tbResult) {
+          for (const x of tbResult.dark) x.lock = tbLocks.get(x.name) || null;
+          for (const x of tbResult.light) x.lock = tbLocks.get(x.name) || null;
+        }
+        render();
+      });
+    });
+    container.querySelectorAll('[data-tb-swap]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (!tbResult) return;
+        const name = b.dataset.tbSwap;
+        const from = b.dataset.tbFrom;
+        const srcArr = from === 'D' ? tbResult.dark : tbResult.light;
+        const dstArr = from === 'D' ? tbResult.light : tbResult.dark;
+        const dstTeam = from === 'D' ? 'L' : 'D';
+        const idx = srcArr.findIndex((x) => x.name === name);
+        if (idx === -1) return;
+        const [moved] = srcArr.splice(idx, 1);
+        // If player was locked, move their lock to the destination team too
+        if (tbLocks.has(name)) {
+          tbLocks.set(name, dstTeam);
+          moved.lock = dstTeam;
+        }
+        dstArr.push(moved);
+        dstArr.sort((a, b) => (b.lock ? 1 : 0) - (a.lock ? 1 : 0) || b.rating - a.rating);
+        recomputeTbStats();
+        render();
+      });
+    });
+    document.getElementById('tb-toggle-picker')?.addEventListener('click', () => {
+      tbPickerOpen = !tbPickerOpen;
+      render();
     });
     document.getElementById('tb-search')?.addEventListener('input', (e) => {
       const pos = e.target.selectionStart ?? e.target.value.length;
@@ -2091,6 +2186,7 @@
     });
     document.getElementById('tb-last-crew')?.addEventListener('click', () => {
       tbSelected = new Set(sourceSeries[0] ? getSeriesPlayerRows(sourceSeries[0]).filter((r) => !isExcludedPlayer(r.name)).map((r) => r.name) : []);
+      for (const k of Array.from(tbLocks.keys())) { if (!tbSelected.has(k)) tbLocks.delete(k); }
       tbIteration = 0;
       tbLastSig = '';
       const nextRoster = rosterPool.filter((p) => tbSelected.has(p.name));
@@ -2099,6 +2195,7 @@
     });
     document.getElementById('tb-top-12')?.addEventListener('click', () => {
       tbSelected = new Set(allPlayers.slice(0, 12).map((p) => p.name));
+      for (const k of Array.from(tbLocks.keys())) { if (!tbSelected.has(k)) tbLocks.delete(k); }
       tbIteration = 0;
       tbLastSig = '';
       const nextRoster = rosterPool.filter((p) => tbSelected.has(p.name));
@@ -2107,6 +2204,8 @@
     });
     document.getElementById('tb-clear')?.addEventListener('click', () => {
       tbSelected = new Set();
+      tbGuests = [];
+      tbLocks.clear();
       tbResult = null;
       tbIteration = 0;
       tbLastSig = '';
@@ -2115,10 +2214,15 @@
     document.getElementById('tb-guest-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const inp = document.getElementById('tb-guest-name');
+      const tierEl = document.getElementById('tb-guest-tier');
       const name = String(inp?.value || '').trim();
+      const rating = Number(tierEl?.value) || 1.0;
       if (!name) return;
-      if (!rosterPool.some((x) => x.name.toLowerCase() === name.toLowerCase())) {
-        tbGuests.push({ name, rating: 1.0 });
+      const existing = tbGuests.find((x) => x.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        existing.rating = rating;
+      } else if (!rosterPool.some((x) => x.name.toLowerCase() === name.toLowerCase())) {
+        tbGuests.push({ name, rating });
       }
       tbSelected.add(name);
       tbResult = null;
@@ -2132,7 +2236,7 @@
     document.getElementById('tb-copy')?.addEventListener('click', () => {
       if (!tbResult) return;
       const lines = [
-        `Sunday Goalty World Championships — Fair Teams (G + A + 0.5×BLK per Game)`,
+        `Sunday Team Generator — Fair Teams (Pts per Game)`,
         `DARK (${tbResult.dark.length} · avg ${fmtRating(tbResult.avgDark)}): ${tbResult.dark.map((x) => x.name).join(', ')}`,
         `LIGHT (${tbResult.light.length} · avg ${fmtRating(tbResult.avgLight)}): ${tbResult.light.map((x) => x.name).join(', ')}`
       ].join('\n');
