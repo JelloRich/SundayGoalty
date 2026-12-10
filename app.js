@@ -519,16 +519,27 @@
     const seasonTitle = activeSeason === 'ALL' ? 'All-Time Career Leaderboard' : `${activeSeason} Season Leaderboard`;
 
     container.innerHTML = `
+      ${DATA.youtube?.latestVideo ? `
+        <section class="panel yt-spotlight" style="margin-bottom: 18px;">
+          <div class="yt-spotlight-info">
+            <div class="eyebrow c-red">Latest Highlight Video · ${esc(DATA.youtube.channelName || '@jellorich221')}</div>
+            <h3 class="yt-spotlight-title">${esc(DATA.youtube.latestVideo.title)}</h3>
+            <p class="yt-spotlight-desc">
+              Catch the newest Sunday Goalty World Championships highlight reel straight from the field, or head over to the YouTube channel for the full archive of weekly games.
+            </p>
+            <div class="yt-actions">
+              <a class="btn btn-yt" href="${esc(DATA.youtube.latestVideo.url)}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+              <a class="btn" href="${esc(DATA.youtube.channelUrl)}" target="_blank" rel="noopener noreferrer">More Videos on ${esc(DATA.youtube.channelName || '@jellorich221')} ↗</a>
+            </div>
+          </div>
+          ${buildYouTubeFacade(DATA.youtube.latestVideo.id, DATA.youtube.latestVideo.title, 'Click to play highlights')}
+        </section>
+      ` : ''}
+
       <div class="view-header">
         <div>
           <div class="eyebrow c-cyan">${seriesList.length} Sunday Series · ${totalGames} Individual Games · ${allPlayers.length} Players</div>
           <h2 class="view-title">${seasonTitle}</h2>
-        </div>
-        <div class="toolbar-group">
-          <div class="seg-bar">
-            <button type="button" class="seg-btn ${!perNight ? 'active' : ''}" data-stat-mode="TOTALS">Season Totals</button>
-            <button type="button" class="seg-btn ${perNight ? 'active' : ''}" data-stat-mode="PER_NIGHT">Per Day Avg</button>
-          </div>
         </div>
       </div>
 
@@ -593,7 +604,13 @@
               <button type="button" class="seg-btn ${minGP === 25 ? 'active' : ''}" data-min-gp="25">25+ GP</button>
             </div>
           </div>
-          <span class="eyebrow">Click any player for full profile</span>
+          <div class="toolbar-group">
+            <span class="eyebrow">Click any player for full profile</span>
+            <div class="seg-bar">
+              <button type="button" class="seg-btn ${!perNight ? 'active' : ''}" data-stat-mode="TOTALS">Season Totals</button>
+              <button type="button" class="seg-btn ${perNight ? 'active' : ''}" data-stat-mode="PER_NIGHT">Per Day Avg</button>
+            </div>
+          </div>
         </div>
 
         <div class="table-wrap">
@@ -655,23 +672,6 @@
           </table>
         </div>
       </section>
-
-      ${DATA.youtube?.latestVideo ? `
-        <section class="panel yt-spotlight">
-          <div class="yt-spotlight-info">
-            <div class="eyebrow c-red">Latest Highlight Video · ${esc(DATA.youtube.channelName || '@jellorich221')}</div>
-            <h3 class="yt-spotlight-title">${esc(DATA.youtube.latestVideo.title)}</h3>
-            <p class="yt-spotlight-desc">
-              Catch the newest Sunday Goalty World Championships highlight reel straight from the field, or head over to the YouTube channel for the full archive of weekly games.
-            </p>
-            <div class="yt-actions">
-              <a class="btn btn-yt" href="${esc(DATA.youtube.latestVideo.url)}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
-              <a class="btn" href="${esc(DATA.youtube.channelUrl)}" target="_blank" rel="noopener noreferrer">More Videos on ${esc(DATA.youtube.channelName || '@jellorich221')} ↗</a>
-            </div>
-          </div>
-          ${buildYouTubeFacade(DATA.youtube.latestVideo.id, DATA.youtube.latestVideo.title, 'Click to play highlights')}
-        </section>
-      ` : ''}
     `;
 
     wireYouTubeFacades(container);
