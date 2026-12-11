@@ -511,7 +511,8 @@
     const qualified = allPlayers.filter((p) => p.gamesPlayed >= minGP);
     const podiumPool = allPlayers.filter((p) => p.gamesPlayed >= (allPlayers.some((x) => x.gamesPlayed >= 15) ? 15 : 1));
 
-    const topMod = [...podiumPool].sort((a, b) => b.modPlusMinus - a.modPlusMinus)[0];
+    const serWinPool = allPlayers.filter((p) => p.gamesPlayed >= 25);
+    const topSerWin = [...(serWinPool.length ? serWinPool : podiumPool)].sort((a, b) => b.seriesWinPct - a.seriesWinPct || b.seriesWins - a.seriesWins || b.modPlusMinus - a.modPlusMinus)[0];
     const topGoals = [...podiumPool].sort((a, b) => (has2Pt ? b.pts - a.pts : b.goals - a.goals))[0];
     const topAssists = [...podiumPool].sort((a, b) => b.assist - a.assist)[0];
     const topBlocks = [...podiumPool].sort((a, b) => b.totalBlocks - a.totalBlocks)[0];
@@ -567,17 +568,17 @@
       </div>
 
       <section class="podium-grid">
-        ${topMod ? `
-          <button type="button" class="podium-card p-mod" onclick="_sgwcOpenPlayer('${esc(topMod.name)}')">
+        ${topSerWin ? `
+          <button type="button" class="podium-card p-mod" onclick="_sgwcOpenPlayer('${esc(topSerWin.name)}')">
             <div class="podium-left">
-              ${avatarHtml(topMod.name, 'avatar-sm', 'av-mod')}
+              ${avatarHtml(topSerWin.name, 'avatar-sm', 'av-mod')}
               <div style="min-width:0;">
-                <div class="eyebrow">Points Leader</div>
-                <div class="podium-name">${esc(topMod.name)}</div>
-                <div class="podium-sub">${topMod.seriesPlayed} Ser · ${topMod.gameWinPct}% W (${topMod.gamesPlayed} GP)</div>
+                <div class="eyebrow">Series Win % Leader</div>
+                <div class="podium-name">${esc(topSerWin.name)}</div>
+                <div class="podium-sub">${topSerWin.seriesWins}W–${topSerWin.seriesPlayed - topSerWin.seriesWins}L · ${topSerWin.gamesPlayed} GP</div>
               </div>
             </div>
-            <div class="podium-val c-green">${fmtPts(topMod.modPlusMinus)}</div>
+            <div class="podium-val c-green">${topSerWin.seriesWinPct}%</div>
           </button>` : ''}
         ${topGoals ? `
           <button type="button" class="podium-card p-goals" onclick="_sgwcOpenPlayer('${esc(topGoals.name)}')">
@@ -662,8 +663,8 @@
                 <th class="left col-rank" style="width:54px;">#</th>
                 <th class="left sticky-col col-divider sortable ${sortCol === 'name' ? 'sorted' : ''}" data-sort="name">Player<span class="sort-arrow">${sortCol === 'name' ? (sortDir === 'asc' ? '▲' : '▼') : ''}</span></th>
                 ${th('gamesPlayed', 'GP', 'Individual Games Played', 'col-extra')}
-                ${th('gameWinPct', 'Game W%', 'Individual Game Win Percentage', 'col-extra')}
-                ${th('seriesWinPct', 'Series W%', 'Series Win Percentage', 'col-highlight')}
+                ${th('gameWinPct', '<span class="lbl-desktop">Game Win %</span><span class="lbl-mobile">Game W%</span>', 'Individual Game Win Percentage', 'col-extra')}
+                ${th('seriesWinPct', '<span class="lbl-desktop">Series Win %</span><span class="lbl-mobile">Series W%</span>', 'Series Win Percentage', 'col-highlight')}
                 ${has2Pt ? th('pts', perNight ? 'PTS/D' : 'PTS', 'Points', 'col-extra') : ''}
                 ${th('goals', perNight ? '<span class="lbl-desktop">Goals/D</span><span class="lbl-mobile">G/D</span>' : '<span class="lbl-desktop">Goals</span><span class="lbl-mobile">G</span>', 'Goals')}
                 ${th('assist', perNight ? '<span class="lbl-desktop">Assists/D</span><span class="lbl-mobile">A/D</span>' : '<span class="lbl-desktop">Assists</span><span class="lbl-mobile">A</span>', 'Assists')}
