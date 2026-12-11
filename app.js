@@ -663,15 +663,15 @@
                 <th class="left col-rank" style="width:54px;">#</th>
                 <th class="left sticky-col col-divider sortable ${sortCol === 'name' ? 'sorted' : ''}" data-sort="name">Player<span class="sort-arrow">${sortCol === 'name' ? (sortDir === 'asc' ? '▲' : '▼') : ''}</span></th>
                 ${th('gamesPlayed', 'GP', 'Individual Games Played', 'col-extra')}
-                ${th('gameWinPct', '<span class="lbl-desktop">Game Win %</span><span class="lbl-mobile">Game W%</span>', 'Individual Game Win Percentage', 'col-extra')}
-                ${th('seriesWinPct', '<span class="lbl-desktop">Series Win %</span><span class="lbl-mobile">Series W%</span>', 'Series Win Percentage', 'col-highlight')}
+                ${!perNight ? th('gameWinPct', '<span class="lbl-desktop">Game Win %</span><span class="lbl-mobile">Game W%</span>', 'Individual Game Win Percentage', 'col-extra') : ''}
+                ${!perNight ? th('seriesWinPct', '<span class="lbl-desktop">Series Win %</span><span class="lbl-mobile">Series W%</span>', 'Series Win Percentage', 'col-highlight') : ''}
                 ${has2Pt ? th('pts', perNight ? 'PTS/D' : 'PTS', 'Points', 'col-extra') : ''}
                 ${th('goals', perNight ? '<span class="lbl-desktop">Goals/D</span><span class="lbl-mobile">G/D</span>' : '<span class="lbl-desktop">Goals</span><span class="lbl-mobile">G</span>', 'Goals')}
                 ${th('assist', perNight ? '<span class="lbl-desktop">Assists/D</span><span class="lbl-mobile">A/D</span>' : '<span class="lbl-desktop">Assists</span><span class="lbl-mobile">A</span>', 'Assists')}
-                ${th('totalBlocks', perNight ? 'BLK/D' : 'BLK', 'Field + Goal-Shot Blocks')}
+                ${th('totalBlocks', perNight ? '<span class="lbl-desktop">Blocks/D</span><span class="lbl-mobile">BLK/D</span>' : '<span class="lbl-desktop">Blocks</span><span class="lbl-mobile">BLK</span>', 'Field + Goal-Shot Blocks')}
                 ${th('totalTO', perNight ? 'TO/D' : 'TO', 'Total Turnovers', 'col-extra')}
                 ${th('toPlusMinus', perNight ? 'TO±/D' : 'TO +/-', 'G + A + BLK + BLK_GS - Drops - TA - TA_GS - Stalls', 'col-extra')}
-                ${th('modPlusMinus', `${perNight ? 'Pts/D' : 'Pts'}<button type="button" id="btn-pts-help" class="pts-info-btn" title="What are Pts?" aria-label="What are Pts?">?</button>`, 'Overall impact score: +1 for Goals, Assists & Field Blocks; +0.25 for Goal-Shot Blocks; −0.5 for Drops; −0.25 for Throwaways & Stalls; −0.125 for Missed Goal Shots.')}
+                ${th('modPlusMinus', `${perNight ? 'Pts/D' : 'Pts'}<button type="button" id="btn-pts-help" class="pts-info-btn" title="What are Pts?" aria-label="What are Pts?">?</button>`, 'Overall impact score: +1 for Goals, Assists & Field Blocks; +0.25 for Goal-Shot Blocks; −0.5 for Drops; −0.25 for Throwaways & Stalls; −0.125 for Missed Goal Shots.', perNight ? 'col-highlight' : '')}
                 ${th('shotNum', 'Shooting %', 'A / (A + TA_GS)', 'col-extra')}
               </tr>
             </thead>
@@ -694,6 +694,7 @@
         if (sortCol === 'name') return a.name.localeCompare(b.name) * dir;
         return (valForSort(a, sortCol) - valForSort(b, sortCol)) * dir || b.modPlusMinus - a.modPlusMinus;
       });
+      const colSpan = (has2Pt ? 13 : 12) - (perNight ? 2 : 0);
       return rowsData.length ? rowsData.map((p, idx) => {
         const div = perNight ? Math.max(1, p.seriesPlayed) : 1;
         const dVal = (n) => (perNight ? (n / div).toFixed(1) : n);
@@ -709,21 +710,21 @@
               </button>
             </td>
             <td class="mono col-extra">${p.gamesPlayed}</td>
-            <td class="mono col-extra" title="${p.gameWins}W / ${p.gamesPlayed}G">${p.gameWinPct >= 0 ? p.gameWinPct + '%' : '–'}</td>
-            <td class="mono col-highlight" title="${p.seriesWins}W / ${p.seriesPlayed}S" style="font-weight:800;">${p.seriesWinPct >= 0 ? p.seriesWinPct + '%' : '–'}</td>
+            ${!perNight ? `<td class="mono col-extra" title="${p.gameWins}W / ${p.gamesPlayed}G">${p.gameWinPct >= 0 ? p.gameWinPct + '%' : '–'}</td>` : ''}
+            ${!perNight ? `<td class="mono col-highlight" title="${p.seriesWins}W / ${p.seriesPlayed}S" style="font-weight:800;">${p.seriesWinPct >= 0 ? p.seriesWinPct + '%' : '–'}</td>` : ''}
             ${has2Pt ? `<td class="mono col-extra" style="font-weight:800;">${dVal(p.pts)}</td>` : ''}
             <td class="mono">${dVal(p.goals)}</td>
             <td class="mono">${dVal(p.assist)}</td>
             <td class="mono" title="Field: ${p.block}, GS: ${p.blockGS}">${dVal(p.totalBlocks)}</td>
             <td class="mono col-extra" title="Drop: ${p.drop}, TA: ${p.throwaway}, TA-GS: ${p.taGS}, Stall: ${p.stall}">${dVal(p.totalTO)}</td>
             <td class="mono col-extra ${signedTxtClass(toPM)}" style="font-weight:700;">${fmtSigned(toPM)}</td>
-            <td><span class="${pmClass(modPM)}">${fmtPts(modPM)}</span></td>
+            <td class="${perNight ? 'col-highlight' : ''}"><span class="${pmClass(modPM)}">${fmtPts(modPM)}</span></td>
             <td class="mono col-extra">${p.shotNum >= 0 ? p.shotPct : '<span class="c-muted">–</span>'}</td>
           </tr>
         `;
       }).join('') : `
         <tr>
-          <td colspan="${has2Pt ? 13 : 12}" class="left c-muted" style="padding:22px 16px;">
+          <td colspan="${colSpan}" class="left c-muted" style="padding:22px 16px;">
             No players match this filter yet.
             ${minGP > 0 ? `<button type="button" class="btn" style="margin-left:12px;" data-min-gp="0">Show All Players</button>` : ''}
           </td>
@@ -740,7 +741,15 @@
 
     renderLbTbody();
     wireYouTubeFacades(container);
-    document.querySelectorAll('[data-stat-mode]').forEach((b) => b.addEventListener('click', () => { statMode = b.dataset.statMode; render(); }));
+    document.querySelectorAll('[data-stat-mode]').forEach((b) => b.addEventListener('click', () => {
+      const nextMode = b.dataset.statMode;
+      if (nextMode !== statMode) {
+        statMode = nextMode;
+        sortCol = statMode === 'PER_NIGHT' ? 'modPlusMinus' : 'seriesWinPct';
+        sortDir = 'desc';
+      }
+      render();
+    }));
     document.querySelectorAll('[data-min-gp]').forEach((b) => b.addEventListener('click', () => { minGP = Number(b.dataset.minGp); render(); }));
     document.getElementById('btn-lb-cols')?.addEventListener('click', () => { lbMobileAllCols = !lbMobileAllCols; render(); });
     document.getElementById('btn-pts-help')?.addEventListener('click', (e) => {
