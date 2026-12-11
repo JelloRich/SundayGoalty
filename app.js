@@ -184,10 +184,11 @@
   }
 
   function getSeriesPlayerRows(series) {
+    const isBonus = !!series.isBonus;
     if (Array.isArray(series.playerStats) && series.playerStats.length > 0) {
       return series.playerStats.map((p) => enrichStats({
-        seriesPlayed: 1,
-        seriesWins: (p.team === 'Dark' && series.teams.A.wins > series.teams.B.wins) || (p.team === 'Light' && series.teams.B.wins > series.teams.A.wins) ? 1 : 0,
+        seriesPlayed: isBonus ? 0 : 1,
+        seriesWins: isBonus ? 0 : (((p.team === 'Dark' && series.teams.A.wins > series.teams.B.wins) || (p.team === 'Light' && series.teams.B.wins > series.teams.A.wins)) ? 1 : 0),
         ...p
       }));
     }
@@ -197,7 +198,61 @@
     const totalG = winsA + winsB;
     const winner = winsA > winsB ? 'A' : (winsB > winsA ? 'B' : 'TIE');
     const doubleIds = getDoubleAssistIds(series.events || []);
+    const history = Array.isArray(series.gameHistory) ? series.gameHistory : [];
     const map = new Map();
+
+    if (history.length > 0) {
+      // Use per-game roster snapshots so mid-series trades or early departures are exact.
+      const part = new Map();
+      const ensurePart = (pName) => {
+        if (!part.has(pName)) part.set(pName, { gamesPlayed: 0, gameWins: 0, gamesA: 0, gamesB: 0 });
+        return part.get(pName);
+      };
+      for (const g of history) {
+        for (const tk of ['A', 'B']) {
+          for (const pName of (g.rosters?.[tk] || [])) {
+            const info = ensurePart(pName);
+            info.gamesPlayed += 1;
+            if (g.winner === tk) info.gameWins += 1;
+            if (tk === 'A') info.gamesA += 1;
+            else info.gamesB += 1;
+          }
+        }
+      }
+      for (const [pName, info] of part.entries()) {
+        const primaryTk = info.gamesA > info.gamesB
+          ? 'A'
+          : (info.gamesB > info.gamesA ? 'B' : ((series.teams?.A?.players || []).includes(pName) ? 'A' : 'B'));
+        const tName = series.teams?.[primaryTk]?.name || (primaryTk === 'A' ? 'Dark' : 'Light');
+        map.set(pName, {
+          name: pName, team: tName, teamKey: primaryTk,
+          pts: 0, goal1: 0, goal2: 0, goals: 0, assist: 0,
+          block: 0, blockGS: 0, drop: 0, throwaway: 0, taGS: 0, stall: 0,
+          gamesPlayed: info.gamesPlayed, gameWins: info.gameWins,
+          seriesPlayed: isBonus ? 0 : 1,
+          seriesWins: !isBonus && winner === primaryTk ? 1 : 0
+        });
+      }
+      for (const ev of (series.events || [])) {
+        if (!map.has(ev.playerName)) {
+          const tName = series.teams?.[ev.team]?.name || (ev.team === 'A' ? 'Dark' : 'Light');
+          map.set(ev.playerName, {
+            name: ev.playerName, team: tName, teamKey: ev.team,
+            pts: 0, goal1: 0, goal2: 0, goals: 0, assist: 0,
+            block: 0, blockGS: 0, drop: 0, throwaway: 0, taGS: 0, stall: 0,
+            gamesPlayed: totalG, gameWins: ev.team === 'A' ? winsA : winsB,
+            seriesPlayed: isBonus ? 0 : 1,
+            seriesWins: !isBonus && winner === ev.team ? 1 : 0
+          });
+        }
+        const r = map.get(ev.playerName);
+        if (ev.stat === 'assist') r.assist += doubleIds.has(ev.id) ? 2 : 1;
+        else if (r[ev.stat] !== undefined) r[ev.stat] += 1;
+        if (ev.stat === 'goal1' || ev.stat === 'goal2') r.goals += 1;
+        r.pts += STAT_PTS[ev.stat] || 0;
+      }
+      return Array.from(map.values()).map(enrichStats);
+    }
 
     for (const tk of ['A', 'B']) {
       const tObj = series.teams?.[tk];
@@ -210,7 +265,8 @@
           pts: 0, goal1: 0, goal2: 0, goals: 0, assist: 0,
           block: 0, blockGS: 0, drop: 0, throwaway: 0, taGS: 0, stall: 0,
           gamesPlayed: totalG, gameWins: tWins,
-          seriesPlayed: 1, seriesWins: winner === tk ? 1 : 0
+          seriesPlayed: isBonus ? 0 : 1,
+          seriesWins: !isBonus && winner === tk ? 1 : 0
         });
       }
     }
@@ -223,7 +279,8 @@
           pts: 0, goal1: 0, goal2: 0, goals: 0, assist: 0,
           block: 0, blockGS: 0, drop: 0, throwaway: 0, taGS: 0, stall: 0,
           gamesPlayed: totalG, gameWins: ev.team === 'A' ? winsA : winsB,
-          seriesPlayed: 1, seriesWins: winner === ev.team ? 1 : 0
+          seriesPlayed: isBonus ? 0 : 1,
+          seriesWins: !isBonus && winner === ev.team ? 1 : 0
         });
       }
       const r = map.get(key);
@@ -269,11 +326,12 @@
     };
 
     for (const s of seriesList) {
+      const isBonus = !!s.isBonus;
       const rows = getSeriesPlayerRows(s);
       const winsA = s.teams?.A?.wins || 0;
       const winsB = s.teams?.B?.wins || 0;
       const winnerTeamName = winsA > winsB ? (s.teams?.A?.name || 'Dark') : (winsB > winsA ? (s.teams?.B?.name || 'Light') : null);
-      const mvps = getNightMvps(rows.filter((x) => !isExcludedPlayer(x.name)));
+      const mvps = isBonus ? [] : getNightMvps(rows.filter((x) => !isExcludedPlayer(x.name)));
       const mvpNames = new Set(mvps.map((m) => m.name));
 
       for (const p of rows) {
@@ -282,15 +340,18 @@
         r.pts += p.pts; r.goal1 += p.goal1; r.goal2 += p.goal2; r.goals += p.goals;
         r.assist += p.assist; r.block += p.block; r.blockGS += p.blockGS;
         r.drop += p.drop; r.throwaway += p.throwaway; r.taGS += p.taGS; r.stall += p.stall;
-        r.seriesPlayed += 1;
-        const wonSeries = winnerTeamName ? (p.team === winnerTeamName ? 1 : -1) : 0;
-        if (wonSeries === 1) r.seriesWins += 1;
-        else if (wonSeries === -1) r.seriesLosses += 1;
-        else r.seriesTies += 1;
+        let wonSeries = null;
+        if (!isBonus && (p.seriesPlayed ?? 1) > 0) {
+          r.seriesPlayed += 1;
+          wonSeries = winnerTeamName ? (p.team === winnerTeamName ? 1 : -1) : 0;
+          if (wonSeries === 1) r.seriesWins += 1;
+          else if (wonSeries === -1) r.seriesLosses += 1;
+          else r.seriesTies += 1;
+        }
         r.gamesPlayed += p.gamesPlayed || 0;
         r.gameWins += p.gameWins || 0;
-        if (mvpNames.has(p.name)) r.nightMvps += 1;
-        r.history.push({ series: s, row: p, isMvp: mvpNames.has(p.name), wonSeries });
+        if (!isBonus && mvpNames.has(p.name)) r.nightMvps += 1;
+        r.history.push({ series: s, row: p, isMvp: !isBonus && mvpNames.has(p.name), wonSeries });
       }
     }
     return Array.from(map.values()).map((raw) => {
@@ -301,13 +362,14 @@
 
   function computePlayerStreak(p) {
     if (!p.history || p.history.length < 3) return null;
+    const seriesHistory = p.history.filter((h) => h.wonSeries !== null);
     let winStreak = 0;
-    for (const h of p.history) {
+    for (const h of seriesHistory) {
       if (h.wonSeries === 1) winStreak += 1;
       else break;
     }
     let lossStreak = 0;
-    for (const h of p.history) {
+    for (const h of seriesHistory) {
       if (h.wonSeries === -1) lossStreak += 1;
       else break;
     }
