@@ -868,6 +868,9 @@ table.data-table tbody tr:hover td.col-highlight {
   gap: 16px;
   align-items: start;
 }
+.profile-analytics.analytics-single {
+  grid-template-columns: 1fr;
+}
 
 .profile-subgrid {
   display: grid;
