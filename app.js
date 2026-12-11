@@ -1766,13 +1766,15 @@
         </div>
         ${(() => {
           const medalCatalog = [
+            // Single-holder / League Leader medals first
             { key: 'commissioner', label: 'The Commish', desc: 'League Founder, Commissioner & Sunday Organizer', match: (p) => isCommissioner(p.name) },
             { key: 'mvp_leader', label: 'MVP Leader', desc: 'Leads the league in total Points', match: (p) => p.modPlusMinus === Math.max(...allPlayers.map((x) => x.modPlusMinus)) && p.modPlusMinus > 0 },
             { key: 'series_champion', label: 'Series Win % Leader', desc: 'Highest Series Win % (25+ GP)', match: (p) => { const pool = allPlayers.filter((x) => x.gamesPlayed >= 25); const use = pool.length ? pool : allPlayers; const mx = Math.max(...use.map((x) => x.seriesWinPct)); return use.some((x) => x.name === p.name) && p.seriesWinPct === mx && mx > 0; } },
-            { key: 'series_mvp', label: 'Series MVP', desc: 'Top Points in a Sunday series', match: (p) => p.nightMvps >= 1, badgeOf: (p) => p.nightMvps > 1 ? ` ×${p.nightMvps}` : '', sortBy: (a, b) => b.nightMvps - a.nightMvps || b.modPlusMinus - a.modPlusMinus },
             { key: 'scoring_leader', label: 'Scoring Leader', desc: 'Leads the league in total goals', match: (p) => p.goals === Math.max(...allPlayers.map((x) => x.goals)) && p.goals > 0 },
             { key: 'assist_leader', label: 'Assist Leader', desc: 'Leads the league in total assists', match: (p) => p.assist === Math.max(...allPlayers.map((x) => x.assist)) && p.assist > 0 },
             { key: 'defensive_anchor', label: 'Defensive Anchor', desc: 'Leads the league in total blocks', match: (p) => p.totalBlocks === Math.max(...allPlayers.map((x) => x.totalBlocks)) && p.totalBlocks > 0 },
+            // Multi-winner milestone & weekly medals below
+            { key: 'series_mvp', label: 'Series MVP', desc: 'Top Points in a Sunday series', match: (p) => p.nightMvps >= 1, badgeOf: (p) => p.nightMvps > 1 ? ` ×${p.nightMvps}` : '', sortBy: (a, b) => b.nightMvps - a.nightMvps || b.modPlusMinus - a.modPlusMinus },
             { key: 'iron_man', label: 'Iron Man', desc: 'Played 14+ Sunday series', match: (p) => p.seriesPlayed >= 14, sortBy: (a, b) => b.seriesPlayed - a.seriesPlayed },
             { key: 'golden_hands', label: 'Golden Hands', desc: 'Under 1 drop per 25 games (25+ GP)', match: (p) => p.gamesPlayed >= 25 && (p.drop * 25) < p.gamesPlayed },
             { key: 'sharpshooter', label: 'Sharpshooter', desc: '50%+ Shooting % on 20+ attempts', match: (p) => p.shotNum >= 50 && (p.assist + p.taGS) >= 20, sortBy: (a, b) => b.shotNum - a.shotNum },
@@ -1786,17 +1788,16 @@
               ${medalCatalog.map((m) => {
                 const holders = allPlayers.filter((p) => !isExcludedPlayer(p.name) && m.match(p));
                 if (m.sortBy) holders.sort(m.sortBy);
+                const sizeCls = holders.length === 1 ? 'holders-solo' : (holders.length <= 3 ? 'holders-few' : 'holders-many');
                 return `
-                  <div class="trophy-card">
+                  <div class="trophy-card ${holders.length === 1 ? 'trophy-featured' : ''}">
                     <div class="trophy-icon">${medalImgHtml(m.key, m.label)}</div>
-                    <div class="trophy-body">
-                      <div class="trophy-title">${esc(m.label)}</div>
-                      <div class="trophy-desc">${esc(m.desc)}</div>
-                      <div class="trophy-holders">
-                        ${holders.length
-                          ? holders.map((h) => `<button type="button" class="trophy-holder-chip" onclick="_sgwcOpenPlayer('${esc(h.name)}')">${esc(h.name)}${m.badgeOf ? esc(m.badgeOf(h)) : ''}</button>`).join('')
-                          : '<span class="trophy-unclaimed">Unclaimed</span>'}
-                      </div>
+                    <div class="trophy-title">${esc(m.label)}</div>
+                    <div class="trophy-desc">${esc(m.desc)}</div>
+                    <div class="trophy-holders ${sizeCls}">
+                      ${holders.length
+                        ? holders.map((h) => `<button type="button" class="trophy-holder-chip" onclick="_sgwcOpenPlayer('${esc(h.name)}')">${esc(h.name)}${m.badgeOf ? esc(m.badgeOf(h)) : ''}</button>`).join('')
+                        : '<span class="trophy-unclaimed">Unclaimed</span>'}
                     </div>
                   </div>
                 `;
