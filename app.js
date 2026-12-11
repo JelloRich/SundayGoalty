@@ -19,6 +19,8 @@
 
   let selectedWeekId = null;
   let weekTeamFilter = 'ALL'; // 'ALL' | 'Dark' | 'Light'
+  let weekSortCol = 'modPlusMinus';
+  let weekSortDir = 'desc';
   let selectedPlayer = null;
   let formTrendStat = 'modPlusMinus'; // 'modPlusMinus' | 'goals' | 'assist' | 'totalBlocks' | 'totalTO'
   let playerLogSortCol = 'date';
@@ -788,8 +790,17 @@
     selectedWeekId = week.id;
 
     const rows = getSeriesPlayerRows(week);
-    const filteredRows = weekTeamFilter === 'ALL' ? rows : rows.filter((r) => r.team === weekTeamFilter);
-    filteredRows.sort((a, b) => b.modPlusMinus - a.modPlusMinus || b.goals - a.goals);
+    const filteredRows = weekTeamFilter === 'ALL' ? [...rows] : rows.filter((r) => r.team === weekTeamFilter);
+    const wDir = weekSortDir === 'asc' ? 1 : -1;
+    filteredRows.sort((a, b) => {
+      if (weekSortCol === 'name') return a.name.localeCompare(b.name) * wDir;
+      if (weekSortCol === 'team') return a.team.localeCompare(b.team) * wDir || b.modPlusMinus - a.modPlusMinus;
+      return ((a[weekSortCol] ?? -999) - (b[weekSortCol] ?? -999)) * wDir || b.modPlusMinus - a.modPlusMinus;
+    });
+    const weekTh = (key, label, extraCls = '') => {
+      const isS = weekSortCol === key;
+      return `<th class="sortable ${isS ? 'sorted' : ''} ${extraCls}" data-week-sort="${key}">${label}<span class="sort-arrow">${isS ? (weekSortDir === 'asc' ? '▲' : '▼') : ''}</span></th>`;
+    };
 
     const winsA = week.teams?.A?.wins || 0;
     const winsB = week.teams?.B?.wins || 0;
@@ -808,7 +819,10 @@
           <div class="eyebrow c-cyan">Weekly Series Archive</div>
           <h2 class="view-title">Sunday Recaps</h2>
         </div>
-        <span class="eyebrow">${seriesList.length} tracked series</span>
+        <div class="toolbar-group">
+          <span class="eyebrow">${seriesList.length} tracked series</span>
+          <button type="button" class="btn" id="btn-share-week">Share Recap 🔗</button>
+        </div>
       </div>
 
       <div class="recap-layout">
@@ -927,18 +941,18 @@
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th class="left sticky-col col-divider">Player</th>
-                    <th class="left">Team</th>
-                    <th>GP</th>
-                    <th>W</th>
-                    ${week.has2Pt ? '<th>PTS</th>' : ''}
-                    <th><span class="lbl-desktop">Goals</span><span class="lbl-mobile">G</span></th>
-                    <th><span class="lbl-desktop">Assists</span><span class="lbl-mobile">A</span></th>
-                    <th>BLK</th>
-                    <th>TO</th>
-                    <th>TO +/-</th>
-                    <th>Pts</th>
-                    <th>Shooting %</th>
+                    ${weekTh('name', 'Player', 'left sticky-col col-divider')}
+                    ${weekTh('team', 'Team', 'left')}
+                    ${weekTh('gamesPlayed', 'GP')}
+                    ${weekTh('gameWins', 'W')}
+                    ${week.has2Pt ? weekTh('pts', 'PTS') : ''}
+                    ${weekTh('goals', '<span class="lbl-desktop">Goals</span><span class="lbl-mobile">G</span>')}
+                    ${weekTh('assist', '<span class="lbl-desktop">Assists</span><span class="lbl-mobile">A</span>')}
+                    ${weekTh('totalBlocks', '<span class="lbl-desktop">Blocks</span><span class="lbl-mobile">BLK</span>')}
+                    ${weekTh('totalTO', 'TO')}
+                    ${weekTh('toPlusMinus', 'TO +/-')}
+                    ${weekTh('modPlusMinus', 'Pts')}
+                    ${weekTh('shotNum', 'Shooting %')}
                   </tr>
                 </thead>
                 <tbody>
@@ -994,6 +1008,13 @@
     wireYouTubeFacades(container);
     document.querySelectorAll('[data-week-id]').forEach((b) => b.addEventListener('click', () => { selectedWeekId = b.dataset.weekId; render(); }));
     document.querySelectorAll('[data-wf]').forEach((b) => b.addEventListener('click', () => { weekTeamFilter = b.dataset.wf; render(); }));
+    document.querySelectorAll('[data-week-sort]').forEach((thEl) => thEl.addEventListener('click', () => {
+      const k = thEl.dataset.weekSort;
+      if (weekSortCol === k) weekSortDir = weekSortDir === 'desc' ? 'asc' : 'desc';
+      else { weekSortCol = k; weekSortDir = (k === 'name' || k === 'team') ? 'asc' : 'desc'; }
+      render();
+    }));
+    document.getElementById('btn-share-week')?.addEventListener('click', (e) => copyShareLink(e.currentTarget));
   }
 
   /* ---------- VIEW 3: PLAYER PROFILES ---------- */
@@ -1290,7 +1311,10 @@
               </div>
             </div>
           </div>
-          <button type="button" class="btn" id="btn-compare-this">Compare ${esc(p.name)} →</button>
+          <div class="toolbar-group">
+            <button type="button" class="btn" id="btn-share-player">Share Profile 🔗</button>
+            <button type="button" class="btn" id="btn-compare-this">Compare ${esc(p.name)} →</button>
+          </div>
         </div>
 
         <div class="kpi-grid-6" style="margin-top:18px;">
@@ -1354,7 +1378,7 @@
         ` : ''}
       </section>
 
-      <div class="profile-analytics">
+      <div class="profile-analytics ${playerEvents.some((e) => e.loc) ? '' : 'analytics-single'}">
         <div style="display:flex; flex-direction:column; gap:16px;">
           <section class="panel">
             <div class="toolbar" style="margin-bottom:4px;">
@@ -1420,6 +1444,7 @@
           </div>
         </div>
 
+        ${playerEvents.some((e) => e.loc) ? `
         <section class="panel">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <div>
@@ -1430,6 +1455,7 @@
           </div>
           ${buildFieldSvg(playerEvents, playerPairs, `${p.name}'s Heatmap`, { zoomable: true })}
         </section>
+        ` : ''}
       </div>
 
       <section class="panel">
@@ -1550,6 +1576,7 @@
 
     document.getElementById('player-select').addEventListener('change', (e) => { selectedPlayer = e.target.value; render(); });
     document.getElementById('form-stat-select').addEventListener('change', (e) => { formTrendStat = e.target.value; render(); });
+    document.getElementById('btn-share-player')?.addEventListener('click', (e) => copyShareLink(e.currentTarget));
     document.getElementById('btn-compare-this').addEventListener('click', () => {
       compareA = p.name;
       if (!compareB || compareB === compareA) {
@@ -1731,7 +1758,59 @@
       </section>
 
       <section class="panel">
-        <div class="eyebrow">Head-to-Head Player Comparison</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+          <div>
+            <div class="eyebrow c-gold">League Trophy Room</div>
+            <div style="font-size:17px; color:var(--text-secondary);">All 14 season medals and who currently holds each one — click any player to view their profile</div>
+          </div>
+        </div>
+        ${(() => {
+          const medalCatalog = [
+            { key: 'commissioner', label: 'The Commish', desc: 'League Founder, Commissioner & Sunday Organizer', match: (p) => isCommissioner(p.name) },
+            { key: 'mvp_leader', label: 'MVP Leader', desc: 'Leads the league in total Points', match: (p) => p.modPlusMinus === Math.max(...allPlayers.map((x) => x.modPlusMinus)) && p.modPlusMinus > 0 },
+            { key: 'series_champion', label: 'Series Win % Leader', desc: 'Highest Series Win % (25+ GP)', match: (p) => { const pool = allPlayers.filter((x) => x.gamesPlayed >= 25); const use = pool.length ? pool : allPlayers; const mx = Math.max(...use.map((x) => x.seriesWinPct)); return use.some((x) => x.name === p.name) && p.seriesWinPct === mx && mx > 0; } },
+            { key: 'series_mvp', label: 'Series MVP', desc: 'Top Points in a Sunday series', match: (p) => p.nightMvps >= 1, badgeOf: (p) => p.nightMvps > 1 ? ` ×${p.nightMvps}` : '', sortBy: (a, b) => b.nightMvps - a.nightMvps || b.modPlusMinus - a.modPlusMinus },
+            { key: 'scoring_leader', label: 'Scoring Leader', desc: 'Leads the league in total goals', match: (p) => p.goals === Math.max(...allPlayers.map((x) => x.goals)) && p.goals > 0 },
+            { key: 'assist_leader', label: 'Assist Leader', desc: 'Leads the league in total assists', match: (p) => p.assist === Math.max(...allPlayers.map((x) => x.assist)) && p.assist > 0 },
+            { key: 'defensive_anchor', label: 'Defensive Anchor', desc: 'Leads the league in total blocks', match: (p) => p.totalBlocks === Math.max(...allPlayers.map((x) => x.totalBlocks)) && p.totalBlocks > 0 },
+            { key: 'iron_man', label: 'Iron Man', desc: 'Played 14+ Sunday series', match: (p) => p.seriesPlayed >= 14, sortBy: (a, b) => b.seriesPlayed - a.seriesPlayed },
+            { key: 'golden_hands', label: 'Golden Hands', desc: 'Under 1 drop per 25 games (25+ GP)', match: (p) => p.gamesPlayed >= 25 && (p.drop * 25) < p.gamesPlayed },
+            { key: 'sharpshooter', label: 'Sharpshooter', desc: '50%+ Shooting % on 20+ attempts', match: (p) => p.shotNum >= 50 && (p.assist + p.taGS) >= 20, sortBy: (a, b) => b.shotNum - a.shotNum },
+            { key: 'born_winner', label: 'Born Winner', desc: '55%+ game win rate (20+ GP)', match: (p) => p.gameWinPct >= 55 && p.gamesPlayed >= 20, sortBy: (a, b) => b.gameWinPct - a.gameWinPct },
+            { key: 'lockdown', label: 'Lockdown', desc: 'Averages 4.0+ blocks/series (5+ series)', match: (p) => p.seriesPlayed >= 5 && (p.totalBlocks / p.seriesPlayed) >= 4.0 },
+            { key: 'goal_machine', label: 'Goal Machine', desc: 'Averages 4.0+ goals/series (5+ series)', match: (p) => p.seriesPlayed >= 5 && (p.goals / p.seriesPlayed) >= 4.0 },
+            { key: 'butter_fingers', label: 'Butter Fingers', desc: 'Over 1 drop per 6 games', match: (p) => p.gamesPlayed >= 1 && (p.drop * 6) > p.gamesPlayed }
+          ];
+          return `
+            <div class="trophy-room-grid">
+              ${medalCatalog.map((m) => {
+                const holders = allPlayers.filter((p) => !isExcludedPlayer(p.name) && m.match(p));
+                if (m.sortBy) holders.sort(m.sortBy);
+                return `
+                  <div class="trophy-card">
+                    <div class="trophy-icon">${medalImgHtml(m.key, m.label)}</div>
+                    <div class="trophy-body">
+                      <div class="trophy-title">${esc(m.label)}</div>
+                      <div class="trophy-desc">${esc(m.desc)}</div>
+                      <div class="trophy-holders">
+                        ${holders.length
+                          ? holders.map((h) => `<button type="button" class="trophy-holder-chip" onclick="_sgwcOpenPlayer('${esc(h.name)}')">${esc(h.name)}${m.badgeOf ? esc(m.badgeOf(h)) : ''}</button>`).join('')
+                          : '<span class="trophy-unclaimed">Unclaimed</span>'}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        })()}
+      </section>
+
+      <section class="panel">
+        <div class="toolbar" style="margin-bottom:10px;">
+          <div class="eyebrow">Head-to-Head Player Comparison</div>
+          <button type="button" class="btn" id="btn-share-compare">Share Matchup 🔗</button>
+        </div>
         <div class="compare-pickers">
           <select id="cmp-a" class="select-input" style="border-color:color-mix(in srgb, var(--cyan) 50%, transparent);">
             ${allPlayers.map((x) => `<option value="${esc(x.name)}" ${x.name === pA.name ? 'selected' : ''}>${esc(x.name)} (${x.gamesPlayed} GP)</option>`).join('')}
@@ -1840,6 +1919,7 @@
 
     document.getElementById('cmp-a').addEventListener('change', (e) => { compareA = e.target.value; render(); });
     document.getElementById('cmp-b').addEventListener('change', (e) => { compareB = e.target.value; render(); });
+    document.getElementById('btn-share-compare')?.addEventListener('click', (e) => copyShareLink(e.currentTarget));
   }
 
   /* ---------- Optional Local Preview of a 2027 Goalty Studio Backup ---------- */
@@ -2283,6 +2363,61 @@
     });
   }
 
+  function buildShareHash() {
+    const parts = [];
+    if (activeView === 'player' && selectedPlayer) parts.push(`player=${encodeURIComponent(selectedPlayer)}`);
+    else if (activeView === 'weeks' && selectedWeekId) parts.push(`week=${encodeURIComponent(selectedWeekId)}`);
+    else if (activeView === 'records' && compareA && compareB) parts.push(`compare=${encodeURIComponent(compareA)},${encodeURIComponent(compareB)}`);
+    else if (activeView !== 'leaderboard') parts.push(`view=${encodeURIComponent(activeView)}`);
+    if (activeSeason && activeSeason !== '2026') parts.push(`season=${encodeURIComponent(activeSeason)}`);
+    return parts.length ? `#${parts.join('&')}` : '';
+  }
+
+  function syncHashFromState() {
+    try {
+      const next = buildShareHash();
+      if (window.location.hash !== next) {
+        const base = window.location.pathname + window.location.search;
+        window.history.replaceState(null, '', next ? `${base}${next}` : base);
+      }
+    } catch {}
+  }
+
+  function applyStateFromHash() {
+    const raw = (window.location.hash || '').replace(/^#/, '').trim();
+    if (!raw) return;
+    const params = new URLSearchParams(raw);
+    const season = params.get('season');
+    if (season && ['2026', '2027', 'ALL'].includes(season)) activeSeason = season;
+
+    if (params.has('player')) {
+      selectedPlayer = params.get('player');
+      activeView = 'player';
+    } else if (params.has('week')) {
+      selectedWeekId = params.get('week');
+      activeView = 'weeks';
+    } else if (params.has('compare')) {
+      const pair = params.get('compare').split(',').map((s) => s.trim()).filter(Boolean);
+      if (pair[0]) compareA = pair[0];
+      if (pair[1]) compareB = pair[1];
+      activeView = 'records';
+    } else if (params.has('view')) {
+      const v = params.get('view');
+      if (['leaderboard', 'weeks', 'player', 'records', 'teams'].includes(v)) activeView = v;
+    }
+  }
+
+  function copyShareLink(btnEl) {
+    syncHashFromState();
+    const url = window.location.href;
+    try { navigator.clipboard?.writeText(url); } catch {}
+    if (btnEl) {
+      const orig = btnEl.textContent;
+      btnEl.textContent = 'Link Copied! ✓';
+      setTimeout(() => { btnEl.textContent = orig; }, 1800);
+    }
+  }
+
   function render() {
     renderHeader();
     const root = document.getElementById('app-content');
@@ -2292,6 +2427,7 @@
     else if (activeView === 'records') renderRecords(root);
     else if (activeView === 'teams') renderTeamBuilder(root);
     renderFieldModal();
+    syncHashFromState();
   }
 
   /* ---------- Theme & Boot ---------- */
@@ -2309,6 +2445,10 @@
     });
     document.getElementById('brand-home').addEventListener('click', () => { activeView = 'leaderboard'; render(); });
     document.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', () => { activeView = b.dataset.nav; render(); }));
+    window.addEventListener('hashchange', () => {
+      applyStateFromHash();
+      render();
+    });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && fieldZoomModal) {
         fieldZoomModal = null;
@@ -2325,6 +2465,7 @@
 
     // Default to 2027 automatically as soon as 2027 games exist; otherwise showcase 2026!
     activeSeason = DATA.series.some((s) => String(s.season) === '2027') ? '2027' : '2026';
+    applyStateFromHash();
     render();
   }
 
