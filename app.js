@@ -22,6 +22,7 @@
   let weekSortCol = 'modPlusMinus';
   let weekSortDir = 'desc';
   let selectedPlayer = null;
+  let playerStatMode = 'TOTALS'; // 'TOTALS' | 'PER_NIGHT' | 'MORE'
   let formTrendStat = 'modPlusMinus'; // 'modPlusMinus' | 'goals' | 'assist' | 'totalBlocks' | 'totalTO'
   let playerLogSortCol = 'date';
   let playerLogSortDir = 'desc';
@@ -744,8 +745,8 @@
                 <tr>
                   <th class="left col-rank" style="width:54px;">#</th>
                   <th class="left sticky-col col-divider sortable ${sortCol === 'name' ? 'sorted' : ''}" data-sort="name">Player<span class="sort-arrow">${sortCol === 'name' ? (sortDir === 'asc' ? '▲' : '▼') : ''}</span></th>
-                  ${th('gamesPlayed', 'Games Played', 'Individual Games Played')}
-                  ${th('gameWins', 'Games Won', 'Individual Games Won')}
+                  ${th('gamesPlayed', 'GP', 'Individual Games Played')}
+                  ${th('gameWins', 'Record', 'Individual Game Win–Loss Record')}
                   ${th('gameWinPct', 'Game Win %', 'Individual Game Win Percentage')}
                   ${th('goals', 'Goals', 'Total Goals')}
                   ${th('assist', 'Assists', 'Total Assists')}
@@ -817,7 +818,7 @@
                 </button>
               </td>
               <td class="mono">${p.gamesPlayed}</td>
-              <td class="mono">${p.gameWins}</td>
+              <td class="mono">${p.gameWins}–${Math.max(0, p.gamesPlayed - p.gameWins)}</td>
               <td class="mono">${p.gameWinPct >= 0 ? p.gameWinPct + '%' : '–'}</td>
               <td class="mono">${p.goals}</td>
               <td class="mono">${p.assist}</td>
@@ -1107,8 +1108,10 @@
                     ${week.has2Pt ? weekTh('pts', 'PTS') : ''}
                     ${weekTh('goals', '<span class="lbl-desktop">Goals</span><span class="lbl-mobile">G</span>')}
                     ${weekTh('assist', '<span class="lbl-desktop">Assists</span><span class="lbl-mobile">A</span>')}
-                    ${weekTh('totalBlocks', '<span class="lbl-desktop">Blocks</span><span class="lbl-mobile">BLK</span>')}
-                    ${weekTh('totalTO', 'TO')}
+                    ${weekTh('block', '<span class="lbl-desktop">Field Blocks</span><span class="lbl-mobile">F.BLK</span>')}
+                    ${weekTh('blockGS', '<span class="lbl-desktop">Goal Blocks</span><span class="lbl-mobile">GS.BLK</span>')}
+                    ${weekTh('throwaway', '<span class="lbl-desktop">Field Throwaways</span><span class="lbl-mobile">TA</span>')}
+                    ${weekTh('taGS', '<span class="lbl-desktop">TA on GS</span><span class="lbl-mobile">TA GS</span>')}
                     ${weekTh('toPlusMinus', 'TO +/-')}
                     ${weekTh('modPlusMinus', 'Pts')}
                     ${weekTh('shotNum', 'Shooting %')}
@@ -1137,8 +1140,10 @@
                       ${week.has2Pt ? `<td class="mono" style="font-weight:800;">${r.pts}</td>` : ''}
                       <td class="mono" style="font-weight:800;">${r.goals}</td>
                       <td class="mono">${r.assist}</td>
-                      <td class="mono" title="Field: ${r.block}, GS: ${r.blockGS}">${r.totalBlocks}</td>
-                      <td class="mono" title="Drop: ${r.drop}, TA: ${r.throwaway}, TA-GS: ${r.taGS}, Stall: ${r.stall}">${r.totalTO}</td>
+                      <td class="mono">${r.block}</td>
+                      <td class="mono">${r.blockGS}</td>
+                      <td class="mono" title="Drop: ${r.drop}, TA: ${r.throwaway}, TA-GS: ${r.taGS}, Stall: ${r.stall}">${r.throwaway}</td>
+                      <td class="mono">${r.taGS}</td>
                       <td class="mono ${signedTxtClass(r.toPlusMinus)}">${fmtSigned(r.toPlusMinus)}</td>
                       <td><span class="${pmClass(r.modPlusMinus)}">${fmtPts(r.modPlusMinus)}</span></td>
                       <td class="mono">${r.shotNum >= 0 ? r.shotPct : '<span class="c-muted">–</span>'}</td>
@@ -1569,6 +1574,117 @@
         ` : ''}
       </section>
 
+      ${(() => {
+        const pPerNight = playerStatMode === 'PER_NIGHT';
+        const pMore = playerStatMode === 'MORE';
+        const pDiv = pPerNight ? Math.max(1, p.seriesPlayed) : 1;
+        const pVal = (n) => (pPerNight ? (n / pDiv).toFixed(1) : n);
+        const pToPM = pPerNight ? p.toPlusMinus / pDiv : p.toPlusMinus;
+        const pModPM = pPerNight ? p.modPlusMinus / pDiv : p.modPlusMinus;
+        const pGp = p.gamesPlayed || 0;
+        const pPerG = (n) => (pGp > 0 ? (n / pGp).toFixed(2) : '–');
+        const pHas2Pt = seriesList.some((s) => s.has2Pt);
+        return `
+          <section class="panel">
+            <div class="toolbar">
+              <div>
+                <div class="eyebrow">${activeSeason === 'ALL' ? 'Career' : seasonDisplayName(activeSeason)} Stat Summary</div>
+                <div style="font-size:15.5px; color:var(--text-secondary);">${esc(p.name)} · ${p.seriesPlayed} ${p.seriesPlayed === 1 ? 'series' : 'series'} · ${p.gamesPlayed} GP</div>
+              </div>
+              <div class="seg-bar">
+                <button type="button" class="seg-btn ${playerStatMode === 'TOTALS' ? 'active' : ''}" data-player-stat-mode="TOTALS">Season Totals</button>
+                <button type="button" class="seg-btn ${pPerNight ? 'active' : ''}" data-player-stat-mode="PER_NIGHT">Per Day Avg</button>
+                <button type="button" class="seg-btn ${pMore ? 'active' : ''}" data-player-stat-mode="MORE">More Stats</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  ${pMore ? `
+                    <tr>
+                      <th>GP</th>
+                      <th>Record</th>
+                      <th>Game Win %</th>
+                      <th>Goals</th>
+                      <th>Assists</th>
+                      <th>Blocks</th>
+                      <th>Turnovers</th>
+                      <th>Goals/Game</th>
+                      <th>Assists/Game</th>
+                      <th>G+A/Game</th>
+                      <th>TO/Game</th>
+                      <th>Blocks/Game</th>
+                      <th>Blocks (reg)</th>
+                      <th>Blocks on GS</th>
+                      <th>Drops</th>
+                      <th>Throw Away</th>
+                      <th>TA on GS</th>
+                      <th>Turnover "+/-"</th>
+                      <th class="col-highlight">Points</th>
+                      <th>Shooting Percentage</th>
+                    </tr>
+                  ` : `
+                    <tr>
+                      <th>GP</th>
+                      ${!pPerNight ? '<th>Game Win %</th>' : ''}
+                      ${!pPerNight ? '<th class="col-highlight">Series Win %</th>' : ''}
+                      ${pHas2Pt ? `<th>${pPerNight ? 'PTS/D' : 'PTS'}</th>` : ''}
+                      <th>${pPerNight ? 'Goals/D' : 'Goals'}</th>
+                      <th>${pPerNight ? 'Assists/D' : 'Assists'}</th>
+                      <th>${pPerNight ? 'Blocks/D' : 'Blocks'}</th>
+                      <th>${pPerNight ? 'TO/D' : 'TO'}</th>
+                      <th>${pPerNight ? 'TO±/D' : 'TO +/-'}</th>
+                      <th class="${pPerNight ? 'col-highlight' : ''}">${pPerNight ? 'Pts/D' : 'Pts'}</th>
+                      <th>Shooting %</th>
+                    </tr>
+                  `}
+                </thead>
+                <tbody>
+                  ${pMore ? `
+                    <tr>
+                      <td class="mono">${p.gamesPlayed}</td>
+                      <td class="mono">${p.gameWins}–${Math.max(0, p.gamesPlayed - p.gameWins)}</td>
+                      <td class="mono">${p.gameWinPct >= 0 ? p.gameWinPct + '%' : '–'}</td>
+                      <td class="mono">${p.goals}</td>
+                      <td class="mono">${p.assist}</td>
+                      <td class="mono" title="Field: ${p.block}, GS: ${p.blockGS}">${p.totalBlocks}</td>
+                      <td class="mono" title="Drop: ${p.drop}, TA: ${p.throwaway}, TA-GS: ${p.taGS}, Stall: ${p.stall}">${p.totalTO}</td>
+                      <td class="mono">${pPerG(p.goals)}</td>
+                      <td class="mono">${pPerG(p.assist)}</td>
+                      <td class="mono">${pPerG(p.goals + p.assist)}</td>
+                      <td class="mono">${pPerG(p.totalTO)}</td>
+                      <td class="mono">${pPerG(p.totalBlocks)}</td>
+                      <td class="mono">${p.block}</td>
+                      <td class="mono">${p.blockGS}</td>
+                      <td class="mono">${p.drop}</td>
+                      <td class="mono">${p.throwaway}</td>
+                      <td class="mono">${p.taGS}</td>
+                      <td class="mono ${signedTxtClass(p.toPlusMinus)}" style="font-weight:700;">${fmtSigned(p.toPlusMinus)}</td>
+                      <td class="col-highlight"><span class="${pmClass(p.modPlusMinus)}">${fmtPts(p.modPlusMinus)}</span></td>
+                      <td class="mono">${p.shotNum >= 0 ? p.shotPct : '<span class="c-muted">–</span>'}</td>
+                    </tr>
+                  ` : `
+                    <tr>
+                      <td class="mono">${p.gamesPlayed}</td>
+                      ${!pPerNight ? `<td class="mono" title="${p.gameWins}W / ${p.gamesPlayed}G">${p.gameWinPct >= 0 ? p.gameWinPct + '%' : '–'}</td>` : ''}
+                      ${!pPerNight ? `<td class="mono col-highlight" title="${p.seriesWins}W / ${p.seriesPlayed}S" style="font-weight:800;">${p.seriesWinPct >= 0 ? p.seriesWinPct + '%' : '–'}</td>` : ''}
+                      ${pHas2Pt ? `<td class="mono" style="font-weight:800;">${pVal(p.pts)}</td>` : ''}
+                      <td class="mono">${pVal(p.goals)}</td>
+                      <td class="mono">${pVal(p.assist)}</td>
+                      <td class="mono" title="Field: ${p.block}, GS: ${p.blockGS}">${pVal(p.totalBlocks)}</td>
+                      <td class="mono" title="Drop: ${p.drop}, TA: ${p.throwaway}, TA-GS: ${p.taGS}, Stall: ${p.stall}">${pVal(p.totalTO)}</td>
+                      <td class="mono ${signedTxtClass(pToPM)}" style="font-weight:700;">${fmtSigned(pToPM)}</td>
+                      <td class="${pPerNight ? 'col-highlight' : ''}"><span class="${pmClass(pModPM)}">${fmtPts(pModPM)}</span></td>
+                      <td class="mono">${p.shotNum >= 0 ? p.shotPct : '<span class="c-muted">–</span>'}</td>
+                    </tr>
+                  `}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      })()}
+
       <div class="profile-analytics ${playerEvents.some((e) => e.loc) ? '' : 'analytics-single'}">
         <div style="display:flex; flex-direction:column; gap:16px;">
           <section class="panel">
@@ -1766,6 +1882,12 @@
     `;
 
     document.getElementById('player-select').addEventListener('change', (e) => { selectedPlayer = e.target.value; render(); });
+    container.querySelectorAll('[data-player-stat-mode]').forEach((b) => {
+      b.addEventListener('click', () => {
+        playerStatMode = b.dataset.playerStatMode;
+        render();
+      });
+    });
     document.getElementById('form-stat-select').addEventListener('change', (e) => { formTrendStat = e.target.value; render(); });
     document.getElementById('btn-share-player')?.addEventListener('click', (e) => copyShareLink(e.currentTarget));
     document.getElementById('btn-compare-this').addEventListener('click', () => {
