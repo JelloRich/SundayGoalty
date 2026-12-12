@@ -1538,6 +1538,992 @@
       "recap": "The 2027 Pre-Season kicked off in style with full field shot-tracking on December 6, as Dark rolled to a 3\u20131 series win over Light (5\u20132, 3\u20135, 5\u20131, 5\u20133). Dan Bower put on a two-way clinic to claim Series MVP honours with 14.00 Pts\u2014piling up 6 goals, 4 assists, and 8 total blocks (including 3 field blocks) while committing just 3 turnovers. Lugsdin pulled the strings for Dark with a series-high 8 assists, while Phil (4G, 3A) and Ethan (4G, 1A) kept the scoreboard humming. Silas led the charge for Light with 10.50 Pts (5G, 5A) to spark their 5\u20133 Game 2 bounce-back, Derek Knoechel swatted away 6 goal-shot blocks in the paint, and newcomer Quinn chipped in 3 goals, an assist, and 3 blocks in a strong debut."
     },
     {
+      "id": "2026-dec-06-bonus",
+      "season": "2027-pre",
+      "date": "2026-12-06",
+      "label": "Dec 6, 2026 Bonus",
+      "shortLabel": "Dec 6 (Bonus)",
+      "tag": "Bonus",
+      "source": "goalty-studio",
+      "has2Pt": false,
+      "hasLocations": true,
+      "isBonus": true,
+      "notes": "",
+      "videoUrl": "",
+      "youtubeId": "",
+      "teams": {
+        "A": {
+          "name": "Dark",
+          "players": [
+            "Derek Knoechel",
+            "Phil",
+            "Richie",
+            "Ken Su",
+            "Dan Bower"
+          ],
+          "wins": 1
+        },
+        "B": {
+          "name": "Light",
+          "players": [
+            "Russ Hamilton",
+            "Silas",
+            "Ethan",
+            "Quinn"
+          ],
+          "wins": 0
+        }
+      },
+      "gameHistory": [
+        {
+          "game": 1,
+          "winner": "A",
+          "scoreA": 5,
+          "scoreB": 1,
+          "rosters": {
+            "A": [
+              "Derek Knoechel",
+              "Phil",
+              "Richie",
+              "Ken Su",
+              "Dan Bower"
+            ],
+            "B": [
+              "Russ Hamilton",
+              "Silas",
+              "Ethan",
+              "Quinn"
+            ]
+          }
+        }
+      ],
+      "events": [
+        {
+          "id": 1797052476429.6711,
+          "ts": 1797052476429,
+          "game": 2,
+          "team": "A",
+          "playerName": "Dan Bower",
+          "stat": "goal1",
+          "time": "10:14 PM",
+          "loc": {
+            "x": 38.4,
+            "y": 75.8
+          }
+        },
+        {
+          "id": 1797052474445.8333,
+          "ts": 1797052474445,
+          "game": 2,
+          "team": "A",
+          "playerName": "Phil",
+          "stat": "assist",
+          "time": "10:14 PM",
+          "loc": {
+            "x": 56.3,
+            "y": 70
+          }
+        },
+        {
+          "id": 1797052408868.4475,
+          "ts": 1797052408868,
+          "game": 2,
+          "team": "A",
+          "playerName": "Dan Bower",
+          "stat": "blockGS",
+          "time": "10:13 PM"
+        },
+        {
+          "id": 1797052407260.5652,
+          "ts": 1797052407260,
+          "game": 2,
+          "team": "B",
+          "playerName": "Russ Hamilton",
+          "stat": "taGS",
+          "time": "10:13 PM"
+        },
+        {
+          "id": 1797052290834.2334,
+          "ts": 1797052290834,
+          "game": 2,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "taGS",
+          "time": "10:11 PM"
+        },
+        {
+          "id": 1797052265722.456,
+          "ts": 1797052265722,
+          "game": 2,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "taGS",
+          "time": "10:11 PM"
+        },
+        {
+          "id": 1797052247977.8242,
+          "ts": 1797052247977,
+          "game": 2,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "blockGS",
+          "time": "10:10 PM"
+        },
+        {
+          "id": 1797052245737.4333,
+          "ts": 1797052245737,
+          "game": 2,
+          "team": "A",
+          "playerName": "Phil",
+          "stat": "taGS",
+          "time": "10:10 PM"
+        },
+        {
+          "id": 1797052203905.0374,
+          "ts": 1797052203905,
+          "game": 2,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "throwaway",
+          "time": "10:10 PM"
+        },
+        {
+          "id": 1797052109463.4326,
+          "ts": 1797052109463,
+          "game": 2,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "goal1",
+          "time": "10:08 PM",
+          "loc": {
+            "x": 52.1,
+            "y": 86.1
+          }
+        },
+        {
+          "id": 1797052108319.9185,
+          "ts": 1797052108319,
+          "game": 2,
+          "team": "B",
+          "playerName": "Ethan",
+          "stat": "assist",
+          "time": "10:08 PM",
+          "loc": {
+            "x": 33.6,
+            "y": 69.7
+          }
+        },
+        {
+          "id": 1797052049894.1658,
+          "ts": 1797052049894,
+          "game": 2,
+          "team": "B",
+          "playerName": "Ethan",
+          "stat": "block",
+          "time": "10:07 PM"
+        },
+        {
+          "id": 1797052048230.6223,
+          "ts": 1797052048230,
+          "game": 2,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "throwaway",
+          "time": "10:07 PM"
+        },
+        {
+          "id": 1797052024790.323,
+          "ts": 1797052024790,
+          "game": 2,
+          "team": "A",
+          "playerName": "Dan Bower",
+          "stat": "goal1",
+          "time": "10:07 PM",
+          "loc": {
+            "x": 52.4,
+            "y": 86.5
+          }
+        },
+        {
+          "id": 1797052023430.0583,
+          "ts": 1797052023430,
+          "game": 2,
+          "team": "A",
+          "playerName": "Ken Su",
+          "stat": "assist",
+          "time": "10:07 PM",
+          "loc": {
+            "x": 43.5,
+            "y": 70.7
+          }
+        },
+        {
+          "id": 1797051981797.971,
+          "ts": 1797051981797,
+          "game": 2,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "throwaway",
+          "time": "10:06 PM"
+        },
+        {
+          "id": 1797051933821.2202,
+          "ts": 1797051933821,
+          "game": 2,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "goal1",
+          "time": "10:05 PM",
+          "loc": {
+            "x": 50.6,
+            "y": 86.5
+          }
+        },
+        {
+          "id": 1797051931324.3374,
+          "ts": 1797051931324,
+          "game": 2,
+          "team": "B",
+          "playerName": "Russ Hamilton",
+          "stat": "assist",
+          "time": "10:05 PM",
+          "loc": {
+            "x": 66.2,
+            "y": 69.3
+          }
+        },
+        {
+          "id": 1797051876228.0159,
+          "ts": 1797051876228,
+          "game": 2,
+          "team": "A",
+          "playerName": "Dan Bower",
+          "stat": "taGS",
+          "time": "10:04 PM"
+        },
+        {
+          "id": 1797051820747.5269,
+          "ts": 1797051820747,
+          "game": 2,
+          "team": "A",
+          "playerName": "Phil",
+          "stat": "blockGS",
+          "time": "10:03 PM"
+        },
+        {
+          "id": 1797051818483.4595,
+          "ts": 1797051818483,
+          "game": 2,
+          "team": "B",
+          "playerName": "Russ Hamilton",
+          "stat": "taGS",
+          "time": "10:03 PM"
+        },
+        {
+          "id": 1797051789930.0781,
+          "ts": 1797051789930,
+          "game": 2,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "goal1",
+          "time": "10:03 PM",
+          "loc": {
+            "x": 54.6,
+            "y": 81.9
+          }
+        },
+        {
+          "id": 1797051788658.6973,
+          "ts": 1797051788658,
+          "game": 2,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "assist",
+          "time": "10:03 PM",
+          "loc": {
+            "x": 42.4,
+            "y": 64.8
+          }
+        },
+        {
+          "id": 1797051734274.092,
+          "ts": 1797051734274,
+          "game": 2,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "taGS",
+          "time": "10:02 PM"
+        },
+        {
+          "id": 1797051618584.3142,
+          "ts": 1797051618584,
+          "game": 2,
+          "team": "A",
+          "playerName": "Dan Bower",
+          "stat": "blockGS",
+          "time": "10:00 PM"
+        },
+        {
+          "id": 1797051616296.2236,
+          "ts": 1797051616296,
+          "game": 2,
+          "team": "B",
+          "playerName": "Ethan",
+          "stat": "taGS",
+          "time": "10:00 PM"
+        },
+        {
+          "id": 1797051604472.9734,
+          "ts": 1797051604472,
+          "game": 2,
+          "team": "A",
+          "playerName": "Dan Bower",
+          "stat": "throwaway",
+          "time": "10:00 PM"
+        },
+        {
+          "id": 1797051593256.6362,
+          "ts": 1797051593256,
+          "game": 2,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "blockGS",
+          "time": "09:59 PM"
+        },
+        {
+          "id": 1797051579383.8137,
+          "ts": 1797051579383,
+          "game": 2,
+          "team": "B",
+          "playerName": "Ethan",
+          "stat": "taGS",
+          "time": "09:59 PM"
+        },
+        {
+          "id": 1797051554063.4722,
+          "ts": 1797051554063,
+          "game": 2,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "throwaway",
+          "time": "09:59 PM"
+        },
+        {
+          "id": 1797051528222.7969,
+          "ts": 1797051528222,
+          "game": 2,
+          "team": "B",
+          "playerName": "Ethan",
+          "stat": "taGS",
+          "time": "09:58 PM"
+        },
+        {
+          "id": 1797051384524.9807,
+          "ts": 1797051384524,
+          "game": 2,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "goal1",
+          "time": "09:56 PM",
+          "loc": {
+            "x": 50.1,
+            "y": 86.4
+          }
+        },
+        {
+          "id": 1797051383476.931,
+          "ts": 1797051383476,
+          "game": 2,
+          "team": "B",
+          "playerName": "Ethan",
+          "stat": "assist",
+          "time": "09:56 PM",
+          "loc": {
+            "x": 39.8,
+            "y": 70.1
+          }
+        },
+        {
+          "id": 1797051351428.2048,
+          "ts": 1797051351428,
+          "game": 2,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "taGS",
+          "time": "09:55 PM"
+        },
+        {
+          "id": 1797051338636.199,
+          "ts": 1797051338636,
+          "game": 2,
+          "team": "B",
+          "playerName": "Russ Hamilton",
+          "stat": "throwaway",
+          "time": "09:55 PM"
+        },
+        {
+          "id": 1797051329379.8806,
+          "ts": 1797051329379,
+          "game": 2,
+          "team": "A",
+          "playerName": "Phil",
+          "stat": "throwaway",
+          "time": "09:55 PM"
+        },
+        {
+          "id": 1797051223362.1174,
+          "ts": 1797051223362,
+          "game": 2,
+          "team": "A",
+          "playerName": "Ken Su",
+          "stat": "goal1",
+          "time": "09:53 PM",
+          "loc": {
+            "x": 44.2,
+            "y": 86
+          }
+        },
+        {
+          "id": 1797051221666.272,
+          "ts": 1797051221666,
+          "game": 2,
+          "team": "A",
+          "playerName": "Phil",
+          "stat": "assist",
+          "time": "09:53 PM",
+          "loc": {
+            "x": 72,
+            "y": 63.7
+          }
+        },
+        {
+          "id": 1797051152097.294,
+          "ts": 1797051152097,
+          "game": 2,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "goal1",
+          "time": "09:52 PM",
+          "loc": {
+            "x": 60.5,
+            "y": 79
+          }
+        },
+        {
+          "id": 1797051149641.0115,
+          "ts": 1797051149641,
+          "game": 2,
+          "team": "A",
+          "playerName": "Phil",
+          "stat": "assist",
+          "time": "09:52 PM",
+          "loc": {
+            "x": 29.2,
+            "y": 63.8
+          }
+        },
+        {
+          "id": 1797050311220.8398,
+          "ts": 1797050311220,
+          "game": 2,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "taGS",
+          "time": "09:38 PM"
+        },
+        {
+          "id": 1797050299156.6223,
+          "ts": 1797050299156,
+          "game": 2,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "taGS",
+          "time": "09:38 PM"
+        },
+        {
+          "id": 1797050288508.019,
+          "ts": 1797050288508,
+          "game": 2,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "block",
+          "time": "09:38 PM"
+        },
+        {
+          "id": 1797050286156.359,
+          "ts": 1797050286156,
+          "game": 2,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "throwaway",
+          "time": "09:38 PM"
+        },
+        {
+          "id": 1797050270124.1738,
+          "ts": 1797050270124,
+          "game": 2,
+          "team": "B",
+          "playerName": "Ethan",
+          "stat": "blockGS",
+          "time": "09:37 PM"
+        },
+        {
+          "id": 1797050267516.8206,
+          "ts": 1797050267516,
+          "game": 2,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "taGS",
+          "time": "09:37 PM"
+        },
+        {
+          "id": 1797050224395.9453,
+          "ts": 1797050224395,
+          "game": 2,
+          "team": "B",
+          "playerName": "Russ Hamilton",
+          "stat": "throwaway",
+          "time": "09:37 PM"
+        },
+        {
+          "id": 1797050203572.0854,
+          "ts": 1797050203572,
+          "game": 2,
+          "team": "A",
+          "playerName": "Ken Su",
+          "stat": "drop",
+          "time": "09:36 PM"
+        },
+        {
+          "id": 1797049056857.9597,
+          "ts": 1797049056857,
+          "game": 1,
+          "team": "A",
+          "playerName": "Phil",
+          "stat": "goal1",
+          "time": "09:17 PM",
+          "loc": {
+            "x": 38.2,
+            "y": 80.8
+          }
+        },
+        {
+          "id": 1797049055857.6804,
+          "ts": 1797049055857,
+          "game": 1,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "assist",
+          "time": "09:17 PM",
+          "loc": {
+            "x": 55,
+            "y": 72.1
+          }
+        },
+        {
+          "id": 1797048841198.3213,
+          "ts": 1797048841198,
+          "game": 1,
+          "team": "A",
+          "playerName": "Phil",
+          "stat": "blockGS",
+          "time": "09:14 PM"
+        },
+        {
+          "id": 1797048839462.738,
+          "ts": 1797048839462,
+          "game": 1,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "taGS",
+          "time": "09:13 PM"
+        },
+        {
+          "id": 1797048782357.0676,
+          "ts": 1797048782357,
+          "game": 1,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "block",
+          "time": "09:13 PM"
+        },
+        {
+          "id": 1797048780789.6157,
+          "ts": 1797048780789,
+          "game": 1,
+          "team": "A",
+          "playerName": "Dan Bower",
+          "stat": "throwaway",
+          "time": "09:13 PM"
+        },
+        {
+          "id": 1797048770261.3574,
+          "ts": 1797048770261,
+          "game": 1,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "throwaway",
+          "time": "09:12 PM"
+        },
+        {
+          "id": 1797048628667.1316,
+          "ts": 1797048628667,
+          "game": 1,
+          "team": "A",
+          "playerName": "Phil",
+          "stat": "taGS",
+          "time": "09:10 PM"
+        },
+        {
+          "id": 1797048609411.7756,
+          "ts": 1797048609411,
+          "game": 1,
+          "team": "A",
+          "playerName": "Phil",
+          "stat": "blockGS",
+          "time": "09:10 PM"
+        },
+        {
+          "id": 1797048607683.6355,
+          "ts": 1797048607683,
+          "game": 1,
+          "team": "B",
+          "playerName": "Ethan",
+          "stat": "taGS",
+          "time": "09:10 PM"
+        },
+        {
+          "id": 1797048567354.3723,
+          "ts": 1797048567354,
+          "game": 1,
+          "team": "A",
+          "playerName": "Phil",
+          "stat": "taGS",
+          "time": "09:09 PM"
+        },
+        {
+          "id": 1797048494273.7258,
+          "ts": 1797048494273,
+          "game": 1,
+          "team": "A",
+          "playerName": "Ken Su",
+          "stat": "goal1",
+          "time": "09:08 PM",
+          "loc": {
+            "x": 40.4,
+            "y": 83.6
+          }
+        },
+        {
+          "id": 1797048492377.77,
+          "ts": 1797048492377,
+          "game": 1,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "assist",
+          "time": "09:08 PM",
+          "loc": {
+            "x": 70.9,
+            "y": 69.9
+          }
+        },
+        {
+          "id": 1797048430224.8708,
+          "ts": 1797048430224,
+          "game": 1,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "goal1",
+          "time": "09:07 PM",
+          "loc": {
+            "x": 60.3,
+            "y": 79.6
+          }
+        },
+        {
+          "id": 1797048428240.4275,
+          "ts": 1797048428240,
+          "game": 1,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "assist",
+          "time": "09:07 PM",
+          "loc": {
+            "x": 38.6,
+            "y": 67.4
+          }
+        },
+        {
+          "id": 1797048382024.1387,
+          "ts": 1797048382024,
+          "game": 1,
+          "team": "A",
+          "playerName": "Ken Su",
+          "stat": "blockGS",
+          "time": "09:06 PM"
+        },
+        {
+          "id": 1797048378735.0522,
+          "ts": 1797048378735,
+          "game": 1,
+          "team": "B",
+          "playerName": "Russ Hamilton",
+          "stat": "taGS",
+          "time": "09:06 PM"
+        },
+        {
+          "id": 1797048337407.7952,
+          "ts": 1797048337407,
+          "game": 1,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "taGS",
+          "time": "09:05 PM"
+        },
+        {
+          "id": 1797048260014.2446,
+          "ts": 1797048260014,
+          "game": 1,
+          "team": "A",
+          "playerName": "Dan Bower",
+          "stat": "blockGS",
+          "time": "09:04 PM"
+        },
+        {
+          "id": 1797048257598.6199,
+          "ts": 1797048257598,
+          "game": 1,
+          "team": "B",
+          "playerName": "Russ Hamilton",
+          "stat": "taGS",
+          "time": "09:04 PM"
+        },
+        {
+          "id": 1797048226925.0195,
+          "ts": 1797048226925,
+          "game": 1,
+          "team": "A",
+          "playerName": "Dan Bower",
+          "stat": "taGS",
+          "time": "09:03 PM"
+        },
+        {
+          "id": 1797048159508.3652,
+          "ts": 1797048159508,
+          "game": 1,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "goal1",
+          "time": "09:02 PM",
+          "loc": {
+            "x": 39.8,
+            "y": 76.8
+          }
+        },
+        {
+          "id": 1797048157284.4312,
+          "ts": 1797048157284,
+          "game": 1,
+          "team": "A",
+          "playerName": "Phil",
+          "stat": "assist",
+          "time": "09:02 PM",
+          "loc": {
+            "x": 40.1,
+            "y": 68.6
+          }
+        },
+        {
+          "id": 1797048077043.4316,
+          "ts": 1797048077043,
+          "game": 1,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "throwaway",
+          "time": "09:01 PM"
+        },
+        {
+          "id": 1797048029754.9343,
+          "ts": 1797048029754,
+          "game": 1,
+          "team": "A",
+          "playerName": "Phil",
+          "stat": "taGS",
+          "time": "09:00 PM"
+        },
+        {
+          "id": 1797047966289.9412,
+          "ts": 1797047966289,
+          "game": 1,
+          "team": "A",
+          "playerName": "Phil",
+          "stat": "goal1",
+          "time": "08:59 PM",
+          "loc": {
+            "x": 38.9,
+            "y": 82.6
+          }
+        },
+        {
+          "id": 1797047963313.5615,
+          "ts": 1797047963313,
+          "game": 1,
+          "team": "A",
+          "playerName": "Ken Su",
+          "stat": "assist",
+          "time": "08:59 PM",
+          "loc": {
+            "x": 49.3,
+            "y": 73.2
+          }
+        },
+        {
+          "id": 1797047908408.3728,
+          "ts": 1797047908408,
+          "game": 1,
+          "team": "A",
+          "playerName": "Dan Bower",
+          "stat": "block",
+          "time": "08:58 PM"
+        },
+        {
+          "id": 1797047905136.4858,
+          "ts": 1797047905136,
+          "game": 1,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "throwaway",
+          "time": "08:58 PM"
+        },
+        {
+          "id": 1797047860888.9917,
+          "ts": 1797047860888,
+          "game": 1,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "taGS",
+          "time": "08:57 PM"
+        },
+        {
+          "id": 1797047480842.5566,
+          "ts": 1797047480842,
+          "game": 1,
+          "team": "B",
+          "playerName": "Ethan",
+          "stat": "taGS",
+          "time": "08:51 PM"
+        },
+        {
+          "id": 1797047408705.9153,
+          "ts": 1797047408705,
+          "game": 1,
+          "team": "B",
+          "playerName": "Ethan",
+          "stat": "goal1",
+          "time": "08:50 PM",
+          "loc": {
+            "x": 36.6,
+            "y": 76.3
+          }
+        },
+        {
+          "id": 1797047407433.7415,
+          "ts": 1797047407433,
+          "game": 1,
+          "team": "B",
+          "playerName": "Russ Hamilton",
+          "stat": "assist",
+          "time": "08:50 PM",
+          "loc": {
+            "x": 44.7,
+            "y": 70.9
+          }
+        },
+        {
+          "id": 1797047366904.0703,
+          "ts": 1797047366904,
+          "game": 1,
+          "team": "A",
+          "playerName": "Ken Su",
+          "stat": "taGS",
+          "time": "08:49 PM"
+        }
+      ],
+      "highlights": [
+        {
+          "id": 1797052291827.1523,
+          "ts": 1797052291827,
+          "game": 2,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "tag": "hitPost",
+          "label": "Hit Post",
+          "time": "10:11 PM"
+        },
+        {
+          "id": 1797051589860.5767,
+          "ts": 1797051589860,
+          "game": 2,
+          "team": "B",
+          "playerName": "Ethan",
+          "tag": "hitPost",
+          "label": "Hit Post",
+          "time": "09:59 PM"
+        },
+        {
+          "id": 1797048630441.7417,
+          "ts": 1797048630441,
+          "game": 1,
+          "team": "A",
+          "playerName": "Phil",
+          "tag": "hitPost",
+          "label": "Hit Post",
+          "time": "09:10 PM"
+        },
+        {
+          "id": 1797048339785.517,
+          "ts": 1797048339785,
+          "game": 1,
+          "team": "A",
+          "playerName": "Richie",
+          "tag": "twoPtAttempt",
+          "label": "2pt Attempt",
+          "time": "09:05 PM"
+        },
+        {
+          "id": 1797047862065.32,
+          "ts": 1797047862065,
+          "game": 1,
+          "team": "A",
+          "playerName": "Richie",
+          "tag": "twoPtAttempt",
+          "label": "2pt Attempt",
+          "time": "08:57 PM"
+        },
+        {
+          "id": 1797047482621.461,
+          "ts": 1797047482621,
+          "game": 1,
+          "team": "B",
+          "playerName": "Ethan",
+          "tag": "hitPost",
+          "label": "Hit Post",
+          "time": "08:51 PM"
+        },
+        {
+          "id": 1797047368322.7507,
+          "ts": 1797047368322,
+          "game": 1,
+          "team": "A",
+          "playerName": "Ken Su",
+          "tag": "hitPost",
+          "label": "Hit Post",
+          "time": "08:49 PM"
+        }
+      ],
+      "recap": "After wrapping up the main December 6 series, the crew shuffled the squads for a pair of bonus games (excluded from Series Win %). Dark cruised to a 5\u20131 win in Game 1 before Light battled back in a tight 4\u20134 Game 2 thriller. Phil paced the bonus session with 6.00 Pts (2G, 4A, 3 goal-shot blocks), while Silas (3G), Richie (2G, 1A, plus a pair of bold 2-point attempts), Ken Su (2G, 2A), and Ethan (1G, 2A) all finished deadlocked at 3.75 Pts. The hoop posts also put up a strong defensive showing\u2014ringing off 5 separate post hits across the two games, including two from Ethan."
+    },
+    {
       "id": "2026-may-24",
       "season": "2026",
       "date": "2026-05-24",
