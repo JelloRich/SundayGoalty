@@ -701,6 +701,67 @@
       align-items: stretch;
     }
     .stat-pads.locked { opacity: 0.38; pointer-events: none; }
+    .highlight-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-hairline);
+    }
+    .highlight-bar.locked { opacity: 0.38; pointer-events: none; }
+    .hl-eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-right: 2px;
+      user-select: none;
+    }
+    .hl-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--surface-2);
+      border: 1px solid var(--border-medium);
+      transition: transform 80ms ease, border-color 120ms ease, color 120ms ease, background 120ms ease;
+    }
+    .hl-pill:hover {
+      border-color: color-mix(in srgb, var(--gold) 65%, transparent);
+      color: var(--text-primary);
+      background: color-mix(in srgb, var(--gold) 12%, var(--surface-2));
+    }
+    .hl-pill:active { transform: scale(0.96); }
+    .hl-pill-custom { border-style: dashed; color: var(--gold); }
+    .hl-pill-save {
+      background: color-mix(in srgb, var(--gold) 20%, var(--surface-2));
+      border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+      color: var(--text-primary);
+    }
+    .hl-custom-form { display: inline-flex; align-items: center; gap: 5px; }
+    .hl-custom-input {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--border-medium));
+      background: var(--surface-1);
+      font-size: 12px;
+      font-weight: 600;
+      width: 170px;
+      color: var(--text-primary);
+    }
+    .hl-custom-input:focus { outline: none; border-color: var(--gold); }
+    .play-item.play-highlight {
+      background: color-mix(in srgb, var(--gold) 9%, var(--surface-2));
+      border-color: color-mix(in srgb, var(--gold) 32%, var(--border-hairline));
+    }
+    .play-stat.c-gold-tag { color: var(--gold); font-weight: 800; }
     .pad-divider { background: var(--border-medium); margin: 6px 0; border-radius: 1px; }
 
     .pad-btn {
@@ -1350,6 +1411,7 @@
             <div class="field-filters" role="group" aria-label="Feed view">
               <button type="button" class="field-filter-btn active" data-feed-tab="ALL">Play-by-Play</button>
               <button type="button" class="field-filter-btn" data-feed-tab="SCORING">Scoring</button>
+              <button type="button" class="field-filter-btn" data-feed-tab="HIGHLIGHTS">Highlights</button>
             </div>
             <span id="feed-count" style="font-size:12px; color:var(--text-muted); font-family:ui-monospace,monospace;">0</span>
           </div>
@@ -1546,6 +1608,20 @@
                 </div>
                 <div class="pad-label c-green">2-Pt Goal</div>
               </button>
+            </div>
+
+            <div id="highlight-bar" class="highlight-bar" role="group" aria-label="Rare highlight moments">
+              <span class="hl-eyebrow">✨ Highlights</span>
+              <button type="button" class="hl-pill" data-hl="layoutCatch" data-hl-label="Layout Catch">Layout Catch</button>
+              <button type="button" class="hl-pill" data-hl="layoutBlock" data-hl-label="Layout Block">Layout Block</button>
+              <button type="button" class="hl-pill" data-hl="hitPost" data-hl-label="Hit Post">Hit Post</button>
+              <button type="button" class="hl-pill" data-hl="twoPtAttempt" data-hl-label="2pt Attempt">2pt Attempt</button>
+              <button id="btn-hl-custom-toggle" type="button" class="hl-pill hl-pill-custom">+ Custom</button>
+              <form id="hl-custom-form" class="hl-custom-form hidden">
+                <input id="hl-custom-input" type="text" class="hl-custom-input" placeholder="e.g. Footblock, Scoober..." maxlength="42" />
+                <button type="submit" class="hl-pill hl-pill-save">Log</button>
+                <button id="btn-hl-custom-cancel" type="button" class="hl-pill" title="Cancel">&times;</button>
+              </form>
             </div>
           </div>
 
@@ -1850,6 +1926,7 @@
         B: { name: 'Light', players: [...DEFAULT_TEAM_B], selectedIndex: 0, wins: 0 }
       },
       events: [],
+      highlights: [],
       notes: ''
     };
 
@@ -1863,6 +1940,7 @@
           state = { ...state, ...saved };
           state.isBonus = !!state.isBonus;
           if (!Array.isArray(state.gameHistory)) state.gameHistory = [];
+          if (!Array.isArray(state.highlights)) state.highlights = [];
         }
       } catch {}
     }
@@ -2077,11 +2155,38 @@
       const team = state.teams[teamKey];
       const playerName = team.players[team.selectedIndex];
       if (!playerName) { showToast('Select a player first!'); return; }
-      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      state.events.unshift({ id: Date.now() + Math.random(), game: state.gameNumber, team: teamKey, playerName, stat: statKey, time });
+      const now = Date.now();
+      const time = new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      state.events.unshift({ id: now + Math.random(), ts: now, game: state.gameNumber, team: teamKey, playerName, stat: statKey, time });
       manualPlotEventId = null;
       flashPad(statKey);
       if (STAT_META[statKey].pts > 0) popScore(teamKey);
+      persistState();
+      renderAll();
+    }
+
+    function recordHighlight(tag, label) {
+      if (state.completed) { showToast('Series is completed. Click "Reopen" to make changes.'); return; }
+      const teamKey = state.activeTeam;
+      const team = state.teams[teamKey];
+      const playerName = team.players[team.selectedIndex];
+      if (!playerName) { showToast('Select a player first!'); return; }
+      const cleanLabel = String(label || '').trim();
+      if (!cleanLabel) return;
+      if (!Array.isArray(state.highlights)) state.highlights = [];
+      const now = Date.now();
+      const time = new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      state.highlights.unshift({
+        id: now + Math.random(),
+        ts: now,
+        game: state.gameNumber,
+        team: teamKey,
+        playerName,
+        tag: tag || 'custom',
+        label: cleanLabel,
+        time
+      });
+      showToast(`✨ Logged G${state.gameNumber} ${playerName} — ${cleanLabel}`);
       persistState();
       renderAll();
     }
@@ -2095,10 +2200,29 @@
       renderAll();
     }
 
+    function deleteHighlightById(id) {
+      if (!Array.isArray(state.highlights)) return;
+      const idx = state.highlights.findIndex((h) => String(h.id) === String(id));
+      if (idx === -1) return;
+      const removed = state.highlights.splice(idx, 1)[0];
+      showToast(`Removed highlight: G${removed.game} ${removed.playerName} (${removed.label})`);
+      persistState();
+      renderAll();
+    }
+
     function undoLast() {
-      if (state.events.length === 0) return;
-      const removed = state.events.shift();
-      showToast(`Undid G${removed.game} ${state.teams[removed.team].name} · ${removed.playerName} (${STAT_META[removed.stat].label})`);
+      const topEv = state.events[0];
+      const topHl = (state.highlights || [])[0];
+      if (!topEv && !topHl) return;
+      const evTs = topEv ? (topEv.ts || topEv.id || 0) : -1;
+      const hlTs = topHl ? (topHl.ts || topHl.id || 0) : -1;
+      if (hlTs > evTs) {
+        const removed = state.highlights.shift();
+        showToast(`Undid highlight: G${removed.game} ${state.teams[removed.team].name} · ${removed.playerName} (${removed.label})`);
+      } else {
+        const removed = state.events.shift();
+        showToast(`Undid G${removed.game} ${state.teams[removed.team].name} · ${removed.playerName} (${STAT_META[removed.stat].label})`);
+      }
       persistState();
       renderAll();
     }
@@ -2282,6 +2406,7 @@
           B: { name: state.teams.B.name, players: [...state.teams.B.players], wins: state.teams.B.wins }
         },
         events: [...state.events],
+        highlights: [...(state.highlights || [])],
         notes: state.notes
       };
       const existingIdx = list.findIndex((s) => s.id === entry.id);
@@ -2415,6 +2540,8 @@
       }
 
       document.getElementById('stat-pads').classList.toggle('locked', state.completed);
+      const hlBar = document.getElementById('highlight-bar');
+      if (hlBar) hlBar.classList.toggle('locked', state.completed);
       const lockedBanner = document.getElementById('locked-banner');
       lockedBanner.classList.toggle('hidden', !state.completed);
       if (state.completed) {
@@ -2989,13 +3116,61 @@
         return;
       }
 
-      document.getElementById('feed-count').textContent = `${state.events.length}`;
-      if (state.events.length === 0) {
+      const highlights = Array.isArray(state.highlights) ? state.highlights : [];
+
+      if (feedTab === 'HIGHLIGHTS') {
+        document.getElementById('feed-count').textContent = `${highlights.length}`;
+        if (highlights.length === 0) {
+          ul.innerHTML = '<li class="c-muted" style="padding:18px 6px; font-size:13px; text-align:center;">No highlights logged yet.<br>Select a player &amp; tap a <strong>✨ Highlights</strong> button below the stat pad.</li>';
+          return;
+        }
+        ul.innerHTML = highlights.map((h) => {
+          const edgeCls = h.team === 'A' ? 'edge-a' : 'edge-b';
+          return `
+            <li class="play-item play-highlight ${edgeCls}">
+              <span class="play-left">
+                <span class="game-chip">G${h.game}</span>
+                <span class="play-player">${escapeHtml(h.playerName)}</span>
+                <span class="play-stat c-gold-tag">✨ ${escapeHtml(h.label)}</span>
+              </span>
+              <span class="play-right">
+                <button type="button" class="play-del" onclick="deleteHighlightById('${h.id}')" title="Delete this highlight">&times;</button>
+              </span>
+            </li>
+          `;
+        }).join('');
+        return;
+      }
+
+      const combined = [
+        ...state.events.map((ev) => ({ kind: 'stat', item: ev, sortTs: ev.ts || ev.id || 0 })),
+        ...highlights.map((h) => ({ kind: 'hl', item: h, sortTs: h.ts || h.id || 0 }))
+      ].sort((a, b) => b.sortTs - a.sortTs);
+
+      document.getElementById('feed-count').textContent = `${combined.length}`;
+      if (combined.length === 0) {
         ul.innerHTML = '<li class="c-muted" style="padding:18px 6px; font-size:13px; text-align:center;">No plays logged yet.<br>Select a player &amp; tap a hotkey.</li>';
         return;
       }
       const doubleAssistIds = getDoubleAssistIds(state.events);
-      ul.innerHTML = state.events.slice(0, 80).map((ev) => {
+      ul.innerHTML = combined.slice(0, 80).map((entry) => {
+        if (entry.kind === 'hl') {
+          const h = entry.item;
+          const edgeCls = h.team === 'A' ? 'edge-a' : 'edge-b';
+          return `
+            <li class="play-item play-highlight ${edgeCls}">
+              <span class="play-left">
+                <span class="game-chip">G${h.game}</span>
+                <span class="play-player">${escapeHtml(h.playerName)}</span>
+                <span class="play-stat c-gold-tag">✨ ${escapeHtml(h.label)}</span>
+              </span>
+              <span class="play-right">
+                <button type="button" class="play-del" onclick="deleteHighlightById('${h.id}')" title="Delete this highlight">&times;</button>
+              </span>
+            </li>
+          `;
+        }
+        const ev = entry.item;
         const m = STAT_META[ev.stat];
         const isFlagged = flaggedIds.has(ev.id);
         const edgeCls = ev.team === 'A' ? 'edge-a' : 'edge-b';
@@ -3131,6 +3306,34 @@
 
     document.querySelectorAll('.pad-btn').forEach((btn) => { btn.addEventListener('click', () => recordStat(btn.dataset.stat)); });
     document.getElementById('btn-undo').addEventListener('click', undoLast);
+
+    document.querySelectorAll('[data-hl]').forEach((btn) => {
+      btn.addEventListener('click', () => recordHighlight(btn.dataset.hl, btn.dataset.hlLabel));
+    });
+    const hlCustomToggle = document.getElementById('btn-hl-custom-toggle');
+    const hlCustomForm = document.getElementById('hl-custom-form');
+    const hlCustomInput = document.getElementById('hl-custom-input');
+    const closeCustomHl = () => {
+      hlCustomForm.classList.add('hidden');
+      hlCustomToggle.classList.remove('hidden');
+      hlCustomInput.value = '';
+    };
+    hlCustomToggle.addEventListener('click', () => {
+      hlCustomToggle.classList.add('hidden');
+      hlCustomForm.classList.remove('hidden');
+      hlCustomInput.focus();
+    });
+    document.getElementById('btn-hl-custom-cancel').addEventListener('click', closeCustomHl);
+    hlCustomForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = hlCustomInput.value.trim();
+      if (!val) { closeCustomHl(); return; }
+      recordHighlight('custom', val);
+      closeCustomHl();
+    });
+    hlCustomInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeCustomHl();
+    });
 
     document.getElementById('btn-toggle-roster').addEventListener('click', () => {
       const ed = document.getElementById('roster-editor');
@@ -3360,6 +3563,7 @@
       state.completed = false;
       state.isBonus = false;
       state.gameHistory = [];
+      state.highlights = [];
       state.teams.A.wins = 2;
       state.teams.B.wins = 1;
       auditPanelOpen = false;
@@ -3371,6 +3575,7 @@
 
     document.getElementById('btn-reset').addEventListener('click', () => {
       state.events = [];
+      state.highlights = [];
       state.gameNumber = 1;
       state.completed = false;
       state.isBonus = false;

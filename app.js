@@ -986,6 +986,24 @@
             </section>
           </div>
 
+          ${Array.isArray(week.highlights) && week.highlights.length > 0 ? `
+            <section class="panel moments-panel">
+              <div class="eyebrow c-amber">✨ Notable Moments (${week.highlights.length})</div>
+              <div class="moments-grid">
+                ${[...week.highlights].reverse().map((h) => `
+                  <span class="moment-chip">
+                    ${h.game ? `<span class="moment-game">G${esc(h.game)}</span>` : ''}
+                    ${isExcludedPlayer(h.playerName)
+                      ? `<span style="font-weight:800;">${esc(h.playerName)}</span>`
+                      : `<button type="button" class="moment-player" onclick="_sgwcOpenPlayer('${esc(h.playerName)}')">${esc(h.playerName)}</button>`}
+                    <span class="c-muted">·</span>
+                    <span class="moment-tag">${esc(h.label || h.tag)}</span>
+                  </span>
+                `).join('')}
+              </div>
+            </section>
+          ` : ''}
+
           <section class="panel">
             <div class="toolbar">
               <div>
@@ -1292,18 +1310,36 @@
     const bestA = [...p.history].sort((a, b) => b.row.assist - a.row.assist)[0];
     const bestB = [...p.history].sort((a, b) => b.row.totalBlocks - a.row.totalBlocks)[0];
 
-    // Collect any 2027 Goalty Studio plotted events for this player
+    // Collect any Goalty Studio plotted events & rare highlights for this player
     const playerEvents = [];
     const playerPairs = [];
+    const playerHighlightMap = new Map();
+    let totalPlayerHighlights = 0;
     for (const s of seriesList) {
-      if (!s.events?.length) continue;
-      for (const ev of s.events) {
-        if (ev.playerName === p.name) playerEvents.push(ev);
+      if (s.events?.length) {
+        for (const ev of s.events) {
+          if (ev.playerName === p.name) playerEvents.push(ev);
+        }
+        for (const pr of getScorePairs(s.events)) {
+          if (pr.assistEv.playerName === p.name || pr.goalEv.playerName === p.name) playerPairs.push(pr);
+        }
       }
-      for (const pr of getScorePairs(s.events)) {
-        if (pr.assistEv.playerName === p.name || pr.goalEv.playerName === p.name) playerPairs.push(pr);
+      if (Array.isArray(s.highlights) && s.highlights.length) {
+        for (const h of s.highlights) {
+          if (h.playerName !== p.name) continue;
+          const lbl = String(h.label || h.tag || '').trim();
+          if (!lbl) continue;
+          const key = lbl.toLowerCase();
+          if (!playerHighlightMap.has(key)) playerHighlightMap.set(key, { label: lbl, count: 0, occurrences: [] });
+          const entry = playerHighlightMap.get(key);
+          entry.count += 1;
+          entry.occurrences.push(`${s.label}${h.game ? ` (G${h.game})` : ''}`);
+          totalPlayerHighlights += 1;
+        }
       }
     }
+    const playerHighlights = Array.from(playerHighlightMap.values())
+      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
 
     // Sortable Player Weekly Game Log
     const sortedHistory = [...p.history];
@@ -1434,6 +1470,20 @@
                     <div class="medal-desc">${esc(b.desc)}</div>
                   </div>
                 </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        ${playerHighlights.length ? `
+          <div class="moments-shelf">
+            <div class="eyebrow c-amber">✨ Highlight Reel (${totalPlayerHighlights})</div>
+            <div class="moments-grid">
+              ${playerHighlights.map((h) => `
+                <span class="moment-chip" title="${esc(h.occurrences.join(', '))}">
+                  <span class="moment-count">${h.count}&times;</span>
+                  <span class="moment-tag">${esc(h.label)}</span>
+                </span>
               `).join('')}
             </div>
           </div>
