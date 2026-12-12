@@ -1066,24 +1066,6 @@
             </section>
           </div>
 
-          ${Array.isArray(week.highlights) && week.highlights.length > 0 ? `
-            <section class="panel moments-panel">
-              <div class="eyebrow c-amber">✨ Notable Moments (${week.highlights.length})</div>
-              <div class="moments-grid">
-                ${[...week.highlights].reverse().map((h) => `
-                  <span class="moment-chip">
-                    ${h.game ? `<span class="moment-game">G${esc(h.game)}</span>` : ''}
-                    ${isExcludedPlayer(h.playerName)
-                      ? `<span style="font-weight:800;">${esc(h.playerName)}</span>`
-                      : `<button type="button" class="moment-player" onclick="_sgwcOpenPlayer('${esc(h.playerName)}')">${esc(h.playerName)}</button>`}
-                    <span class="c-muted">·</span>
-                    <span class="moment-tag">${esc(h.label || h.tag)}</span>
-                  </span>
-                `).join('')}
-              </div>
-            </section>
-          ` : ''}
-
           <section class="panel">
             <div class="toolbar">
               <div>
@@ -1411,8 +1393,9 @@
       if (Array.isArray(s.highlights) && s.highlights.length) {
         for (const h of s.highlights) {
           if (h.playerName !== p.name) continue;
-          const lbl = String(h.label || h.tag || '').trim();
+          let lbl = String(h.label || h.tag || '').trim();
           if (!lbl) continue;
+          if (lbl.toLowerCase() === 'hit post' || lbl.toLowerCase() === 'hitpost') lbl = 'Doink';
           const key = lbl.toLowerCase();
           if (!playerHighlightMap.has(key)) playerHighlightMap.set(key, { label: lbl, count: 0, occurrences: [] });
           const entry = playerHighlightMap.get(key);
