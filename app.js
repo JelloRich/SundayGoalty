@@ -591,10 +591,17 @@
     const topBlocks = [...podiumPool].sort((a, b) => b.totalBlocks - a.totalBlocks)[0];
 
     const perNight = statMode === 'PER_NIGHT';
+    const isMore = statMode === 'MORE';
     const filtered = qualified.filter((p) => !searchQuery || p.name.toLowerCase().includes(searchQuery.toLowerCase()));
 
     const valForSort = (p, col) => {
       if (col === 'name') return p.name;
+      const gp = p.gamesPlayed > 0 ? p.gamesPlayed : 0;
+      if (col === 'goalsPerGame') return gp ? p.goals / gp : 0;
+      if (col === 'assistPerGame') return gp ? p.assist / gp : 0;
+      if (col === 'gaPerGame') return gp ? (p.goals + p.assist) / gp : 0;
+      if (col === 'toPerGame') return gp ? p.totalTO / gp : 0;
+      if (col === 'blkPerGame') return gp ? p.totalBlocks / gp : 0;
       if (perNight && ['pts', 'goals', 'assist', 'totalBlocks', 'totalTO', 'toPlusMinus', 'modPlusMinus'].includes(col)) {
         return p.seriesPlayed > 0 ? p[col] / p.seriesPlayed : 0;
       }
@@ -704,10 +711,11 @@
           <div class="toolbar-group toolbar-right">
             <span class="eyebrow desktop-only-hint">Click any player for full profile</span>
             <div class="seg-bar">
-              <button type="button" class="seg-btn ${!perNight ? 'active' : ''}" data-stat-mode="TOTALS">Season Totals</button>
+              <button type="button" class="seg-btn ${statMode === 'TOTALS' ? 'active' : ''}" data-stat-mode="TOTALS">Season Totals</button>
               <button type="button" class="seg-btn ${perNight ? 'active' : ''}" data-stat-mode="PER_NIGHT">Per Day Avg</button>
+              <button type="button" class="seg-btn ${isMore ? 'active' : ''}" data-stat-mode="MORE">More Stats</button>
             </div>
-            <button type="button" id="btn-lb-cols" class="btn mobile-only-btn">${lbMobileAllCols ? 'Compact' : 'All Stats'}</button>
+            ${!isMore ? `<button type="button" id="btn-lb-cols" class="btn mobile-only-btn">${lbMobileAllCols ? 'Compact' : 'All Stats'}</button>` : ''}
           </div>
         </div>
 
@@ -730,23 +738,50 @@
         ` : ''}
 
         <div class="table-wrap">
-          <table class="data-table lb-table ${lbMobileAllCols ? 'show-all-cols' : ''}">
+          <table class="data-table lb-table ${isMore || lbMobileAllCols ? 'show-all-cols' : ''}">
             <thead>
-              <tr>
-                <th class="left col-rank" style="width:54px;">#</th>
-                <th class="left sticky-col col-divider sortable ${sortCol === 'name' ? 'sorted' : ''}" data-sort="name">Player<span class="sort-arrow">${sortCol === 'name' ? (sortDir === 'asc' ? '▲' : '▼') : ''}</span></th>
-                ${th('gamesPlayed', 'GP', 'Individual Games Played', 'col-extra')}
-                ${!perNight ? th('gameWinPct', '<span class="lbl-desktop">Game Win %</span><span class="lbl-mobile">Game W%</span>', 'Individual Game Win Percentage', 'col-extra') : ''}
-                ${!perNight ? th('seriesWinPct', '<span class="lbl-desktop">Series Win %</span><span class="lbl-mobile">Series W%</span>', 'Series Win Percentage', 'col-highlight') : ''}
-                ${has2Pt ? th('pts', perNight ? 'PTS/D' : 'PTS', 'Points', 'col-extra') : ''}
-                ${th('goals', perNight ? '<span class="lbl-desktop">Goals/D</span><span class="lbl-mobile">G/D</span>' : '<span class="lbl-desktop">Goals</span><span class="lbl-mobile">G</span>', 'Goals')}
-                ${th('assist', perNight ? '<span class="lbl-desktop">Assists/D</span><span class="lbl-mobile">A/D</span>' : '<span class="lbl-desktop">Assists</span><span class="lbl-mobile">A</span>', 'Assists')}
-                ${th('totalBlocks', perNight ? '<span class="lbl-desktop">Blocks/D</span><span class="lbl-mobile">BLK/D</span>' : '<span class="lbl-desktop">Blocks</span><span class="lbl-mobile">BLK</span>', 'Field + Goal-Shot Blocks')}
-                ${th('totalTO', perNight ? 'TO/D' : 'TO', 'Total Turnovers', 'col-extra')}
-                ${th('toPlusMinus', perNight ? 'TO±/D' : 'TO +/-', 'G + A + BLK + BLK_GS - Drops - TA - TA_GS - Stalls', 'col-extra')}
-                ${th('modPlusMinus', `${perNight ? 'Pts/D' : 'Pts'}<button type="button" id="btn-pts-help" class="pts-info-btn" title="What are Pts?" aria-label="What are Pts?">?</button>`, 'Overall impact score: +1 for Goals, Assists & Field Blocks; +0.25 for Goal-Shot Blocks; −0.5 for Drops; −0.25 for Throwaways & Stalls; −0.125 for Missed Goal Shots.', perNight ? 'col-highlight' : '')}
-                ${th('shotNum', 'Shooting %', 'A / (A + TA_GS)', 'col-extra')}
-              </tr>
+              ${isMore ? `
+                <tr>
+                  <th class="left col-rank" style="width:54px;">#</th>
+                  <th class="left sticky-col col-divider sortable ${sortCol === 'name' ? 'sorted' : ''}" data-sort="name">Player<span class="sort-arrow">${sortCol === 'name' ? (sortDir === 'asc' ? '▲' : '▼') : ''}</span></th>
+                  ${th('gamesPlayed', 'Games Played', 'Individual Games Played')}
+                  ${th('gameWins', 'Games Won', 'Individual Games Won')}
+                  ${th('gameWinPct', 'Game Win %', 'Individual Game Win Percentage')}
+                  ${th('goals', 'Goals', 'Total Goals')}
+                  ${th('assist', 'Assists', 'Total Assists')}
+                  ${th('totalBlocks', 'Blocks', 'Total Blocks (Field + Goal-Shot)')}
+                  ${th('totalTO', 'Turnovers', 'Total Turnovers (Drop + TA + TA on GS + Stall)')}
+                  ${th('goalsPerGame', 'Goals/Game', 'Goals per Game')}
+                  ${th('assistPerGame', 'Assists/Game', 'Assists per Game')}
+                  ${th('gaPerGame', 'G+A/Game', 'Goals + Assists per Game')}
+                  ${th('toPerGame', 'TO/Game', 'Turnovers per Game')}
+                  ${th('blkPerGame', 'Blocks/Game', 'Blocks per Game')}
+                  ${th('block', 'Blocks (reg)', 'Regular / Field Blocks (+1 pt)')}
+                  ${th('blockGS', 'Blocks on GS', 'Blocks on Goal Shots (+0.25 pt)')}
+                  ${th('drop', 'Drops', 'Drops (−0.5 pt)')}
+                  ${th('throwaway', 'Throw Away', 'Regular Throwaways (−0.25 pt)')}
+                  ${th('taGS', 'TA on GS', 'Throwaways on Goal Shots (−0.125 pt)')}
+                  ${th('toPlusMinus', 'Turnover "+/-"', 'G + A + BLK + BLK_GS - Drops - TA - TA_GS - Stalls')}
+                  ${th('modPlusMinus', `Points<button type="button" id="btn-pts-help" class="pts-info-btn" title="What are Points?" aria-label="What are Points?">?</button>`, 'Overall impact score: +1 for Goals, Assists & Field Blocks; +0.25 for Goal-Shot Blocks; −0.5 for Drops; −0.25 for Throwaways & Stalls; −0.125 for Missed Goal Shots.', 'col-highlight')}
+                  ${th('shotNum', 'Shooting Percentage', 'Assists / (Assists + TA on GS)')}
+                </tr>
+              ` : `
+                <tr>
+                  <th class="left col-rank" style="width:54px;">#</th>
+                  <th class="left sticky-col col-divider sortable ${sortCol === 'name' ? 'sorted' : ''}" data-sort="name">Player<span class="sort-arrow">${sortCol === 'name' ? (sortDir === 'asc' ? '▲' : '▼') : ''}</span></th>
+                  ${th('gamesPlayed', 'GP', 'Individual Games Played', 'col-extra')}
+                  ${!perNight ? th('gameWinPct', '<span class="lbl-desktop">Game Win %</span><span class="lbl-mobile">Game W%</span>', 'Individual Game Win Percentage', 'col-extra') : ''}
+                  ${!perNight ? th('seriesWinPct', '<span class="lbl-desktop">Series Win %</span><span class="lbl-mobile">Series W%</span>', 'Series Win Percentage', 'col-highlight') : ''}
+                  ${has2Pt ? th('pts', perNight ? 'PTS/D' : 'PTS', 'Points', 'col-extra') : ''}
+                  ${th('goals', perNight ? '<span class="lbl-desktop">Goals/D</span><span class="lbl-mobile">G/D</span>' : '<span class="lbl-desktop">Goals</span><span class="lbl-mobile">G</span>', 'Goals')}
+                  ${th('assist', perNight ? '<span class="lbl-desktop">Assists/D</span><span class="lbl-mobile">A/D</span>' : '<span class="lbl-desktop">Assists</span><span class="lbl-mobile">A</span>', 'Assists')}
+                  ${th('totalBlocks', perNight ? '<span class="lbl-desktop">Blocks/D</span><span class="lbl-mobile">BLK/D</span>' : '<span class="lbl-desktop">Blocks</span><span class="lbl-mobile">BLK</span>', 'Field + Goal-Shot Blocks')}
+                  ${th('totalTO', perNight ? 'TO/D' : 'TO', 'Total Turnovers', 'col-extra')}
+                  ${th('toPlusMinus', perNight ? 'TO±/D' : 'TO +/-', 'G + A + BLK + BLK_GS - Drops - TA - TA_GS - Stalls', 'col-extra')}
+                  ${th('modPlusMinus', `${perNight ? 'Pts/D' : 'Pts'}<button type="button" id="btn-pts-help" class="pts-info-btn" title="What are Pts?" aria-label="What are Pts?">?</button>`, 'Overall impact score: +1 for Goals, Assists & Field Blocks; +0.25 for Goal-Shot Blocks; −0.5 for Drops; −0.25 for Throwaways & Stalls; −0.125 for Missed Goal Shots.', perNight ? 'col-highlight' : '')}
+                  ${th('shotNum', 'Shooting %', 'A / (A + TA_GS)', 'col-extra')}
+                </tr>
+              `}
             </thead>
             <tbody id="lb-tbody">
             </tbody>
@@ -761,14 +796,49 @@
 
     const buildLbRows = () => {
       const q = searchQuery.trim().toLowerCase();
-      const pool = allPlayers.filter((p) => p.gamesPlayed >= minGP);
+      const pool = allPlayers.filter((p) => p.gamesPlayed >= effectiveMinGP);
       const rowsData = pool.filter((p) => !q || p.name.toLowerCase().includes(q));
       rowsData.sort((a, b) => {
         if (sortCol === 'name') return a.name.localeCompare(b.name) * dir;
         return (valForSort(a, sortCol) - valForSort(b, sortCol)) * dir || b.modPlusMinus - a.modPlusMinus;
       });
-      const colSpan = (has2Pt ? 13 : 12) - (perNight ? 2 : 0);
+      const colSpan = isMore ? 22 : ((has2Pt ? 13 : 12) - (perNight ? 2 : 0));
       return rowsData.length ? rowsData.map((p, idx) => {
+        if (isMore) {
+          const gp = p.gamesPlayed || 0;
+          const perG = (n) => (gp > 0 ? (n / gp).toFixed(2) : '–');
+          return `
+            <tr>
+              <td class="left mono c-muted col-rank">${idx + 1}</td>
+              <td class="left sticky-col col-divider">
+                <button type="button" class="player-link-btn" onclick="_sgwcOpenPlayer('${esc(p.name)}')">
+                  ${esc(p.name)}${isCommissioner(p.name) ? '<span class="commish-crown" title="League Commissioner &amp; Founder">👑</span>' : ''}
+                  ${p.streak ? `<span class="streak-pill ${p.streak.type === 'hot' ? 'streak-hot' : 'streak-cold'}" title="${esc(p.streak.detail)}">${esc(p.streak.short)}</span>` : ''}
+                </button>
+              </td>
+              <td class="mono">${p.gamesPlayed}</td>
+              <td class="mono">${p.gameWins}</td>
+              <td class="mono">${p.gameWinPct >= 0 ? p.gameWinPct + '%' : '–'}</td>
+              <td class="mono">${p.goals}</td>
+              <td class="mono">${p.assist}</td>
+              <td class="mono" title="Field: ${p.block}, GS: ${p.blockGS}">${p.totalBlocks}</td>
+              <td class="mono" title="Drop: ${p.drop}, TA: ${p.throwaway}, TA-GS: ${p.taGS}, Stall: ${p.stall}">${p.totalTO}</td>
+              <td class="mono">${perG(p.goals)}</td>
+              <td class="mono">${perG(p.assist)}</td>
+              <td class="mono">${perG(p.goals + p.assist)}</td>
+              <td class="mono">${perG(p.totalTO)}</td>
+              <td class="mono">${perG(p.totalBlocks)}</td>
+              <td class="mono">${p.block}</td>
+              <td class="mono">${p.blockGS}</td>
+              <td class="mono">${p.drop}</td>
+              <td class="mono">${p.throwaway}</td>
+              <td class="mono">${p.taGS}</td>
+              <td class="mono ${signedTxtClass(p.toPlusMinus)}" style="font-weight:700;">${fmtSigned(p.toPlusMinus)}</td>
+              <td class="col-highlight"><span class="${pmClass(p.modPlusMinus)}">${fmtPts(p.modPlusMinus)}</span></td>
+              <td class="mono">${p.shotNum >= 0 ? p.shotPct : '<span class="c-muted">–</span>'}</td>
+            </tr>
+          `;
+        }
         const div = perNight ? Math.max(1, p.seriesPlayed) : 1;
         const dVal = (n) => (perNight ? (n / div).toFixed(1) : n);
         const toPM = perNight ? p.toPlusMinus / div : p.toPlusMinus;
@@ -818,7 +888,7 @@
       const nextMode = b.dataset.statMode;
       if (nextMode !== statMode) {
         statMode = nextMode;
-        sortCol = statMode === 'PER_NIGHT' ? 'modPlusMinus' : 'seriesWinPct';
+        sortCol = (statMode === 'PER_NIGHT' || statMode === 'MORE') ? 'modPlusMinus' : 'seriesWinPct';
         sortDir = 'desc';
       }
       render();
@@ -2488,7 +2558,6 @@
 
   function getDefaultSeason() {
     if (!DATA?.series) return '2026';
-    if (DATA.series.some((s) => String(s.season) === '2027-pre')) return '2027-pre';
     if (DATA.series.some((s) => String(s.season) === '2027')) return '2027';
     return '2026';
   }
