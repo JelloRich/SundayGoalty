@@ -521,12 +521,20 @@
   window._sgwcOpenPlayer = openPlayer;
   window._sgwcOpenWeek = openWeek;
 
+  function seasonDisplayName(key) {
+    if (key === '2027-pre') return '2027 Pre-Season';
+    if (key === 'ALL') return 'All-Time';
+    return `${key} Season`;
+  }
+
   function renderHeader() {
     document.querySelectorAll('[data-nav]').forEach((b) => b.classList.toggle('active', b.dataset.nav === activeView));
+    const has2027Pre = DATA.series.some((s) => String(s.season) === '2027-pre');
     const has2027 = DATA.series.some((s) => String(s.season) === '2027');
     const seasonBar = document.getElementById('season-switcher');
     const opts = [
-      { key: '2027', label: '2027 Season', dot: has2027 ? 'season-dot' : 'season-dot upcoming' },
+      ...(has2027Pre ? [{ key: '2027-pre', label: '2027 Pre-Season', dot: 'season-dot' }] : []),
+      ...(has2027 || !has2027Pre ? [{ key: '2027', label: '2027 Season', dot: has2027 ? 'season-dot' : 'season-dot upcoming' }] : []),
       { key: '2026', label: '2026 Season', dot: '' },
       { key: 'ALL', label: 'All-Time', dot: '' }
     ];
@@ -572,7 +580,8 @@
 
     const allPlayers = aggregateSeasonPlayers(seriesList);
     const has2Pt = seriesList.some((s) => s.has2Pt);
-    const qualified = allPlayers.filter((p) => p.gamesPlayed >= minGP);
+    const effectiveMinGP = (minGP > 0 && !allPlayers.some((p) => p.gamesPlayed >= minGP)) ? 0 : minGP;
+    const qualified = allPlayers.filter((p) => p.gamesPlayed >= effectiveMinGP);
     const podiumPool = allPlayers.filter((p) => p.gamesPlayed >= (allPlayers.some((x) => x.gamesPlayed >= 15) ? 15 : 1));
 
     const serWinPool = allPlayers.filter((p) => p.gamesPlayed >= 25);
@@ -604,7 +613,7 @@
     };
 
     const totalGames = seriesList.reduce((acc, s) => acc + (s.teams?.A?.wins || 0) + (s.teams?.B?.wins || 0), 0);
-    const seasonTitle = activeSeason === 'ALL' ? 'All-Time Career Leaderboard' : `${activeSeason} Season Leaderboard`;
+    const seasonTitle = activeSeason === 'ALL' ? 'All-Time Career Leaderboard' : `${seasonDisplayName(activeSeason)} Leaderboard`;
 
     container.innerHTML = `
       ${DATA.youtube?.latestVideo ? `
@@ -687,9 +696,9 @@
           <div class="toolbar-group">
             <input id="lb-search" type="search" class="search-input" placeholder="Search player..." value="${esc(searchQuery)}" />
             <div class="seg-bar">
-              <button type="button" class="seg-btn ${minGP === 0 ? 'active' : ''}" data-min-gp="0">All</button>
-              <button type="button" class="seg-btn ${minGP === 10 ? 'active' : ''}" data-min-gp="10">10+ GP</button>
-              <button type="button" class="seg-btn ${minGP === 25 ? 'active' : ''}" data-min-gp="25">25+ GP</button>
+              <button type="button" class="seg-btn ${effectiveMinGP === 0 ? 'active' : ''}" data-min-gp="0">All</button>
+              <button type="button" class="seg-btn ${effectiveMinGP === 10 ? 'active' : ''}" data-min-gp="10">10+ GP</button>
+              <button type="button" class="seg-btn ${effectiveMinGP === 25 ? 'active' : ''}" data-min-gp="25">25+ GP</button>
             </div>
           </div>
           <div class="toolbar-group toolbar-right">
@@ -1382,7 +1391,7 @@
               ${[...allPlayers].sort((a, b) => a.name.localeCompare(b.name)).map((x) => `<option value="${esc(x.name)}" ${x.name === p.name ? 'selected' : ''}>${isCommissioner(x.name) ? '👑 ' : ''}${esc(x.name)} (${x.gamesPlayed} GP · ${fmtPts(x.modPlusMinus)} Pts)</option>`).join('')}
             </select>
           </div>
-          <span class="eyebrow">${allPlayers.length} players in ${activeSeason === 'ALL' ? 'all-time' : activeSeason}</span>
+          <span class="eyebrow">${allPlayers.length} players in ${activeSeason === 'ALL' ? 'all-time' : seasonDisplayName(activeSeason)}</span>
         </div>
         <div class="player-directory">
           ${allPlayers.slice(0, 18).map((x) => `<button type="button" class="dir-chip ${x.name === p.name ? 'active' : ''}" onclick="_sgwcOpenPlayer('${esc(x.name)}')">${isCommissioner(x.name) ? '👑 ' : ''}${esc(x.name)}</button>`).join('')}
@@ -1395,7 +1404,7 @@
             ${avatarHtml(p.name, `avatar-lg ${isCommissioner(p.name) ? 'avatar-commish' : ''}`)}
             <div>
               <div class="eyebrow ${isCommissioner(p.name) ? 'c-gold' : 'c-cyan'}">
-                ${isCommissioner(p.name) ? '👑 League Commissioner &amp; Founder' : (activeSeason === 'ALL' ? 'All-Time Profile' : `${activeSeason} Season Profile`)}
+                ${isCommissioner(p.name) ? '👑 League Commissioner &amp; Founder' : `${seasonDisplayName(activeSeason)} Profile`}
               </div>
               <div class="profile-name-row">
                 <h2 class="profile-name">${esc(p.name)}</h2>
@@ -2176,8 +2185,9 @@
 
   function renderTeamBuilder(container) {
     const seriesList = getActiveSeriesList();
-    // Fall back to all series if user is viewing empty 2027 season so they can still build Sunday teams using 2026 ratings!
-    const sourceSeries = seriesList.length ? seriesList : (DATA?.series || []);
+    // Fall back to all series if active season has < 3 series (e.g. early pre-season) so the full league roster & ratings stay available.
+    const useActive = seriesList.length >= 3;
+    const sourceSeries = useActive ? seriesList : (DATA?.series || []);
     const allPlayers = aggregateSeasonPlayers(sourceSeries).sort((a, b) => b.seriesPlayed - a.seriesPlayed || b.gamesPlayed - a.gamesPlayed || a.name.localeCompare(b.name));
 
     // First time opening Team Builder: pre-select the most recent Sunday's crew so it's ready in 1 click!
@@ -2207,7 +2217,7 @@
     container.innerHTML = `
       <div class="view-header">
         <div>
-          <div class="eyebrow c-cyan">Loose-Balance Matchmaker · ${seriesList.length ? `${activeSeason} Ratings` : '2026 Ratings'}</div>
+          <div class="eyebrow c-cyan">Loose-Balance Matchmaker · ${useActive ? `${seasonDisplayName(activeSeason)} Ratings` : 'All-Time Ratings'}</div>
           <h2 class="view-title">Sunday Team Generator</h2>
           <div class="view-sub tb-desktop-sub">Balanced using <strong>Points per Game (Pts / GP)</strong> · Players sorted by Sunday attendance.</div>
         </div>
@@ -2476,13 +2486,20 @@
     });
   }
 
+  function getDefaultSeason() {
+    if (!DATA?.series) return '2026';
+    if (DATA.series.some((s) => String(s.season) === '2027-pre')) return '2027-pre';
+    if (DATA.series.some((s) => String(s.season) === '2027')) return '2027';
+    return '2026';
+  }
+
   function buildShareHash() {
     const parts = [];
     if (activeView === 'player' && selectedPlayer) parts.push(`player=${encodeURIComponent(selectedPlayer)}`);
     else if (activeView === 'weeks' && selectedWeekId) parts.push(`week=${encodeURIComponent(selectedWeekId)}`);
     else if (activeView === 'records' && compareA && compareB) parts.push(`compare=${encodeURIComponent(compareA)},${encodeURIComponent(compareB)}`);
     else if (activeView !== 'leaderboard') parts.push(`view=${encodeURIComponent(activeView)}`);
-    if (activeSeason && activeSeason !== '2026') parts.push(`season=${encodeURIComponent(activeSeason)}`);
+    if (activeSeason && activeSeason !== getDefaultSeason()) parts.push(`season=${encodeURIComponent(activeSeason)}`);
     return parts.length ? `#${parts.join('&')}` : '';
   }
 
@@ -2501,7 +2518,7 @@
     if (!raw) return;
     const params = new URLSearchParams(raw);
     const season = params.get('season');
-    if (season && ['2026', '2027', 'ALL'].includes(season)) activeSeason = season;
+    if (season && ['2026', '2027', '2027-pre', 'ALL'].includes(season)) activeSeason = season;
 
     if (params.has('player')) {
       selectedPlayer = params.get('player');
@@ -2576,8 +2593,8 @@
       DATA = await resp.json();
     }
 
-    // Default to 2027 automatically as soon as 2027 games exist; otherwise showcase 2026!
-    activeSeason = DATA.series.some((s) => String(s.season) === '2027') ? '2027' : '2026';
+    // Default to 2027 Pre-Season when active, else 2027, else 2026!
+    activeSeason = getDefaultSeason();
     applyStateFromHash();
     render();
   }
