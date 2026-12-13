@@ -1170,7 +1170,57 @@
     return `<img src="${src}" alt="${esc(alt)}" loading="lazy" />${badge}`;
   }
 
-  function computePlayerBadges(p, allPlayers) {
+  function computeAssistDistances(seriesList) {
+    const list = Array.isArray(seriesList) ? seriesList : [];
+    const heatmapSeriesCount = list.filter((s) => !s.isBonus && s.hasLocations).length;
+    const unlocked = heatmapSeriesCount >= 3;
+    const raw = new Map();
+
+    for (const s of list) {
+      if (!s.events?.length) continue;
+      for (const pr of getScorePairs(s.events)) {
+        const aLoc = pr.assistEv?.loc;
+        const gLoc = pr.goalEv?.loc;
+        const pName = pr.assistEv?.playerName;
+        if (!aLoc || !gLoc || !pName || isExcludedPlayer(pName)) continue;
+        const dxYds = ((gLoc.x - aLoc.x) / 100) * 26;
+        const dyYds = ((gLoc.y - aLoc.y) / 100) * 47;
+        const distYds = Math.hypot(dxYds, dyYds);
+        if (!raw.has(pName)) raw.set(pName, { sumYds: 0, count: 0 });
+        const entry = raw.get(pName);
+        entry.sumYds += distYds;
+        entry.count += 1;
+      }
+    }
+
+    const byPlayer = new Map();
+    for (const [name, info] of raw.entries()) {
+      const avgYds = info.sumYds / info.count;
+      byPlayer.set(name, { count: info.count, avgYds, avgFt: avgYds * 3 });
+    }
+
+    const entries = Array.from(byPlayer.entries());
+    const minNeeded = entries.some(([, v]) => v.count >= 5) ? 5 : (entries.some(([, v]) => v.count >= 3) ? 3 : 1);
+    const qualified = entries.filter(([, v]) => v.count >= minNeeded);
+
+    const longestLeaderNames = new Set();
+    const shortestLeaderNames = new Set();
+    let longestAvgYds = 0;
+    let shortestAvgYds = 0;
+
+    if (unlocked && qualified.length > 0) {
+      longestAvgYds = Math.max(...qualified.map(([, v]) => v.avgYds));
+      shortestAvgYds = Math.min(...qualified.map(([, v]) => v.avgYds));
+      for (const [name, v] of qualified) {
+        if (Math.abs(v.avgYds - longestAvgYds) < 0.05) longestLeaderNames.add(name);
+        if (Math.abs(v.avgYds - shortestAvgYds) < 0.05) shortestLeaderNames.add(name);
+      }
+    }
+
+    return { unlocked, heatmapSeriesCount, minNeeded, byPlayer, longestLeaderNames, shortestLeaderNames, longestAvgYds, shortestAvgYds };
+  }
+
+  function computePlayerBadges(p, allPlayers, seriesList = []) {
     const badges = [];
     const maxMod = Math.max(...allPlayers.map((x) => x.modPlusMinus));
     const maxG = Math.max(...allPlayers.map((x) => x.goals));
@@ -1179,6 +1229,7 @@
     const serPool = allPlayers.filter((x) => x.gamesPlayed >= 25);
     const serLeadersPool = serPool.length ? serPool : allPlayers;
     const maxSerWinPct = Math.max(...serLeadersPool.map((x) => x.seriesWinPct));
+    const assistDist = computeAssistDistances(seriesList);
 
     if (isCommissioner(p.name)) {
       badges.push({
@@ -1210,6 +1261,14 @@
     }
     if (p.totalBlocks === maxB && p.totalBlocks > 0) {
       badges.push({ label: 'Defensive Anchor', desc: 'Leads the league in total blocks.', cls: 'm-electric', tone: 'c-sky', icon: medalImgHtml('defensive_anchor', 'Defensive Anchor') });
+    }
+    if (assistDist.unlocked && assistDist.longestLeaderNames.has(p.name)) {
+      const info = assistDist.byPlayer.get(p.name);
+      badges.push({ label: 'Long Bomb', desc: `Longest avg assist distance (${info.avgYds.toFixed(1)} yds).`, cls: 'm-purple', tone: 'c-purple', icon: medalImgHtml('long_bomb', 'Long Bomb') });
+    }
+    if (assistDist.unlocked && assistDist.shortestLeaderNames.has(p.name)) {
+      const info = assistDist.byPlayer.get(p.name);
+      badges.push({ label: 'Tap-In Artist', desc: `Shortest avg assist distance (${info.avgYds.toFixed(1)} yds).`, cls: 'm-emerald', tone: 'c-green', icon: medalImgHtml('tap_in_artist', 'Tap-In Artist') });
     }
     if (p.seriesPlayed >= 14) {
       badges.push({ label: 'Iron Man', desc: 'Played 14+ Sunday series this season.', cls: 'm-ruby', tone: 'c-red', icon: medalImgHtml('iron_man', 'Iron Man') });
@@ -1365,7 +1424,7 @@
       || allPlayers[0];
     selectedPlayer = p.name;
 
-    const badges = computePlayerBadges(p, allPlayers);
+    const badges = computePlayerBadges(p, allPlayers, seriesList);
     const mates = computeTeammateChemistry(p.name, seriesList);
     const bestMates = [...mates].filter((m) => m.nights >= 3).sort((a, b) => b.winPct - a.winPct || b.nights - a.nights).slice(0, 4);
     const frequentMates = [...mates].sort((a, b) => b.nights - a.nights).slice(0, 4);
@@ -2054,13 +2113,8 @@
       </section>
 
       <section class="panel">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
-          <div>
-            <div class="eyebrow c-gold">League Trophy Room</div>
-            <div style="font-size:17px; color:var(--text-secondary);">All 14 season medals and who currently holds each one — click any player to view their profile</div>
-          </div>
-        </div>
         ${(() => {
+          const assistDist = computeAssistDistances(seriesList);
           const medalCatalog = [
             // Single-holder / League Leader medals first
             { key: 'commissioner', label: 'The Commish', desc: 'League Founder, Commissioner & Sunday Organizer', match: (p) => isCommissioner(p.name) },
@@ -2069,6 +2123,10 @@
             { key: 'scoring_leader', label: 'Scoring Leader', desc: 'Leads the league in total goals', match: (p) => p.goals === Math.max(...allPlayers.map((x) => x.goals)) && p.goals > 0 },
             { key: 'assist_leader', label: 'Assist Leader', desc: 'Leads the league in total assists', match: (p) => p.assist === Math.max(...allPlayers.map((x) => x.assist)) && p.assist > 0 },
             { key: 'defensive_anchor', label: 'Defensive Anchor', desc: 'Leads the league in total blocks', match: (p) => p.totalBlocks === Math.max(...allPlayers.map((x) => x.totalBlocks)) && p.totalBlocks > 0 },
+            ...(assistDist.unlocked ? [
+              { key: 'long_bomb', label: 'Long Bomb', desc: `Longest avg assist distance (${assistDist.minNeeded}+ plotted assists)`, match: (p) => assistDist.longestLeaderNames.has(p.name), badgeOf: (p) => { const v = assistDist.byPlayer.get(p.name); return v ? ` · ${v.avgYds.toFixed(1)} yds` : ''; } },
+              { key: 'tap_in_artist', label: 'Tap-In Artist', desc: `Shortest avg assist distance (${assistDist.minNeeded}+ plotted assists)`, match: (p) => assistDist.shortestLeaderNames.has(p.name), badgeOf: (p) => { const v = assistDist.byPlayer.get(p.name); return v ? ` · ${v.avgYds.toFixed(1)} yds` : ''; } }
+            ] : []),
             // Multi-winner milestone & weekly medals below
             { key: 'series_mvp', label: 'Series MVP', desc: 'Top Points in a Sunday series', match: (p) => p.nightMvps >= 1, badgeOf: (p) => p.nightMvps > 1 ? ` ×${p.nightMvps}` : '', sortBy: (a, b) => b.nightMvps - a.nightMvps || b.modPlusMinus - a.modPlusMinus },
             { key: 'iron_man', label: 'Iron Man', desc: 'Played 14+ Sunday series', match: (p) => p.seriesPlayed >= 14, sortBy: (a, b) => b.seriesPlayed - a.seriesPlayed },
@@ -2080,6 +2138,12 @@
             { key: 'butter_fingers', label: 'Butter Fingers', desc: 'Over 1 drop per 6 games', match: (p) => p.gamesPlayed >= 1 && (p.drop * 6) > p.gamesPlayed }
           ];
           return `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+              <div>
+                <div class="eyebrow c-gold">League Trophy Room</div>
+                <div style="font-size:17px; color:var(--text-secondary);">All ${medalCatalog.length} season medals and who currently holds each one — click any player to view their profile</div>
+              </div>
+            </div>
             <div class="trophy-room-grid">
               ${medalCatalog.map((m) => {
                 const holders = allPlayers.filter((p) => !isExcludedPlayer(p.name) && m.match(p));
