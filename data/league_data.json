@@ -18,8 +18,8 @@
       "hasLocations": true,
       "isBonus": false,
       "notes": "",
-      "videoUrl": "",
-      "youtubeId": "",
+      "videoUrl": "https://www.youtube.com/watch?v=8XFJUFW1yWY",
+      "youtubeId": "8XFJUFW1yWY",
       "teams": {
         "A": {
           "name": "Dark",
@@ -1549,8 +1549,8 @@
       "hasLocations": true,
       "isBonus": true,
       "notes": "",
-      "videoUrl": "",
-      "youtubeId": "",
+      "videoUrl": "https://www.youtube.com/watch?v=8XFJUFW1yWY",
+      "youtubeId": "8XFJUFW1yWY",
       "teams": {
         "A": {
           "name": "Dark",
@@ -9118,10 +9118,10 @@
     "channelUrl": "https://www.youtube.com/@jellorich221",
     "channelName": "@jellorich221",
     "latestVideo": {
-      "id": "-klWexnmPs4",
-      "title": "Goaltimate Highlights: 11/29/2026",
-      "date": "2026-11-29",
-      "url": "https://www.youtube.com/watch?v=-klWexnmPs4"
+      "id": "8XFJUFW1yWY",
+      "title": "Goaltimate Highlights: 12/06/2026",
+      "date": "2026-12-06",
+      "url": "https://www.youtube.com/watch?v=8XFJUFW1yWY"
     }
   }
 }
