@@ -1154,38 +1154,83 @@ table.data-table tbody tr:hover td.col-highlight {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.58;
+  opacity: 0.96;
   transition: transform 220ms ease, opacity 180ms ease;
 }
-.yt-facade:hover .yt-facade-img { transform: scale(1.03); opacity: 0.72; }
+.yt-facade:hover .yt-facade-img { transform: scale(1.03); opacity: 1; }
 .yt-play-btn {
   position: relative;
   z-index: 2;
-  width: 66px;
-  height: 46px;
-  border-radius: 12px;
-  background: rgba(239, 68, 68, 0.94);
+  width: 50px;
+  height: 50px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 24px rgba(239, 68, 68, 0.45);
-  transition: transform 140ms ease, background 140ms ease;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  transition: transform 140ms ease, background 140ms ease, border-color 140ms ease;
 }
-.yt-facade:hover .yt-play-btn { transform: scale(1.08); background: #dc2626; }
-.yt-facade-label {
-  position: relative;
-  z-index: 2;
-  font-size: 16px;
+.yt-facade:hover .yt-play-btn {
+  transform: scale(1.09);
+  background: rgba(220, 38, 38, 0.94);
+  border-color: rgba(255, 255, 255, 0.98);
+}
+
+/* Spacious YouTube Lightbox Modal */
+.yt-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(2, 6, 23, 0.86);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.yt-modal {
+  width: min(980px, 94vw);
+  background: var(--surface-1);
+  border: 1px solid var(--border-medium);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+}
+.yt-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+.yt-modal-title {
+  font-size: 17px;
   font-weight: 800;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+  color: var(--text-primary);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.yt-facade-sub {
+.yt-modal-frame {
   position: relative;
-  z-index: 2;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: rgba(248, 250, 252, 0.82);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+.yt-modal-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
 }
 
 .recap-media-grid {
@@ -1756,11 +1801,12 @@ table.data-table tbody tr:hover td.col-highlight {
     gap: 12px;
   }
   .yt-spotlight-title { font-size: 19px; }
-  .yt-spotlight-desc { display: none; }
+  .yt-spotlight-desc { font-size: 14px; line-height: 1.45; }
   .yt-actions .btn { padding: 7px 11px; font-size: 13px; }
-  .yt-facade-label { font-size: 14px; }
-  .yt-facade-sub { font-size: 12px; }
-  .yt-play-btn { width: 52px; height: 38px; }
+  .yt-play-btn { width: 44px; height: 44px; }
+  .yt-modal-backdrop { padding: 10px; }
+  .yt-modal { width: 100%; border-radius: 14px; }
+  .yt-modal-title { font-size: 14.5px; }
 
   /* Compact 2x2 Podium Leaders Grid */
   .podium-grid {

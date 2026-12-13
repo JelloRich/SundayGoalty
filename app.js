@@ -27,6 +27,7 @@
   let playerLogSortCol = 'date';
   let playerLogSortDir = 'desc';
   let fieldZoomModal = null; // { title, events, pairs, emptyHint, view: 'FULL' | 'NET' }
+  let ytModal = null; // { videoId, title }
   let compareA = null;
   let compareB = null;
 
@@ -79,24 +80,51 @@
       window.origin !== 'null';
   }
 
-  function buildYouTubeFacade(videoId, title, subLabel = 'Click to play highlight video') {
-    const inlineOk = canEmbedInlineYouTube();
+  function buildYouTubeFacade(videoId, title) {
     const thumbTag = window.STANDALONE_PREVIEW
       ? ''
-      : `<img class="yt-facade-img" src="https://i.ytimg.com/vi/${esc(videoId)}/hqdefault.jpg" alt="${esc(title)}" loading="lazy" onerror="this.remove();" />`;
-    const effectiveSub = inlineOk ? subLabel : 'Opens on YouTube in preview · Plays inline once hosted online';
+      : `<img class="yt-facade-img" src="https://i.ytimg.com/vi/${esc(videoId)}/maxresdefault.jpg" alt="${esc(title)}" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://i.ytimg.com/vi/${esc(videoId)}/hqdefault.jpg';}else{this.remove();}" />`;
     return `
       <div class="yt-embed-shell">
         <button type="button" class="yt-facade" data-yt-play="${esc(videoId)}" data-yt-title="${esc(title)}" aria-label="Play ${esc(title)}">
           ${thumbTag}
           <span class="yt-play-btn" aria-hidden="true">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="#ffffff"><polygon points="8,5 19,12 8,19" /></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff" style="margin-left:2px;"><polygon points="6,4 20,12 6,20" /></svg>
           </span>
-          <span class="yt-facade-label">${esc(title)}</span>
-          <span class="yt-facade-sub">${esc(effectiveSub)}</span>
         </button>
       </div>
     `;
+  }
+
+  function renderYouTubeModal() {
+    document.getElementById('yt-modal-backdrop')?.remove();
+    if (!ytModal) return;
+    const m = ytModal;
+    const backdrop = document.createElement('div');
+    backdrop.id = 'yt-modal-backdrop';
+    backdrop.className = 'yt-modal-backdrop';
+    backdrop.innerHTML = `
+      <div class="yt-modal" role="dialog" aria-modal="true" aria-label="${esc(m.title)}">
+        <div class="yt-modal-head">
+          <div class="yt-modal-title">${esc(m.title)}</div>
+          <div class="toolbar-group" style="flex-shrink:0;">
+            <a class="btn btn-yt" href="https://www.youtube.com/watch?v=${encodeURIComponent(m.videoId)}" target="_blank" rel="noopener noreferrer" style="padding:5px 11px; font-size:13.5px;">YouTube ↗</a>
+            <button type="button" class="btn" id="btn-close-yt-modal" style="padding:5px 11px; font-size:13.5px;">Close ×</button>
+          </div>
+        </div>
+        <div class="yt-modal-frame">
+          <iframe src="https://www.youtube.com/embed/${encodeURIComponent(m.videoId)}?autoplay=1&rel=0&playsinline=1" title="${esc(m.title)}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) { ytModal = null; renderYouTubeModal(); }
+    });
+    backdrop.querySelector('#btn-close-yt-modal').addEventListener('click', () => {
+      ytModal = null;
+      renderYouTubeModal();
+    });
   }
 
   function wireYouTubeFacades(root) {
@@ -110,9 +138,8 @@
           window.open(`https://www.youtube.com/watch?v=${encodeURIComponent(vid)}`, '_blank', 'noopener,noreferrer');
           return;
         }
-        const shell = btn.closest('.yt-embed-shell');
-        if (!shell) return;
-        shell.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(vid)}?autoplay=1&rel=0" title="${esc(title)}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+        ytModal = { videoId: vid, title };
+        renderYouTubeModal();
       });
     });
   }
@@ -622,22 +649,26 @@
 
     const totalGames = seriesList.reduce((acc, s) => acc + (s.teams?.A?.wins || 0) + (s.teams?.B?.wins || 0), 0);
     const seasonTitle = activeSeason === 'ALL' ? 'All-Time Career Leaderboard' : `${seasonDisplayName(activeSeason)} Leaderboard`;
+    const latestVid = DATA.youtube?.latestVideo;
+    const latestRecapSeries = latestVid
+      ? (DATA.series.find((s) => !s.isBonus && s.youtubeId === latestVid.id && s.recap)
+        || DATA.series.find((s) => s.youtubeId === latestVid.id && s.recap)
+        || DATA.series.find((s) => !s.isBonus && s.recap))
+      : null;
 
     container.innerHTML = `
-      ${DATA.youtube?.latestVideo ? `
+      ${latestVid ? `
         <section class="panel yt-spotlight" style="margin-bottom: 18px;">
           <div class="yt-spotlight-info">
             <div class="eyebrow c-red">Latest Highlight Video · ${esc(DATA.youtube.channelName || '@jellorich221')}</div>
-            <h3 class="yt-spotlight-title">${esc(DATA.youtube.latestVideo.title)}</h3>
-            <p class="yt-spotlight-desc">
-              Catch the newest Sunday Goalty World Championships highlight reel straight from the field, or head over to the YouTube channel for the full archive of weekly games.
-            </p>
+            <h3 class="yt-spotlight-title">${esc(latestVid.title)}</h3>
+            ${latestRecapSeries?.recap ? `<p class="yt-spotlight-desc">${esc(latestRecapSeries.recap)}</p>` : ''}
             <div class="yt-actions">
-              <a class="btn btn-yt" href="${esc(DATA.youtube.latestVideo.url)}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+              <a class="btn btn-yt" href="${esc(latestVid.url)}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
               <a class="btn" href="${esc(DATA.youtube.channelUrl)}" target="_blank" rel="noopener noreferrer">More Videos on ${esc(DATA.youtube.channelName || '@jellorich221')} ↗</a>
             </div>
           </div>
-          ${buildYouTubeFacade(DATA.youtube.latestVideo.id, DATA.youtube.latestVideo.title, 'Click to play highlights')}
+          ${buildYouTubeFacade(latestVid.id, latestVid.title)}
         </section>
       ` : ''}
 
@@ -2818,9 +2849,14 @@
       render();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && fieldZoomModal) {
-        fieldZoomModal = null;
-        renderFieldModal();
+      if (e.key === 'Escape') {
+        if (ytModal) {
+          ytModal = null;
+          renderYouTubeModal();
+        } else if (fieldZoomModal) {
+          fieldZoomModal = null;
+          renderFieldModal();
+        }
       }
     });
 
