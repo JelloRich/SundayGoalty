@@ -1196,7 +1196,7 @@
 
   /* ---------- VIEW 3: PLAYER PROFILES ---------- */
   function medalImgHtml(key, alt, multCount = 0) {
-    const src = (window.MEDAL_DATA_URIS && window.MEDAL_DATA_URIS[key]) || `medals/set_b_tactical/${key}.png`;
+    const src = (window.MEDAL_DATA_URIS && window.MEDAL_DATA_URIS[key]) || `medals/set_b_tactical/${key}.png?v=2`;
     const badge = multCount > 1 ? `<span class="medal-count-badge">×${multCount}</span>` : '';
     return `<img src="${src}" alt="${esc(alt)}" loading="lazy" />${badge}`;
   }
@@ -2074,21 +2074,21 @@
     const topSniper = [...allPlayers].filter((x) => (x.assist + x.taGS) >= 20).sort((a, b) => b.shotNum - a.shotNum || b.assist - a.assist)[0];
 
     const superlatives = [
-      unluckiest ? { title: 'Unluckiest Masterclass', sub: `Most Points in a series loss · ${unluckiest.series.shortLabel}`, name: unluckiest.row.name, val: fmtPts(unluckiest.row.modPlusMinus), cls: 'c-red', bar: 's-rose', onClick: `_sgwcOpenWeek('${esc(unluckiest.series.id)}')` } : null,
-      mostTO ? { title: 'Charity Award (Most TO)', sub: `Single-day giveaways · ${mostTO.series.shortLabel}`, name: mostTO.row.name, val: `${mostTO.row.totalTO} TO`, cls: 'c-amber', bar: 's-amber', onClick: `_sgwcOpenWeek('${esc(mostTO.series.id)}')` } : null,
-      losingMvpKing ? { title: 'Losing-Team MVP Collector', sub: 'Series MVPs won on the losing side', name: losingMvpKing.player.name, val: `${losingMvpKing.count}×`, cls: 'c-purple', bar: '', onClick: `_sgwcOpenPlayer('${esc(losingMvpKing.player.name)}')` } : null,
-      cleanest ? { title: 'Cleanest Hands', sub: `Lowest turnovers/day (${regs25.length ? '25+ GP' : 'all'})`, name: cleanest.name, val: `${(cleanest.totalTO / Math.max(1, cleanest.seriesPlayed)).toFixed(1)}/d`, cls: 'c-green', bar: 's-green', onClick: `_sgwcOpenPlayer('${esc(cleanest.name)}')` } : null,
-      ironLungs ? { title: 'Iron Lungs', sub: `Most total games played (${ironLungs.seriesPlayed} series)`, name: ironLungs.name, val: `${ironLungs.gamesPlayed} GP`, cls: 'c-cyan', bar: 's-cyan', onClick: `_sgwcOpenPlayer('${esc(ironLungs.name)}')` } : null,
-      topSniper ? { title: 'Ultimate Sniper', sub: `Highest Shooting % (${topSniper.assist}/${topSniper.assist + topSniper.taGS} att)`, name: topSniper.name, val: topSniper.shotPct, cls: 'c-green', bar: 's-green', onClick: `_sgwcOpenPlayer('${esc(topSniper.name)}')` } : null
+      unluckiest ? { icon: 'unluckiest_masterclass', title: 'Unluckiest Masterclass', sub: `Most Points in a series loss · ${unluckiest.series.shortLabel}`, name: unluckiest.row.name, val: fmtPts(unluckiest.row.modPlusMinus), cls: 'c-red', bar: 's-rose', onClick: `_sgwcOpenWeek('${esc(unluckiest.series.id)}')` } : null,
+      mostTO ? { icon: 'charity_award', title: 'Charity Award (Most TO)', sub: `Single-day giveaways · ${mostTO.series.shortLabel}`, name: mostTO.row.name, val: `${mostTO.row.totalTO} TO`, cls: 'c-amber', bar: 's-amber', onClick: `_sgwcOpenWeek('${esc(mostTO.series.id)}')` } : null,
+      losingMvpKing ? { icon: 'losing_mvp_collector', title: 'Losing-Team MVP Collector', sub: 'Series MVPs won on the losing side', name: losingMvpKing.player.name, val: `${losingMvpKing.count}×`, cls: 'c-purple', bar: '', onClick: `_sgwcOpenPlayer('${esc(losingMvpKing.player.name)}')` } : null,
+      cleanest ? { icon: 'cleanest_hands', title: 'Cleanest Hands', sub: `Lowest turnovers/day (${regs25.length ? '25+ GP' : 'all'})`, name: cleanest.name, val: `${(cleanest.totalTO / Math.max(1, cleanest.seriesPlayed)).toFixed(1)}/d`, cls: 'c-green', bar: 's-green', onClick: `_sgwcOpenPlayer('${esc(cleanest.name)}')` } : null,
+      ironLungs ? { icon: 'iron_lungs', title: 'Iron Lungs', sub: `Most total games played (${ironLungs.seriesPlayed} series)`, name: ironLungs.name, val: `${ironLungs.gamesPlayed} GP`, cls: 'c-cyan', bar: 's-cyan', onClick: `_sgwcOpenPlayer('${esc(ironLungs.name)}')` } : null,
+      topSniper ? { icon: 'ultimate_sniper', title: 'Ultimate Sniper', sub: `Highest Shooting % (${topSniper.assist}/${topSniper.assist + topSniper.taGS} att)`, name: topSniper.name, val: topSniper.shotPct, cls: 'c-green', bar: 's-green', onClick: `_sgwcOpenPlayer('${esc(topSniper.name)}')` } : null
     ].filter(Boolean);
 
     const recordItems = [
-      { title: 'Most Points in a Day', rec: recMod, val: fmtPts(recMod.row.modPlusMinus), cls: 'c-green' },
-      { title: 'Most Goals in a Day', rec: recG, val: `${recG.row.goals} G`, cls: 'c-cyan' },
-      { title: 'Most Assists in a Day', rec: recA, val: `${recA.row.assist} A`, cls: 'c-sky' },
-      { title: 'Most Blocks in a Day', rec: recB, val: `${recB.row.totalBlocks} BLK`, cls: 'c-amber' },
-      { title: 'Most Goal-Shot Blocks', rec: recBGS, val: `${recBGS.row.blockGS} GS`, cls: 'c-amber' },
-      recShot ? { title: 'Best Shooting Day (6+ Att)', rec: recShot, val: recShot.row.shotPct, cls: 'c-cyan' } : null
+      { icon: 'rec_points', title: 'Most Points in a Day', rec: recMod, val: fmtPts(recMod.row.modPlusMinus), cls: 'c-green' },
+      { icon: 'rec_goals', title: 'Most Goals in a Day', rec: recG, val: `${recG.row.goals} G`, cls: 'c-cyan' },
+      { icon: 'rec_assists', title: 'Most Assists in a Day', rec: recA, val: `${recA.row.assist} A`, cls: 'c-sky' },
+      { icon: 'rec_blocks', title: 'Most Blocks in a Day', rec: recB, val: `${recB.row.totalBlocks} BLK`, cls: 'c-amber' },
+      { icon: 'rec_gs_blocks', title: 'Most Goal-Shot Blocks', rec: recBGS, val: `${recBGS.row.blockGS} GS`, cls: 'c-amber' },
+      recShot ? { icon: 'rec_shooting', title: 'Best Shooting Day (6+ Att)', rec: recShot, val: recShot.row.shotPct, cls: 'c-cyan' } : null
     ].filter(Boolean);
 
     if (!compareA || !allPlayers.some((x) => x.name === compareA)) compareA = allPlayers[0]?.name;
@@ -2123,10 +2123,13 @@
       <section class="records-grid">
         ${recordItems.map((it) => `
           <div class="record-card" onclick="_sgwcOpenWeek('${esc(it.rec.series.id)}')">
-            <div style="min-width:0;">
-              <div class="eyebrow">${it.title}</div>
-              <div class="podium-name" style="margin-top:4px;">${esc(it.rec.row.name)}</div>
-              <div class="podium-sub">${esc(it.rec.series.label)} · ${it.rec.row.team}</div>
+            <div class="award-card-left">
+              <div class="award-sticker-icon">${medalImgHtml(it.icon, it.title)}</div>
+              <div style="min-width:0;">
+                <div class="eyebrow">${it.title}</div>
+                <div class="podium-name" style="margin-top:4px;">${esc(it.rec.row.name)}</div>
+                <div class="podium-sub">${esc(it.rec.series.label)} · ${it.rec.row.team}</div>
+              </div>
             </div>
             <div class="podium-val ${it.cls}">${it.val}</div>
           </div>
@@ -2143,10 +2146,13 @@
         <div class="records-grid">
           ${superlatives.map((s) => `
             <div class="superlative-card clickable ${s.bar}" onclick="${s.onClick}">
-              <div style="min-width:0;">
-                <div class="eyebrow">${esc(s.title)}</div>
-                <div class="podium-name" style="margin-top:4px;">${esc(s.name)}</div>
-                <div class="podium-sub">${esc(s.sub)}</div>
+              <div class="award-card-left">
+                <div class="award-sticker-icon">${medalImgHtml(s.icon, s.title)}</div>
+                <div style="min-width:0;">
+                  <div class="eyebrow">${esc(s.title)}</div>
+                  <div class="podium-name" style="margin-top:4px;">${esc(s.name)}</div>
+                  <div class="podium-sub">${esc(s.sub)}</div>
+                </div>
               </div>
               <div class="podium-val ${s.cls}">${esc(s.val)}</div>
             </div>
