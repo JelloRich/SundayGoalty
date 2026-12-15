@@ -1758,6 +1758,17 @@
         `;
       })()}
 
+      ${(() => {
+        const bio = (DATA.playerBios && DATA.playerBios[p.name])
+          || `${p.name} has logged ${p.gamesPlayed} ${p.gamesPlayed === 1 ? 'game' : 'games'} with ${p.goals}G, ${p.assist}A, and ${p.totalBlocks} blocks—still building out the Sunday Goalty scouting tape!`;
+        return `
+          <div class="recap-story">
+            <div class="eyebrow c-cyan">Sunday AI Scouting Report</div>
+            <p class="recap-story-text">${esc(bio)}</p>
+          </div>
+        `;
+      })()}
+
       <div class="profile-analytics ${playerEvents.some((e) => e.loc) ? '' : 'analytics-single'}">
         <div style="display:flex; flex-direction:column; gap:16px;">
           <section class="panel">
