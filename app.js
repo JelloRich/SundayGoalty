@@ -1196,7 +1196,7 @@
 
   /* ---------- VIEW 3: PLAYER PROFILES ---------- */
   function medalImgHtml(key, alt, multCount = 0) {
-    const src = (window.MEDAL_DATA_URIS && window.MEDAL_DATA_URIS[key]) || `medals/set_b_tactical/${key}.png?v=2`;
+    const src = (window.MEDAL_DATA_URIS && window.MEDAL_DATA_URIS[key]) || `medals/set_b_tactical/${key}.png?v=3`;
     const badge = multCount > 1 ? `<span class="medal-count-badge">×${multCount}</span>` : '';
     return `<img src="${src}" alt="${esc(alt)}" loading="lazy" />${badge}`;
   }
