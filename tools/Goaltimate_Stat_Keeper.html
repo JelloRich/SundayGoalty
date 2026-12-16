@@ -1337,7 +1337,7 @@
           <input id="chk-bonus-game" type="checkbox" />
           Bonus
         </label>
-        <button id="btn-save-series" type="button" class="btn btn-subtle">Save Series</button>
+        <button id="btn-export-series" type="button" class="btn btn-subtle" title="Download this series as a .json file to upload to the website">Export JSON</button>
         <button id="btn-copy-tsv" type="button" class="btn btn-cyan">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -1353,6 +1353,11 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
               Edit Rosters
             </button>
+            <label for="input-import-series" class="menu-item" style="cursor:pointer;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Import Series (.json)
+            </label>
+            <input id="input-import-series" type="file" accept=".json,application/json" class="hidden" />
             <button id="btn-download-csv" type="button" class="menu-item">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               Download CSV
@@ -1676,23 +1681,7 @@
               <button data-box="A" type="button" class="tab-btn">Dark</button>
               <button data-box="B" type="button" class="tab-btn">Light</button>
               <button data-box="ALL" type="button" class="tab-btn active">All</button>
-              <button data-box="SEASON" type="button" class="tab-btn">Season Summary</button>
             </div>
-          </div>
-
-          <div id="season-saved-bar" class="season-bar hidden">
-            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
-              <div style="display:flex; align-items:center; gap:8px; font-size:14px;">
-                <strong>Saved Series</strong>
-                <span id="saved-count-label" class="c-muted">0 saved</span>
-              </div>
-              <div style="display:flex; gap:6px;">
-                <button id="btn-export-backup" type="button" class="btn">Export Backup (.json)</button>
-                <label for="input-import-backup" class="btn">Import Backup</label>
-                <input id="input-import-backup" type="file" accept=".json,application/json" class="hidden" />
-              </div>
-            </div>
-            <div id="saved-series-pills" class="season-pills"></div>
           </div>
 
           <div class="table-wrap">
@@ -1701,10 +1690,6 @@
                 <tr>
                   <th data-sort="name" class="left sortable">Player<span class="sort-arrow"></span></th>
                   <th id="th-team" class="left">Team</th>
-                  <th id="th-ser" data-sort="seriesPlayed" class="sortable hidden" title="Series Played">Ser<span class="sort-arrow"></span></th>
-                  <th id="th-ser-w" data-sort="seriesWinPct" class="sortable hidden" title="Series Win %">Ser W%<span class="sort-arrow"></span></th>
-                  <th id="th-gp" data-sort="gamesPlayed" class="sortable hidden" title="Individual Games Played">GP<span class="sort-arrow"></span></th>
-                  <th id="th-gp-w" data-sort="gameWinPct" class="sortable hidden" title="Individual Game Win %">Game W%<span class="sort-arrow"></span></th>
                   <th data-sort="pts" class="sortable">PTS<span class="sort-arrow"></span></th>
                   <th data-sort="goals" class="sortable">G<span class="sort-arrow"></span></th>
                   <th data-sort="assist" class="sortable" title="Assists (2-pt goal assist = 2 assists)">A<span class="sort-arrow"></span></th>
@@ -1787,12 +1772,12 @@
                 <!-- Dashed Goal Line (y = 35 yd -> svgY = 299) -->
                 <line x1="16" y1="299" x2="302" y2="299" class="turf-line" stroke-width="1.6" stroke-dasharray="7 5" />
 
-                <!-- Expanded U-Shaped Goal Area (2 ft wider each side, 1.5 ft deeper) -->
-                <path d="M 118.7 299 C 118.7 349, 135 370.5, 159 370.5 C 183 370.5, 199.3 349, 199.3 299"
+                <!-- Wider U-Shaped Goal Area (~1 ft wider sides, 0.5 ft shallower center) -->
+                <path d="M 118.7 299 C 111.9 349.1, 126.5 368.7, 159 368.7 C 191.4 368.7, 206.1 349.1, 199.3 299"
                       fill="rgba(255, 255, 255, 0.09)" class="turf-line" stroke-width="2.1" />
                 <line x1="118.7" y1="299" x2="126" y2="299" class="turf-line" stroke-width="1.6" />
                 <line x1="192" y1="299" x2="199.3" y2="299" class="turf-line" stroke-width="1.6" />
-                <text x="159" y="338" text-anchor="middle" font-size="8.5" class="turf-label" style="letter-spacing:0.12em;">GOAL AREA</text>
+                <text x="159" y="337" text-anchor="middle" font-size="8.5" class="turf-label" style="letter-spacing:0.12em;">GOAL AREA</text>
 
                 <!-- Yellow/Gold Goaltimate Hoop + Darker Yellow Poles -->
                 <line x1="126" y1="299" x2="192" y2="299" stroke="#facc15" stroke-width="4.2" stroke-linecap="round" />
@@ -1802,13 +1787,13 @@
                 <!-- 9 Evenly Spaced Goal Area Cones -->
                 <circle cx="118.7" cy="299" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
                 <circle cx="199.3" cy="299" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
-                <circle cx="120" cy="321.8" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
-                <circle cx="198" cy="321.8" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
-                <circle cx="125.3" cy="344.1" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
-                <circle cx="192.7" cy="344.1" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
-                <circle cx="137.8" cy="363" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
-                <circle cx="180.2" cy="363" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
-                <circle cx="159" cy="370.5" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
+                <circle cx="117.1" cy="322.7" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
+                <circle cx="200.9" cy="322.7" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
+                <circle cx="120.9" cy="346.1" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
+                <circle cx="197.1" cy="346.1" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
+                <circle cx="136.0" cy="363.8" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
+                <circle cx="182.0" cy="363.8" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
+                <circle cx="159" cy="368.7" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="1.1" />
               </g>
 
               <!-- VIEW 2: SUPER ZOOMED-IN NET VIEW (0–10 yd in front of hoop + HUGE Goal Area, 21 units/yd) -->
@@ -1827,12 +1812,12 @@
                 <line x1="0" y1="232" x2="338" y2="232" class="turf-line" stroke-width="2" stroke-dasharray="8 6" />
                 <text x="10" y="224" font-size="8.5" class="turf-label" style="letter-spacing:0.1em;">GOAL LINE</text>
 
-                <!-- Expanded U-Shaped Goal Area (2 ft wider each side, 1.5 ft deeper) -->
-                <path d="M 92 232 C 92 327.5, 123.5 368.5, 169 368.5 C 214.5 368.5, 246 327.5, 246 232"
+                <!-- Wider U-Shaped Goal Area (~1 ft wider sides, 0.5 ft shallower center) -->
+                <path d="M 92.1 232 C 79.1 327.6, 107.0 365.0, 169 365.0 C 230.9 365.0, 258.9 327.6, 245.9 232"
                       fill="rgba(255, 255, 255, 0.1)" class="turf-line" stroke-width="2.6" />
-                <line x1="92" y1="232" x2="106" y2="232" class="turf-line" stroke-width="2" />
-                <line x1="232" y1="232" x2="246" y2="232" class="turf-line" stroke-width="2" />
-                <text x="169" y="306" text-anchor="middle" font-size="11" class="turf-label" style="letter-spacing:0.16em;">GOAL AREA</text>
+                <line x1="92.1" y1="232" x2="106" y2="232" class="turf-line" stroke-width="2" />
+                <line x1="232" y1="232" x2="245.9" y2="232" class="turf-line" stroke-width="2" />
+                <text x="169" y="304" text-anchor="middle" font-size="11" class="turf-label" style="letter-spacing:0.16em;">GOAL AREA</text>
 
                 <!-- Yellow/Gold Goaltimate Hoop + Darker Yellow Poles (x = 106..232) -->
                 <line x1="106" y1="232" x2="232" y2="232" stroke="#facc15" stroke-width="5.5" stroke-linecap="round" />
@@ -1840,15 +1825,15 @@
                 <circle cx="232" cy="232" r="2.8" fill="#a16207" />
 
                 <!-- 9 Evenly Spaced Goal Area Cones -->
-                <circle cx="92" cy="232" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
-                <circle cx="246" cy="232" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
-                <circle cx="94.6" cy="275.6" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
-                <circle cx="243.4" cy="275.6" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
-                <circle cx="104.7" cy="318.2" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
-                <circle cx="233.3" cy="318.2" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
-                <circle cx="128.6" cy="354.2" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
-                <circle cx="209.4" cy="354.2" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
-                <circle cx="169" cy="368.5" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
+                <circle cx="92.1" cy="232" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
+                <circle cx="245.9" cy="232" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
+                <circle cx="89.0" cy="277.3" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
+                <circle cx="249.0" cy="277.3" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
+                <circle cx="96.4" cy="321.9" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
+                <circle cx="241.6" cy="321.9" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
+                <circle cx="125.0" cy="355.7" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
+                <circle cx="213.0" cy="355.7" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
+                <circle cx="169" cy="365.0" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4" />
               </g>
 
               <!-- Dynamic Layers: Pass Trajectories, Plotted Pins, Live Hover Preview -->
@@ -1939,6 +1924,7 @@
         if (saved && saved.teams?.A && saved.teams?.B) {
           state = { ...state, ...saved };
           state.isBonus = !!state.isBonus;
+          if (state.boxFilter === 'SEASON') state.boxFilter = 'ALL';
           if (!Array.isArray(state.gameHistory)) state.gameHistory = [];
           if (!Array.isArray(state.highlights)) state.highlights = [];
         }
@@ -2680,9 +2666,9 @@
       const statsB = computeTeamStats('B');
 
       document.getElementById('total-events-badge').textContent = `${state.events.length} play${state.events.length === 1 ? '' : 's'}`;
-      document.getElementById('feed-count').textContent = `${state.events.length}`;
-      document.getElementById('btn-undo').disabled = state.events.length === 0;
+      document.getElementById('btn-undo').disabled = state.events.length === 0 && (state.highlights || []).length === 0;
 
+      if (state.boxFilter === 'SEASON') state.boxFilter = 'ALL';
       document.querySelectorAll('.tab-btn').forEach((btn) => {
         const k = btn.dataset.box;
         if (k === 'A') btn.textContent = state.teams.A.name;
@@ -2690,39 +2676,17 @@
         btn.classList.toggle('active', state.boxFilter === k);
       });
 
-      const isSeason = state.boxFilter === 'SEASON';
       const showTeamCol = state.boxFilter === 'ALL';
-      document.getElementById('box-title').textContent = isSeason ? 'Season Summary (All Saved Series)' : 'Series Box Score';
-      document.getElementById('season-saved-bar').classList.toggle('hidden', !isSeason);
+      document.getElementById('box-title').textContent = 'Series Box Score';
       document.getElementById('th-team').classList.toggle('hidden', !showTeamCol);
-      ['th-ser', 'th-ser-w', 'th-gp', 'th-gp-w'].forEach((id) => {
-        document.getElementById(id).classList.toggle('hidden', !isSeason);
-      });
-
-      if (isSeason) {
-        const saved = loadSavedSeries();
-        document.getElementById('saved-count-label').textContent = `${saved.length} saved`;
-        const pills = document.getElementById('saved-series-pills');
-        pills.innerHTML = saved.length === 0
-          ? '<span class="c-muted" style="font-size:13px;">No series saved yet. Click "Save Series" above to add this night!</span>'
-          : saved.map((s) => `
-              <span class="season-pill">
-                <strong>${escapeHtml(s.label)}</strong>
-                ${s.isBonus ? '<span class="bonus-tag">Bonus</span>' : ''}
-                <span class="c-muted">(${s.teams.A.wins}–${s.teams.B.wins})</span>
-                <button type="button" onclick="deleteSavedSeries('${escapeHtml(s.id)}')" class="c-red" style="font-weight:900; font-size:15px;" title="Remove">&times;</button>
-              </span>
-            `).join('');
-      }
 
       let displayRows = state.boxFilter === 'A' ? [...statsA.rows]
         : state.boxFilter === 'B' ? [...statsB.rows]
-        : state.boxFilter === 'ALL' ? [...statsA.rows, ...statsB.rows]
-        : computeSeasonRows();
+        : [...statsA.rows, ...statsB.rows];
 
-      renderLeaders(isSeason ? displayRows : [...statsA.rows, ...statsB.rows]);
+      renderLeaders([...statsA.rows, ...statsB.rows]);
 
-      const sortKey = state.sortBy || (isSeason ? 'modPlusMinus' : null);
+      const sortKey = state.sortBy || null;
       document.querySelectorAll('th.sortable').forEach((th) => {
         const isSorted = th.dataset.sort === sortKey;
         th.classList.toggle('sorted', isSorted);
@@ -2742,7 +2706,7 @@
       const tot = { pts: 0, goals: 0, assist: 0, totalBlocks: 0, totalTO: 0, toPlusMinus: 0, modPlusMinus: 0, taGS: 0 };
 
       if (displayRows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="14" class="left c-muted" style="text-align:center; padding:22px;">No stats recorded yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" class="left c-muted" style="text-align:center; padding:22px;">No stats recorded yet.</td></tr>`;
       }
 
       displayRows.forEach((r) => {
@@ -2751,7 +2715,7 @@
         tot.toPlusMinus += r.toPlusMinus; tot.modPlusMinus += r.modPlusMinus; tot.taGS += r.taGS;
 
         const activeObj = state.teams[state.activeTeam];
-        const isSel = !isSeason && r.teamKey === state.activeTeam && r.name === activeObj.players[activeObj.selectedIndex];
+        const isSel = r.teamKey === state.activeTeam && r.name === activeObj.players[activeObj.selectedIndex];
 
         const shotHtml = r.shotNum >= 0
           ? `<div class="shot-cell"><span>${r.shotPct}</span><span class="shot-bar"><span class="shot-fill" style="width:${r.shotNum}%"></span></span></div>`
@@ -2764,10 +2728,6 @@
         tr.innerHTML = `
           <td class="left"><span class="player-cell">${showTeamCol ? `<span class="team-dot-sm" style="background:${teamDotColor};"></span>` : ''}${escapeHtml(r.name)}</span></td>
           ${showTeamCol ? `<td class="left c-muted">${escapeHtml(r.teamName)}</td>` : ''}
-          ${isSeason ? `<td>${r.seriesPlayed}</td>` : ''}
-          ${isSeason ? `<td title="${r.seriesWins}W / ${r.seriesPlayed}S">${r.seriesWinPct >= 0 ? r.seriesWinPct + '%' : '–'}</td>` : ''}
-          ${isSeason ? `<td>${r.gamesPlayed}</td>` : ''}
-          ${isSeason ? `<td title="${r.gameWins}W / ${r.gamesPlayed}G">${r.gameWinPct >= 0 ? r.gameWinPct + '%' : '–'}</td>` : ''}
           <td style="font-weight:800;">${r.pts}</td>
           <td>${r.goals}</td>
           <td>${r.assist}</td>
@@ -2786,7 +2746,6 @@
         <tr>
           <td class="left">Total</td>
           ${showTeamCol ? '<td></td>' : ''}
-          ${isSeason ? '<td></td><td></td><td></td><td></td>' : ''}
           <td>${tot.pts}</td>
           <td>${tot.goals}</td>
           <td>${tot.assist}</td>
@@ -3284,7 +3243,6 @@
     document.getElementById('btn-next-game').addEventListener('click', endGameAndLogWin);
     document.getElementById('btn-complete-series').addEventListener('click', toggleCompleteSeries);
     document.getElementById('btn-reopen-inline').addEventListener('click', toggleCompleteSeries);
-    document.getElementById('btn-save-series').addEventListener('click', saveCurrentSeries);
 
     document.getElementById('win-minus-a').addEventListener('click', () => { state.teams.A.wins = Math.max(0, state.teams.A.wins - 1); persistState(); renderSeries(); });
     document.getElementById('win-plus-a').addEventListener('click', () => { state.teams.A.wins = Math.min(4, state.teams.A.wins + 1); persistState(); renderSeries(); });
@@ -3373,11 +3331,37 @@
       URL.revokeObjectURL(url);
     });
 
-    document.getElementById('btn-export-backup').addEventListener('click', () => {
+    document.getElementById('btn-export-series').addEventListener('click', () => {
+      const label = document.getElementById('series-label-input').value.trim() || state.seriesLabel || 'series';
+      state.seriesLabel = label;
+      const entry = {
+        id: label.toLowerCase(),
+        label,
+        savedAt: new Date().toISOString(),
+        completed: state.completed,
+        isBonus: !!state.isBonus,
+        gameHistory: (state.gameHistory || []).map((g) => ({
+          game: g.game,
+          winner: g.winner,
+          scoreA: g.scoreA,
+          scoreB: g.scoreB,
+          rosters: {
+            A: [...(g.rosters?.A || [])],
+            B: [...(g.rosters?.B || [])]
+          }
+        })),
+        teams: {
+          A: { name: state.teams.A.name, players: [...state.teams.A.players], wins: state.teams.A.wins },
+          B: { name: state.teams.B.name, players: [...state.teams.B.players], wins: state.teams.B.wins }
+        },
+        events: [...state.events],
+        highlights: [...(state.highlights || [])],
+        notes: state.notes
+      };
       const payload = {
         version: 2,
         exportedAt: new Date().toISOString(),
-        savedSeries: loadSavedSeries(),
+        savedSeries: [entry],
         rosters: {
           A: { name: state.teams.A.name, players: [...state.teams.A.players] },
           B: { name: state.teams.B.name, players: [...state.teams.B.players] }
@@ -3387,36 +3371,38 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `goaltimate-season-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      const slug = label.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'series';
+      a.download = `goaltimate-${slug}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast(`Exported ${payload.savedSeries.length} saved series!`);
+      showToast(`Exported "${label}" (.json) — ready to upload!`);
     });
 
-    document.getElementById('input-import-backup').addEventListener('change', (e) => {
+    document.getElementById('input-import-series').addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const data = JSON.parse(String(reader.result || '{}'));
-          if (!Array.isArray(data.savedSeries)) { showToast('Invalid backup file.'); return; }
-          const existing = loadSavedSeries();
-          const map = new Map(existing.map((s) => [s.id, s]));
-          for (const s of data.savedSeries) { if (s && s.id) map.set(s.id, s); }
-          saveAllSeriesToStorage(Array.from(map.values()));
-          if (data.rosters?.A?.players?.length) {
-            state.teams.A.name = data.rosters.A.name || state.teams.A.name;
-            state.teams.A.players = data.rosters.A.players.slice(0, 12);
-          }
-          if (data.rosters?.B?.players?.length) {
-            state.teams.B.name = data.rosters.B.name || state.teams.B.name;
-            state.teams.B.players = data.rosters.B.players.slice(0, 12);
-          }
+          const s = Array.isArray(data.savedSeries) ? data.savedSeries[0] : (data.teams?.A && data.teams?.B ? data : null);
+          if (!s || !s.teams?.A || !s.teams?.B) { showToast('Invalid series JSON file.'); return; }
+          state.seriesLabel = s.label || state.seriesLabel;
+          state.completed = !!s.completed;
+          state.isBonus = !!s.isBonus;
+          state.gameHistory = Array.isArray(s.gameHistory) ? s.gameHistory : [];
+          state.events = Array.isArray(s.events) ? s.events : [];
+          state.highlights = Array.isArray(s.highlights) ? s.highlights : [];
+          state.notes = s.notes || '';
+          state.teams.A = { name: s.teams.A.name || 'Dark', players: (s.teams.A.players || []).slice(0, 12), selectedIndex: 0, wins: s.teams.A.wins || 0 };
+          state.teams.B = { name: s.teams.B.name || 'Light', players: (s.teams.B.players || []).slice(0, 12), selectedIndex: 0, wins: s.teams.B.wins || 0 };
+          const maxG = Math.max(1, ...state.events.map((ev) => ev.game || 1), ...state.gameHistory.map((g) => g.game || 1));
+          state.gameNumber = Math.min(7, maxG);
+          state.boxFilter = 'ALL';
           persistState();
           renderAll();
-          showToast(`Imported ${data.savedSeries.length} series!`);
-        } catch { showToast('Could not read backup file.'); }
+          showToast(`Loaded "${state.seriesLabel}" into Goalty Studio!`);
+        } catch { showToast('Could not read series JSON file.'); }
         finally { e.target.value = ''; }
       };
       reader.readAsText(file);
