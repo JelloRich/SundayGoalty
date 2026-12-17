@@ -1,11 +1,2397 @@
 {
   "leagueName": "Sunday Goalty World Championships",
-  "generatedAt": "2026-12-09T04:11:26.415134Z",
+  "generatedAt": "2026-12-17T07:32:00Z",
   "seasons": [
     "2027",
     "2026"
   ],
   "series": [
+    {
+      "id": "2026-dec-13",
+      "season": "2027-pre",
+      "date": "2026-12-13",
+      "label": "Dec 13, 2026",
+      "shortLabel": "Dec 13",
+      "tag": "2027 Pre-Season",
+      "source": "goalty-studio",
+      "has2Pt": true,
+      "hasLocations": true,
+      "isBonus": false,
+      "notes": "Lugsdin left after Game 2; Russ Hamilton swapped from Light to Dark for Games 3-5; Brendo and Jeff Bell left after Game 4.",
+      "videoUrl": "",
+      "youtubeId": "",
+      "teams": {
+        "A": {
+          "name": "Dark",
+          "players": [
+            "Derek Knoechel",
+            "Silas",
+            "Richie",
+            "Ethan",
+            "Russ Hamilton"
+          ],
+          "wins": 4
+        },
+        "B": {
+          "name": "Light",
+          "players": [
+            "Justin Podnar",
+            "Ken Su",
+            "Phil",
+            "Brian Dracup",
+            "Davy"
+          ],
+          "wins": 1
+        }
+      },
+      "gameHistory": [
+        {
+          "game": 1,
+          "winner": "B",
+          "scoreA": 2,
+          "scoreB": 5,
+          "rosters": {
+            "A": [
+              "Brendo",
+              "Derek Knoechel",
+              "Lugsdin",
+              "Silas",
+              "Richie",
+              "Ethan"
+            ],
+            "B": [
+              "Jeff Bell",
+              "Russ Hamilton",
+              "Justin Podnar",
+              "Ken Su",
+              "Phil",
+              "Brian Dracup",
+              "Davy"
+            ]
+          }
+        },
+        {
+          "game": 2,
+          "winner": "A",
+          "scoreA": 4,
+          "scoreB": 1,
+          "rosters": {
+            "A": [
+              "Brendo",
+              "Derek Knoechel",
+              "Lugsdin",
+              "Silas",
+              "Richie",
+              "Ethan"
+            ],
+            "B": [
+              "Jeff Bell",
+              "Russ Hamilton",
+              "Justin Podnar",
+              "Ken Su",
+              "Phil",
+              "Brian Dracup",
+              "Davy"
+            ]
+          }
+        },
+        {
+          "game": 3,
+          "winner": "A",
+          "scoreA": 5,
+          "scoreB": 4,
+          "rosters": {
+            "A": [
+              "Brendo",
+              "Derek Knoechel",
+              "Silas",
+              "Richie",
+              "Ethan",
+              "Russ Hamilton"
+            ],
+            "B": [
+              "Jeff Bell",
+              "Justin Podnar",
+              "Ken Su",
+              "Phil",
+              "Brian Dracup",
+              "Davy"
+            ]
+          }
+        },
+        {
+          "game": 4,
+          "winner": "A",
+          "scoreA": 5,
+          "scoreB": 3,
+          "rosters": {
+            "A": [
+              "Brendo",
+              "Derek Knoechel",
+              "Silas",
+              "Richie",
+              "Ethan",
+              "Russ Hamilton"
+            ],
+            "B": [
+              "Jeff Bell",
+              "Justin Podnar",
+              "Ken Su",
+              "Phil",
+              "Brian Dracup",
+              "Davy"
+            ]
+          }
+        },
+        {
+          "game": 5,
+          "winner": "A",
+          "scoreA": 5,
+          "scoreB": 3,
+          "rosters": {
+            "A": [
+              "Derek Knoechel",
+              "Silas",
+              "Richie",
+              "Ethan",
+              "Russ Hamilton"
+            ],
+            "B": [
+              "Justin Podnar",
+              "Ken Su",
+              "Phil",
+              "Brian Dracup",
+              "Davy"
+            ]
+          }
+        }
+      ],
+      "events": [
+        {
+          "id": 1797470786910.9575,
+          "ts": 1797470786910,
+          "game": 5,
+          "team": "A",
+          "playerName": "Silas",
+          "stat": "goal1",
+          "time": "06:26 PM",
+          "loc": {
+            "x": 48.5,
+            "y": 78.5
+          }
+        },
+        {
+          "id": 1797470785807.2358,
+          "ts": 1797470785807,
+          "game": 5,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "assist",
+          "time": "06:26 PM",
+          "loc": {
+            "x": 63.3,
+            "y": 54.8
+          }
+        },
+        {
+          "id": 1797470734333.4915,
+          "ts": 1797470734333,
+          "game": 5,
+          "team": "A",
+          "playerName": "Silas",
+          "stat": "blockGS",
+          "time": "06:25 PM"
+        },
+        {
+          "id": 1797470731109.7576,
+          "ts": 1797470731109,
+          "game": 5,
+          "team": "B",
+          "playerName": "Ken Su",
+          "stat": "taGS",
+          "time": "06:25 PM"
+        },
+        {
+          "id": 1797470717477.6758,
+          "ts": 1797470717477,
+          "game": 5,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "blockGS",
+          "time": "06:25 PM"
+        },
+        {
+          "id": 1797470714165.1877,
+          "ts": 1797470714165,
+          "game": 5,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "taGS",
+          "time": "06:25 PM"
+        },
+        {
+          "id": 1797470652708.1157,
+          "ts": 1797470652708,
+          "game": 5,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "goal1",
+          "time": "06:24 PM",
+          "loc": {
+            "x": 38.3,
+            "y": 78.7
+          }
+        },
+        {
+          "id": 1797470650836.577,
+          "ts": 1797470650836,
+          "game": 5,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "assist",
+          "time": "06:24 PM",
+          "loc": {
+            "x": 60,
+            "y": 71.4
+          }
+        },
+        {
+          "id": 1797470554146.0725,
+          "ts": 1797470554146,
+          "game": 5,
+          "team": "B",
+          "playerName": "Brian Dracup",
+          "stat": "taGS",
+          "time": "06:22 PM"
+        },
+        {
+          "id": 1797470536137.2659,
+          "ts": 1797470536137,
+          "game": 5,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "taGS",
+          "time": "06:22 PM"
+        },
+        {
+          "id": 1797470517793.7131,
+          "ts": 1797470517793,
+          "game": 5,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "taGS",
+          "time": "06:21 PM"
+        },
+        {
+          "id": 1797470500969.8987,
+          "ts": 1797470500969,
+          "game": 5,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "block",
+          "time": "06:21 PM"
+        },
+        {
+          "id": 1797470499088.0793,
+          "ts": 1797470499088,
+          "game": 5,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "throwaway",
+          "time": "06:21 PM"
+        },
+        {
+          "id": 1797470455263.2925,
+          "ts": 1797470455263,
+          "game": 5,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "blockGS",
+          "time": "06:20 PM"
+        },
+        {
+          "id": 1797470451271.2256,
+          "ts": 1797470451271,
+          "game": 5,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "taGS",
+          "time": "06:20 PM"
+        },
+        {
+          "id": 1797470335797.1921,
+          "ts": 1797470335797,
+          "game": 5,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "taGS",
+          "time": "06:18 PM"
+        },
+        {
+          "id": 1797470298740.9854,
+          "ts": 1797470298740,
+          "game": 5,
+          "team": "A",
+          "playerName": "Silas",
+          "stat": "goal1",
+          "time": "06:18 PM",
+          "loc": {
+            "x": 50.6,
+            "y": 76.8
+          }
+        },
+        {
+          "id": 1797470296556.4758,
+          "ts": 1797470296556,
+          "game": 5,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "assist",
+          "time": "06:18 PM",
+          "loc": {
+            "x": 87.6,
+            "y": 29.5
+          }
+        },
+        {
+          "id": 1797469915092.2002,
+          "ts": 1797469915092,
+          "game": 5,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "taGS",
+          "time": "06:11 PM"
+        },
+        {
+          "id": 1797469860627.5037,
+          "ts": 1797469860627,
+          "game": 5,
+          "team": "B",
+          "playerName": "Davy",
+          "stat": "goal1",
+          "time": "06:11 PM",
+          "loc": {
+            "x": 55.6,
+            "y": 75
+          }
+        },
+        {
+          "id": 1797469858458.7983,
+          "ts": 1797469858458,
+          "game": 5,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "assist",
+          "time": "06:10 PM",
+          "loc": {
+            "x": 40.6,
+            "y": 71.5
+          }
+        },
+        {
+          "id": 1797469783089.626,
+          "ts": 1797469783089,
+          "game": 5,
+          "team": "B",
+          "playerName": "Brian Dracup",
+          "stat": "blockGS",
+          "time": "06:09 PM"
+        },
+        {
+          "id": 1797469781257.869,
+          "ts": 1797469781257,
+          "game": 5,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "taGS",
+          "time": "06:09 PM"
+        },
+        {
+          "id": 1797469734088.9524,
+          "ts": 1797469734088,
+          "game": 5,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "goal1",
+          "time": "06:08 PM",
+          "loc": {
+            "x": 39.7,
+            "y": 83
+          }
+        },
+        {
+          "id": 1797469732144.921,
+          "ts": 1797469732144,
+          "game": 5,
+          "team": "A",
+          "playerName": "Silas",
+          "stat": "assist",
+          "time": "06:08 PM",
+          "loc": {
+            "x": 42.5,
+            "y": 71
+          }
+        },
+        {
+          "id": 1797469513371.0457,
+          "ts": 1797469513371,
+          "game": 5,
+          "team": "B",
+          "playerName": "Davy",
+          "stat": "throwaway",
+          "time": "06:05 PM"
+        },
+        {
+          "id": 1797469494587.5415,
+          "ts": 1797469494587,
+          "game": 5,
+          "team": "B",
+          "playerName": "Brian Dracup",
+          "stat": "blockGS",
+          "time": "06:04 PM"
+        },
+        {
+          "id": 1797469492707.8704,
+          "ts": 1797469492707,
+          "game": 5,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "taGS",
+          "time": "06:04 PM"
+        },
+        {
+          "id": 1797469450514.015,
+          "ts": 1797469450514,
+          "game": 5,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "goal1",
+          "time": "06:04 PM",
+          "loc": {
+            "x": 43.9,
+            "y": 85.5
+          }
+        },
+        {
+          "id": 1797469449058.7683,
+          "ts": 1797469449058,
+          "game": 5,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "assist",
+          "time": "06:04 PM",
+          "loc": {
+            "x": 39.2,
+            "y": 71
+          }
+        },
+        {
+          "id": 1797469413913.102,
+          "ts": 1797469413913,
+          "game": 5,
+          "team": "B",
+          "playerName": "Brian Dracup",
+          "stat": "throwaway",
+          "time": "06:03 PM"
+        },
+        {
+          "id": 1797469403585.4521,
+          "ts": 1797469403585,
+          "game": 5,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "block",
+          "time": "06:03 PM"
+        },
+        {
+          "id": 1797469402185.9524,
+          "ts": 1797469402185,
+          "game": 5,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "throwaway",
+          "time": "06:03 PM"
+        },
+        {
+          "id": 1797469388144.7544,
+          "ts": 1797469388144,
+          "game": 5,
+          "team": "B",
+          "playerName": "Ken Su",
+          "stat": "taGS",
+          "time": "06:03 PM"
+        },
+        {
+          "id": 1797469350384.455,
+          "ts": 1797469350384,
+          "game": 5,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "goal1",
+          "time": "06:02 PM",
+          "loc": {
+            "x": 55.6,
+            "y": 75.7
+          }
+        },
+        {
+          "id": 1797469347495.2073,
+          "ts": 1797469347495,
+          "game": 5,
+          "team": "B",
+          "playerName": "Brian Dracup",
+          "stat": "assist",
+          "time": "06:02 PM",
+          "loc": {
+            "x": 65.9,
+            "y": 71.5
+          }
+        },
+        {
+          "id": 1797469264742.5906,
+          "ts": 1797469264742,
+          "game": 5,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "goal1",
+          "time": "06:01 PM",
+          "loc": {
+            "x": 36.6,
+            "y": 75.9
+          }
+        },
+        {
+          "id": 1797469263526.9065,
+          "ts": 1797469263526,
+          "game": 5,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "assist",
+          "time": "06:01 PM",
+          "loc": {
+            "x": 56.7,
+            "y": 62.9
+          }
+        },
+        {
+          "id": 1797469218885.3674,
+          "ts": 1797469218885,
+          "game": 5,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "throwaway",
+          "time": "06:00 PM"
+        },
+        {
+          "id": 1797469206764.381,
+          "ts": 1797469206764,
+          "game": 5,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "blockGS",
+          "time": "06:00 PM"
+        },
+        {
+          "id": 1797469203397.1526,
+          "ts": 1797469203397,
+          "game": 5,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "taGS",
+          "time": "06:00 PM"
+        },
+        {
+          "id": 1797469197500.3633,
+          "ts": 1797469197500,
+          "game": 5,
+          "team": "B",
+          "playerName": "Davy",
+          "stat": "block",
+          "time": "05:59 PM"
+        },
+        {
+          "id": 1797469193660.5032,
+          "ts": 1797469193660,
+          "game": 5,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "throwaway",
+          "time": "05:59 PM"
+        },
+        {
+          "id": 1797468054787.9004,
+          "ts": 1797468054787,
+          "game": 5,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "block",
+          "time": "05:40 PM"
+        },
+        {
+          "id": 1797468052795.7358,
+          "ts": 1797468052795,
+          "game": 5,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "throwaway",
+          "time": "05:40 PM"
+        },
+        {
+          "id": 1797468034595.3176,
+          "ts": 1797468034595,
+          "game": 5,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "blockGS",
+          "time": "05:40 PM"
+        },
+        {
+          "id": 1797468032467.693,
+          "ts": 1797468032467,
+          "game": 5,
+          "team": "A",
+          "playerName": "Silas",
+          "stat": "taGS",
+          "time": "05:40 PM"
+        },
+        {
+          "id": 1797468022763.5935,
+          "ts": 1797468022763,
+          "game": 5,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "blockGS",
+          "time": "05:40 PM"
+        },
+        {
+          "id": 1797468020395.375,
+          "ts": 1797468020395,
+          "game": 5,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "taGS",
+          "time": "05:40 PM"
+        },
+        {
+          "id": 1797468008394.827,
+          "ts": 1797468008394,
+          "game": 5,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "throwaway",
+          "time": "05:40 PM"
+        },
+        {
+          "id": 1797467095478.38,
+          "ts": 1797467095478,
+          "game": 4,
+          "team": "A",
+          "playerName": "Silas",
+          "stat": "goal1",
+          "time": "05:24 PM",
+          "loc": {
+            "x": 42.1,
+            "y": 77.5
+          }
+        },
+        {
+          "id": 1797467094070.5845,
+          "ts": 1797467094070,
+          "game": 4,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "assist",
+          "time": "05:24 PM",
+          "loc": {
+            "x": 47,
+            "y": 66.9
+          }
+        },
+        {
+          "id": 1797467052174.0273,
+          "ts": 1797467052174,
+          "game": 4,
+          "team": "A",
+          "playerName": "Silas",
+          "stat": "blockGS",
+          "time": "05:24 PM"
+        },
+        {
+          "id": 1797467031389.0227,
+          "ts": 1797467031389,
+          "game": 4,
+          "team": "B",
+          "playerName": "Brian Dracup",
+          "stat": "taGS",
+          "time": "05:23 PM"
+        },
+        {
+          "id": 1797467000812.4697,
+          "ts": 1797467000812,
+          "game": 4,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "taGS",
+          "time": "05:23 PM"
+        },
+        {
+          "id": 1797466971076.231,
+          "ts": 1797466971076,
+          "game": 4,
+          "team": "B",
+          "playerName": "Jeff Bell",
+          "stat": "taGS",
+          "time": "05:22 PM"
+        },
+        {
+          "id": 1797466957260.0554,
+          "ts": 1797466957260,
+          "game": 4,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "block",
+          "time": "05:22 PM"
+        },
+        {
+          "id": 1797466955660.767,
+          "ts": 1797466955660,
+          "game": 4,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "throwaway",
+          "time": "05:22 PM"
+        },
+        {
+          "id": 1797466928363.1348,
+          "ts": 1797466928363,
+          "game": 4,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "blockGS",
+          "time": "05:22 PM"
+        },
+        {
+          "id": 1797466926339.5347,
+          "ts": 1797466926339,
+          "game": 4,
+          "team": "B",
+          "playerName": "Brian Dracup",
+          "stat": "taGS",
+          "time": "05:22 PM"
+        },
+        {
+          "id": 1797466853529.1726,
+          "ts": 1797466853529,
+          "game": 4,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "drop",
+          "time": "05:20 PM"
+        },
+        {
+          "id": 1797466827385.5332,
+          "ts": 1797466827385,
+          "game": 4,
+          "team": "A",
+          "playerName": "Silas",
+          "stat": "goal1",
+          "time": "05:20 PM",
+          "loc": {
+            "x": 51.8,
+            "y": 82.8
+          }
+        },
+        {
+          "id": 1797466823089.9932,
+          "ts": 1797466823089,
+          "game": 4,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "assist",
+          "time": "05:20 PM",
+          "loc": {
+            "x": 45,
+            "y": 67.6
+          }
+        },
+        {
+          "id": 1797466765872.5007,
+          "ts": 1797466765872,
+          "game": 4,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "taGS",
+          "time": "05:19 PM"
+        },
+        {
+          "id": 1797466710582.626,
+          "ts": 1797466710582,
+          "game": 4,
+          "team": "A",
+          "playerName": "Brendo",
+          "stat": "drop",
+          "time": "05:18 PM"
+        },
+        {
+          "id": 1797466658477.3179,
+          "ts": 1797466658477,
+          "game": 4,
+          "team": "A",
+          "playerName": "Brendo",
+          "stat": "goal1",
+          "time": "05:17 PM",
+          "loc": {
+            "x": 43,
+            "y": 84.8
+          }
+        },
+        {
+          "id": 1797466656525.6943,
+          "ts": 1797466656525,
+          "game": 4,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "assist",
+          "time": "05:17 PM",
+          "loc": {
+            "x": 68.8,
+            "y": 62.6
+          }
+        },
+        {
+          "id": 1797466507106.1584,
+          "ts": 1797466507106,
+          "game": 4,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "throwaway",
+          "time": "05:15 PM"
+        },
+        {
+          "id": 1797466437454.025,
+          "ts": 1797466437454,
+          "game": 4,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "goal2",
+          "time": "05:13 PM",
+          "loc": {
+            "x": 61.4,
+            "y": 83.4
+          }
+        },
+        {
+          "id": 1797466431783.6067,
+          "ts": 1797466431783,
+          "game": 4,
+          "team": "B",
+          "playerName": "Jeff Bell",
+          "stat": "assist",
+          "time": "05:13 PM",
+          "loc": {
+            "x": 23.8,
+            "y": 12.8
+          }
+        },
+        {
+          "id": 1797466369911.711,
+          "ts": 1797466369911,
+          "game": 4,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "taGS",
+          "time": "05:12 PM"
+        },
+        {
+          "id": 1797466310534.768,
+          "ts": 1797466310534,
+          "game": 4,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "blockGS",
+          "time": "05:11 PM"
+        },
+        {
+          "id": 1797466307349.4182,
+          "ts": 1797466307349,
+          "game": 4,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "taGS",
+          "time": "05:11 PM"
+        },
+        {
+          "id": 1797466292197.4849,
+          "ts": 1797466292197,
+          "game": 4,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "drop",
+          "time": "05:11 PM"
+        },
+        {
+          "id": 1797466275517.781,
+          "ts": 1797466275517,
+          "game": 4,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "taGS",
+          "time": "05:11 PM"
+        },
+        {
+          "id": 1797466151546.3806,
+          "ts": 1797466151546,
+          "game": 4,
+          "team": "B",
+          "playerName": "Brian Dracup",
+          "stat": "goal1",
+          "time": "05:09 PM",
+          "loc": {
+            "x": 60.9,
+            "y": 83
+          }
+        },
+        {
+          "id": 1797466149802.9812,
+          "ts": 1797466149802,
+          "game": 4,
+          "team": "B",
+          "playerName": "Jeff Bell",
+          "stat": "assist",
+          "time": "05:09 PM",
+          "loc": {
+            "x": 45.2,
+            "y": 66.8
+          }
+        },
+        {
+          "id": 1797466094297.6528,
+          "ts": 1797466094297,
+          "game": 4,
+          "team": "A",
+          "playerName": "Brendo",
+          "stat": "taGS",
+          "time": "05:08 PM"
+        },
+        {
+          "id": 1797466061568.4434,
+          "ts": 1797466061568,
+          "game": 4,
+          "team": "A",
+          "playerName": "Silas",
+          "stat": "goal1",
+          "time": "05:07 PM",
+          "loc": {
+            "x": 48.5,
+            "y": 86
+          }
+        },
+        {
+          "id": 1797466060576.4294,
+          "ts": 1797466060576,
+          "game": 4,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "assist",
+          "time": "05:07 PM",
+          "loc": {
+            "x": 44.5,
+            "y": 67
+          }
+        },
+        {
+          "id": 1797465961822.1008,
+          "ts": 1797465961822,
+          "game": 4,
+          "team": "B",
+          "playerName": "Jeff Bell",
+          "stat": "throwaway",
+          "time": "05:06 PM"
+        },
+        {
+          "id": 1797465949286.5535,
+          "ts": 1797465949286,
+          "game": 4,
+          "team": "A",
+          "playerName": "Brendo",
+          "stat": "taGS",
+          "time": "05:05 PM"
+        },
+        {
+          "id": 1797465900557.2751,
+          "ts": 1797465900557,
+          "game": 4,
+          "team": "A",
+          "playerName": "Silas",
+          "stat": "goal1",
+          "time": "05:05 PM",
+          "loc": {
+            "x": 50.1,
+            "y": 78
+          }
+        },
+        {
+          "id": 1797465898509.769,
+          "ts": 1797465898509,
+          "game": 4,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "assist",
+          "time": "05:04 PM",
+          "loc": {
+            "x": 70.8,
+            "y": 64.6
+          }
+        },
+        {
+          "id": 1797465798923.86,
+          "ts": 1797465798923,
+          "game": 4,
+          "team": "B",
+          "playerName": "Jeff Bell",
+          "stat": "throwaway",
+          "time": "05:03 PM"
+        },
+        {
+          "id": 1797465777490.5269,
+          "ts": 1797465777490,
+          "game": 4,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "throwaway",
+          "time": "05:02 PM"
+        },
+        {
+          "id": 1797465237086.2815,
+          "ts": 1797465237086,
+          "game": 4,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "blockGS",
+          "time": "04:53 PM"
+        },
+        {
+          "id": 1797465233342.8054,
+          "ts": 1797465233342,
+          "game": 4,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "taGS",
+          "time": "04:53 PM"
+        },
+        {
+          "id": 1797464817069.9766,
+          "ts": 1797464817069,
+          "game": 4,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "block",
+          "time": "04:46 PM"
+        },
+        {
+          "id": 1797464815429.9731,
+          "ts": 1797464815429,
+          "game": 4,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "throwaway",
+          "time": "04:46 PM"
+        },
+        {
+          "id": 1797461356242.048,
+          "ts": 1797461356242,
+          "game": 3,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "goal1",
+          "time": "03:49 PM",
+          "loc": {
+            "x": 36,
+            "y": 78.6
+          }
+        },
+        {
+          "id": 1797461352618.3528,
+          "ts": 1797461352618,
+          "game": 3,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "assist",
+          "time": "03:49 PM",
+          "loc": {
+            "x": 50,
+            "y": 70.7
+          }
+        },
+        {
+          "id": 1797461308073.435,
+          "ts": 1797461308073,
+          "game": 3,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "block",
+          "time": "03:48 PM"
+        },
+        {
+          "id": 1797461306273.808,
+          "ts": 1797461306273,
+          "game": 3,
+          "team": "B",
+          "playerName": "Davy",
+          "stat": "throwaway",
+          "time": "03:48 PM"
+        },
+        {
+          "id": 1797461268272.5251,
+          "ts": 1797461268272,
+          "game": 3,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "goal1",
+          "time": "03:47 PM",
+          "loc": {
+            "x": 61.7,
+            "y": 78.3
+          }
+        },
+        {
+          "id": 1797461265832.5579,
+          "ts": 1797461265832,
+          "game": 3,
+          "team": "B",
+          "playerName": "Jeff Bell",
+          "stat": "assist",
+          "time": "03:47 PM",
+          "loc": {
+            "x": 52.7,
+            "y": 66.1
+          }
+        },
+        {
+          "id": 1797461234343.1245,
+          "ts": 1797461234343,
+          "game": 3,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "taGS",
+          "time": "03:47 PM"
+        },
+        {
+          "id": 1797461222399.019,
+          "ts": 1797461222399,
+          "game": 3,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "blockGS",
+          "time": "03:47 PM"
+        },
+        {
+          "id": 1797461219391.0479,
+          "ts": 1797461219391,
+          "game": 3,
+          "team": "B",
+          "playerName": "Brian Dracup",
+          "stat": "taGS",
+          "time": "03:46 PM"
+        },
+        {
+          "id": 1797461176006.6458,
+          "ts": 1797461176006,
+          "game": 3,
+          "team": "B",
+          "playerName": "Jeff Bell",
+          "stat": "blockGS",
+          "time": "03:46 PM"
+        },
+        {
+          "id": 1797461174438.754,
+          "ts": 1797461174438,
+          "game": 3,
+          "team": "A",
+          "playerName": "Silas",
+          "stat": "taGS",
+          "time": "03:46 PM"
+        },
+        {
+          "id": 1797461022995.9224,
+          "ts": 1797461022995,
+          "game": 3,
+          "team": "A",
+          "playerName": "Brendo",
+          "stat": "goal1",
+          "time": "03:43 PM",
+          "loc": {
+            "x": 58.9,
+            "y": 79.1
+          }
+        },
+        {
+          "id": 1797461021427.5642,
+          "ts": 1797461021427,
+          "game": 3,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "assist",
+          "time": "03:43 PM",
+          "loc": {
+            "x": 29,
+            "y": 69.4
+          }
+        },
+        {
+          "id": 1797460941585.3406,
+          "ts": 1797460941585,
+          "game": 3,
+          "team": "A",
+          "playerName": "Brendo",
+          "stat": "goal1",
+          "time": "03:42 PM",
+          "loc": {
+            "x": 47.6,
+            "y": 84.3
+          }
+        },
+        {
+          "id": 1797460940161.9216,
+          "ts": 1797460940161,
+          "game": 3,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "assist",
+          "time": "03:42 PM",
+          "loc": {
+            "x": 72.4,
+            "y": 60.4
+          }
+        },
+        {
+          "id": 1797460868911.454,
+          "ts": 1797460868911,
+          "game": 3,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "goal1",
+          "time": "03:41 PM",
+          "loc": {
+            "x": 39.5,
+            "y": 79.1
+          }
+        },
+        {
+          "id": 1797460867519.972,
+          "ts": 1797460867519,
+          "game": 3,
+          "team": "A",
+          "playerName": "Brendo",
+          "stat": "assist",
+          "time": "03:41 PM",
+          "loc": {
+            "x": 61.8,
+            "y": 69.4
+          }
+        },
+        {
+          "id": 1797460823766.367,
+          "ts": 1797460823766,
+          "game": 3,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "throwaway",
+          "time": "03:40 PM"
+        },
+        {
+          "id": 1797460816926.4973,
+          "ts": 1797460816926,
+          "game": 3,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "throwaway",
+          "time": "03:40 PM"
+        },
+        {
+          "id": 1797460806982.132,
+          "ts": 1797460806982,
+          "game": 3,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "throwaway",
+          "time": "03:40 PM"
+        },
+        {
+          "id": 1797460788542.7083,
+          "ts": 1797460788542,
+          "game": 3,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "taGS",
+          "time": "03:39 PM"
+        },
+        {
+          "id": 1797460777285.8857,
+          "ts": 1797460777285,
+          "game": 3,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "throwaway",
+          "time": "03:39 PM"
+        },
+        {
+          "id": 1797460757261.2393,
+          "ts": 1797460757261,
+          "game": 3,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "taGS",
+          "time": "03:39 PM"
+        },
+        {
+          "id": 1797460730564.6082,
+          "ts": 1797460730564,
+          "game": 3,
+          "team": "B",
+          "playerName": "Brian Dracup",
+          "stat": "throwaway",
+          "time": "03:38 PM"
+        },
+        {
+          "id": 1797460720028.0454,
+          "ts": 1797460720028,
+          "game": 3,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "block",
+          "time": "03:38 PM"
+        },
+        {
+          "id": 1797460718500.403,
+          "ts": 1797460718500,
+          "game": 3,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "throwaway",
+          "time": "03:38 PM"
+        },
+        {
+          "id": 1797460703924.3772,
+          "ts": 1797460703924,
+          "game": 3,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "blockGS",
+          "time": "03:38 PM"
+        },
+        {
+          "id": 1797460695932.4622,
+          "ts": 1797460695932,
+          "game": 3,
+          "team": "B",
+          "playerName": "Ken Su",
+          "stat": "taGS",
+          "time": "03:38 PM"
+        },
+        {
+          "id": 1797460679363.079,
+          "ts": 1797460679363,
+          "game": 3,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "throwaway",
+          "time": "03:37 PM"
+        },
+        {
+          "id": 1797460641794.168,
+          "ts": 1797460641794,
+          "game": 3,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "block",
+          "time": "03:37 PM"
+        },
+        {
+          "id": 1797460638370.585,
+          "ts": 1797460638370,
+          "game": 3,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "throwaway",
+          "time": "03:37 PM"
+        },
+        {
+          "id": 1797460619210.2427,
+          "ts": 1797460619210,
+          "game": 3,
+          "team": "A",
+          "playerName": "Silas",
+          "stat": "throwaway",
+          "time": "03:36 PM"
+        },
+        {
+          "id": 1797460609802.571,
+          "ts": 1797460609802,
+          "game": 3,
+          "team": "B",
+          "playerName": "Brian Dracup",
+          "stat": "taGS",
+          "time": "03:36 PM"
+        },
+        {
+          "id": 1797460583361.445,
+          "ts": 1797460583361,
+          "game": 3,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "goal1",
+          "time": "03:36 PM",
+          "loc": {
+            "x": 53.3,
+            "y": 86.9
+          }
+        },
+        {
+          "id": 1797460580961.114,
+          "ts": 1797460580961,
+          "game": 3,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "assist",
+          "time": "03:36 PM",
+          "loc": {
+            "x": 45.2,
+            "y": 72.8
+          }
+        },
+        {
+          "id": 1797460556960.8838,
+          "ts": 1797460556960,
+          "game": 3,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "block",
+          "time": "03:35 PM"
+        },
+        {
+          "id": 1797460553536.5247,
+          "ts": 1797460553536,
+          "game": 3,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "throwaway",
+          "time": "03:35 PM"
+        },
+        {
+          "id": 1797460222249.3022,
+          "ts": 1797460222249,
+          "game": 3,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "throwaway",
+          "time": "03:30 PM"
+        },
+        {
+          "id": 1797460156240.6724,
+          "ts": 1797460156240,
+          "game": 3,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "goal1",
+          "time": "03:29 PM",
+          "loc": {
+            "x": 46.1,
+            "y": 85.4
+          }
+        },
+        {
+          "id": 1797460154712.7085,
+          "ts": 1797460154712,
+          "game": 3,
+          "team": "B",
+          "playerName": "Jeff Bell",
+          "stat": "assist",
+          "time": "03:29 PM",
+          "loc": {
+            "x": 49.8,
+            "y": 69.8
+          }
+        },
+        {
+          "id": 1797459053206.6555,
+          "ts": 1797459053206,
+          "game": 3,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "taGS",
+          "time": "03:10 PM"
+        },
+        {
+          "id": 1797458824665.9055,
+          "ts": 1797458824665,
+          "game": 3,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "goal1",
+          "time": "03:07 PM",
+          "loc": {
+            "x": 52,
+            "y": 84
+          }
+        },
+        {
+          "id": 1797458823393.0244,
+          "ts": 1797458823393,
+          "game": 3,
+          "team": "A",
+          "playerName": "Brendo",
+          "stat": "assist",
+          "time": "03:07 PM",
+          "loc": {
+            "x": 31.3,
+            "y": 70.9
+          }
+        },
+        {
+          "id": 1797458680166.368,
+          "ts": 1797458680166,
+          "game": 3,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "throwaway",
+          "time": "03:04 PM"
+        },
+        {
+          "id": 1797458638413.4421,
+          "ts": 1797458638413,
+          "game": 3,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "goal1",
+          "time": "03:03 PM",
+          "loc": {
+            "x": 61.5,
+            "y": 77.2
+          }
+        },
+        {
+          "id": 1797458637453.0715,
+          "ts": 1797458637453,
+          "game": 3,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "assist",
+          "time": "03:03 PM",
+          "loc": {
+            "x": 52.7,
+            "y": 71.5
+          }
+        },
+        {
+          "id": 1797458576508.4194,
+          "ts": 1797458576508,
+          "game": 3,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "taGS",
+          "time": "03:02 PM"
+        },
+        {
+          "id": 1797458564644.5657,
+          "ts": 1797458564644,
+          "game": 3,
+          "team": "A",
+          "playerName": "Silas",
+          "stat": "blockGS",
+          "time": "03:02 PM"
+        },
+        {
+          "id": 1797458562420.94,
+          "ts": 1797458562420,
+          "game": 3,
+          "team": "B",
+          "playerName": "Jeff Bell",
+          "stat": "taGS",
+          "time": "03:02 PM"
+        },
+        {
+          "id": 1797458539419.5083,
+          "ts": 1797458539419,
+          "game": 3,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "taGS",
+          "time": "03:02 PM"
+        },
+        {
+          "id": 1797458352783.8958,
+          "ts": 1797458352783,
+          "game": 3,
+          "team": "B",
+          "playerName": "Jeff Bell",
+          "stat": "taGS",
+          "time": "02:59 PM"
+        },
+        {
+          "id": 1797458336631.9067,
+          "ts": 1797458336631,
+          "game": 3,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "drop",
+          "time": "02:58 PM"
+        },
+        {
+          "id": 1797449127968.6987,
+          "ts": 1797449127968,
+          "game": 2,
+          "team": "A",
+          "playerName": "Silas",
+          "stat": "goal1",
+          "time": "12:25 PM",
+          "loc": {
+            "x": 49.8,
+            "y": 83.1
+          }
+        },
+        {
+          "id": 1797449125840.4597,
+          "ts": 1797449125840,
+          "game": 2,
+          "team": "A",
+          "playerName": "Brendo",
+          "stat": "assist",
+          "time": "12:25 PM",
+          "loc": {
+            "x": 37.8,
+            "y": 67.8
+          }
+        },
+        {
+          "id": 1797449027286.2773,
+          "ts": 1797449027286,
+          "game": 2,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "goal1",
+          "time": "12:23 PM",
+          "loc": {
+            "x": 50.1,
+            "y": 82
+          }
+        },
+        {
+          "id": 1797449024614.2368,
+          "ts": 1797449024614,
+          "game": 2,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "assist",
+          "time": "12:23 PM",
+          "loc": {
+            "x": 45.2,
+            "y": 65.7
+          }
+        },
+        {
+          "id": 1797448948844.1865,
+          "ts": 1797448948844,
+          "game": 2,
+          "team": "A",
+          "playerName": "Brendo",
+          "stat": "goal1",
+          "time": "12:22 PM",
+          "loc": {
+            "x": 60.4,
+            "y": 85.1
+          }
+        },
+        {
+          "id": 1797448947940.8286,
+          "ts": 1797448947940,
+          "game": 2,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "assist",
+          "time": "12:22 PM",
+          "loc": {
+            "x": 28.6,
+            "y": 67.4
+          }
+        },
+        {
+          "id": 1797448885603.362,
+          "ts": 1797448885603,
+          "game": 2,
+          "team": "A",
+          "playerName": "Lugsdin",
+          "stat": "goal1",
+          "time": "12:21 PM",
+          "loc": {
+            "x": 59.3,
+            "y": 77.4
+          }
+        },
+        {
+          "id": 1797448884571.5234,
+          "ts": 1797448884571,
+          "game": 2,
+          "team": "A",
+          "playerName": "Brendo",
+          "stat": "assist",
+          "time": "12:21 PM",
+          "loc": {
+            "x": 46.1,
+            "y": 71.2
+          }
+        },
+        {
+          "id": 1797448785193.7458,
+          "ts": 1797448785193,
+          "game": 2,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "taGS",
+          "time": "12:19 PM"
+        },
+        {
+          "id": 1797448756944.2817,
+          "ts": 1797448756944,
+          "game": 2,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "taGS",
+          "time": "12:19 PM"
+        },
+        {
+          "id": 1797448739280.0159,
+          "ts": 1797448739280,
+          "game": 2,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "block",
+          "time": "12:18 PM"
+        },
+        {
+          "id": 1797448737704.783,
+          "ts": 1797448737704,
+          "game": 2,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "throwaway",
+          "time": "12:18 PM"
+        },
+        {
+          "id": 1797448729343.2578,
+          "ts": 1797448729343,
+          "game": 2,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "block",
+          "time": "12:18 PM"
+        },
+        {
+          "id": 1797448727559.1372,
+          "ts": 1797448727559,
+          "game": 2,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "throwaway",
+          "time": "12:18 PM"
+        },
+        {
+          "id": 1797448718863.3906,
+          "ts": 1797448718863,
+          "game": 2,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "throwaway",
+          "time": "12:18 PM"
+        },
+        {
+          "id": 1797448700374.4744,
+          "ts": 1797448700374,
+          "game": 2,
+          "team": "A",
+          "playerName": "Lugsdin",
+          "stat": "taGS",
+          "time": "12:18 PM"
+        },
+        {
+          "id": 1797448672030.3987,
+          "ts": 1797448672030,
+          "game": 2,
+          "team": "B",
+          "playerName": "Davy",
+          "stat": "throwaway",
+          "time": "12:17 PM"
+        },
+        {
+          "id": 1797448511795.78,
+          "ts": 1797448511795,
+          "game": 2,
+          "team": "B",
+          "playerName": "Russ Hamilton",
+          "stat": "goal1",
+          "time": "12:15 PM",
+          "loc": {
+            "x": 56.4,
+            "y": 75
+          }
+        },
+        {
+          "id": 1797448506643.4712,
+          "ts": 1797448506643,
+          "game": 2,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "assist",
+          "time": "12:15 PM",
+          "loc": {
+            "x": 61.5,
+            "y": 68.8
+          }
+        },
+        {
+          "id": 1797448482450.1816,
+          "ts": 1797448482450,
+          "game": 2,
+          "team": "A",
+          "playerName": "Lugsdin",
+          "stat": "throwaway",
+          "time": "12:14 PM"
+        },
+        {
+          "id": 1797448456266.1624,
+          "ts": 1797448456266,
+          "game": 2,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "blockGS",
+          "time": "12:14 PM"
+        },
+        {
+          "id": 1797448454274.8484,
+          "ts": 1797448454274,
+          "game": 2,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "taGS",
+          "time": "12:14 PM"
+        },
+        {
+          "id": 1797448179260.45,
+          "ts": 1797448179260,
+          "game": 1,
+          "team": "B",
+          "playerName": "Brian Dracup",
+          "stat": "goal1",
+          "time": "12:09 PM",
+          "loc": {
+            "x": 48.3,
+            "y": 82.9
+          }
+        },
+        {
+          "id": 1797448178020.9785,
+          "ts": 1797448178020,
+          "game": 1,
+          "team": "B",
+          "playerName": "Russ Hamilton",
+          "stat": "assist",
+          "time": "12:09 PM",
+          "loc": {
+            "x": 57.7,
+            "y": 70.6
+          }
+        },
+        {
+          "id": 1797448115578.693,
+          "ts": 1797448115578,
+          "game": 1,
+          "team": "B",
+          "playerName": "Brian Dracup",
+          "stat": "goal1",
+          "time": "12:08 PM",
+          "loc": {
+            "x": 38.6,
+            "y": 76.3
+          }
+        },
+        {
+          "id": 1797448114026.7434,
+          "ts": 1797448114026,
+          "game": 1,
+          "team": "B",
+          "playerName": "Russ Hamilton",
+          "stat": "assist",
+          "time": "12:08 PM",
+          "loc": {
+            "x": 45,
+            "y": 69.4
+          }
+        },
+        {
+          "id": 1797448088738.8152,
+          "ts": 1797448088738,
+          "game": 1,
+          "team": "A",
+          "playerName": "Brendo",
+          "stat": "throwaway",
+          "time": "12:08 PM"
+        },
+        {
+          "id": 1797448074786.6858,
+          "ts": 1797448074786,
+          "game": 1,
+          "team": "A",
+          "playerName": "Silas",
+          "stat": "block",
+          "time": "12:07 PM"
+        },
+        {
+          "id": 1797448072937.2007,
+          "ts": 1797448072937,
+          "game": 1,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "throwaway",
+          "time": "12:07 PM"
+        },
+        {
+          "id": 1797448052057.6924,
+          "ts": 1797448052057,
+          "game": 1,
+          "team": "B",
+          "playerName": "Jeff Bell",
+          "stat": "goal1",
+          "time": "12:07 PM",
+          "loc": {
+            "x": 47.4,
+            "y": 85.5
+          }
+        },
+        {
+          "id": 1797448050625.6187,
+          "ts": 1797448050625,
+          "game": 1,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "assist",
+          "time": "12:07 PM",
+          "loc": {
+            "x": 49.6,
+            "y": 66.4
+          }
+        },
+        {
+          "id": 1797448017000.199,
+          "ts": 1797448017000,
+          "game": 1,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "blockGS",
+          "time": "12:06 PM"
+        },
+        {
+          "id": 1797448015616.4556,
+          "ts": 1797448015616,
+          "game": 1,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "taGS",
+          "time": "12:06 PM"
+        },
+        {
+          "id": 1797447975495.4417,
+          "ts": 1797447975495,
+          "game": 1,
+          "team": "A",
+          "playerName": "Silas",
+          "stat": "goal1",
+          "time": "12:06 PM",
+          "loc": {
+            "x": 54,
+            "y": 76.8
+          }
+        },
+        {
+          "id": 1797447973783.2036,
+          "ts": 1797447973783,
+          "game": 1,
+          "team": "A",
+          "playerName": "Brendo",
+          "stat": "assist",
+          "time": "12:06 PM",
+          "loc": {
+            "x": 27.1,
+            "y": 63.6
+          }
+        },
+        {
+          "id": 1797447931134.3867,
+          "ts": 1797447931134,
+          "game": 1,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "throwaway",
+          "time": "12:05 PM"
+        },
+        {
+          "id": 1797447913094.3262,
+          "ts": 1797447913094,
+          "game": 1,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "throwaway",
+          "time": "12:05 PM"
+        },
+        {
+          "id": 1797447846853.0725,
+          "ts": 1797447846853,
+          "game": 1,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "blockGS",
+          "time": "12:04 PM"
+        },
+        {
+          "id": 1797447772771.8542,
+          "ts": 1797447772771,
+          "game": 1,
+          "team": "B",
+          "playerName": "Jeff Bell",
+          "stat": "taGS",
+          "time": "12:02 PM"
+        },
+        {
+          "id": 1797447749034.4983,
+          "ts": 1797447749034,
+          "game": 1,
+          "team": "B",
+          "playerName": "Brian Dracup",
+          "stat": "blockGS",
+          "time": "12:02 PM"
+        },
+        {
+          "id": 1797447745978.0435,
+          "ts": 1797447745978,
+          "game": 1,
+          "team": "A",
+          "playerName": "Silas",
+          "stat": "taGS",
+          "time": "12:02 PM"
+        },
+        {
+          "id": 1797447696145.47,
+          "ts": 1797447696145,
+          "game": 1,
+          "team": "B",
+          "playerName": "Brian Dracup",
+          "stat": "throwaway",
+          "time": "12:01 PM"
+        },
+        {
+          "id": 1797447670089.3647,
+          "ts": 1797447670089,
+          "game": 1,
+          "team": "A",
+          "playerName": "Lugsdin",
+          "stat": "taGS",
+          "time": "12:01 PM"
+        },
+        {
+          "id": 1797447660961.2598,
+          "ts": 1797447660961,
+          "game": 1,
+          "team": "B",
+          "playerName": "Russ Hamilton",
+          "stat": "throwaway",
+          "time": "12:01 PM"
+        },
+        {
+          "id": 1797447649048.2302,
+          "ts": 1797447649048,
+          "game": 1,
+          "team": "A",
+          "playerName": "Brendo",
+          "stat": "throwaway",
+          "time": "12:00 PM"
+        },
+        {
+          "id": 1797447639376.4434,
+          "ts": 1797447639376,
+          "game": 1,
+          "team": "A",
+          "playerName": "Brendo",
+          "stat": "blockGS",
+          "time": "12:00 PM"
+        },
+        {
+          "id": 1797447636808.872,
+          "ts": 1797447636808,
+          "game": 1,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "taGS",
+          "time": "12:00 PM"
+        },
+        {
+          "id": 1797447602311.6914,
+          "ts": 1797447602311,
+          "game": 1,
+          "team": "B",
+          "playerName": "Brian Dracup",
+          "stat": "goal1",
+          "time": "12:00 PM",
+          "loc": {
+            "x": 39.5,
+            "y": 77.9
+          }
+        },
+        {
+          "id": 1797447600615.058,
+          "ts": 1797447600615,
+          "game": 1,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "assist",
+          "time": "12:00 PM",
+          "loc": {
+            "x": 41.2,
+            "y": 69.7
+          }
+        },
+        {
+          "id": 1797447540382.3943,
+          "ts": 1797447540382,
+          "game": 1,
+          "team": "B",
+          "playerName": "Jeff Bell",
+          "stat": "goal1",
+          "time": "11:59 AM",
+          "loc": {
+            "x": 46.1,
+            "y": 85.9
+          }
+        },
+        {
+          "id": 1797447537486.261,
+          "ts": 1797447537486,
+          "game": 1,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "assist",
+          "time": "11:58 AM",
+          "loc": {
+            "x": 51.2,
+            "y": 67.6
+          }
+        },
+        {
+          "id": 1797447500989.8774,
+          "ts": 1797447500989,
+          "game": 1,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "taGS",
+          "time": "11:58 AM"
+        },
+        {
+          "id": 1797447498685.5198,
+          "ts": 1797447498685,
+          "game": 1,
+          "team": "B",
+          "playerName": "Jeff Bell",
+          "stat": "blockGS",
+          "time": "11:58 AM"
+        },
+        {
+          "id": 1797447479757.1816,
+          "ts": 1797447479757,
+          "game": 1,
+          "team": "B",
+          "playerName": "Jeff Bell",
+          "stat": "taGS",
+          "time": "11:57 AM"
+        },
+        {
+          "id": 1797447468308.9292,
+          "ts": 1797447468308,
+          "game": 1,
+          "team": "A",
+          "playerName": "Silas",
+          "stat": "throwaway",
+          "time": "11:57 AM"
+        },
+        {
+          "id": 1797447464284.0835,
+          "ts": 1797447464284,
+          "game": 1,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "stat": "block",
+          "time": "11:57 AM"
+        },
+        {
+          "id": 1797447448124.9504,
+          "ts": 1797447448124,
+          "game": 1,
+          "team": "B",
+          "playerName": "Russ Hamilton",
+          "stat": "taGS",
+          "time": "11:57 AM"
+        },
+        {
+          "id": 1797447438644.7363,
+          "ts": 1797447438644,
+          "game": 1,
+          "team": "B",
+          "playerName": "Davy",
+          "stat": "block",
+          "time": "11:57 AM"
+        },
+        {
+          "id": 1797447432084.5845,
+          "ts": 1797447432084,
+          "game": 1,
+          "team": "A",
+          "playerName": "Lugsdin",
+          "stat": "throwaway",
+          "time": "11:57 AM"
+        },
+        {
+          "id": 1797447390307.15,
+          "ts": 1797447390307,
+          "game": 1,
+          "team": "A",
+          "playerName": "Brendo",
+          "stat": "goal1",
+          "time": "11:56 AM",
+          "loc": {
+            "x": 49.8,
+            "y": 79.5
+          }
+        },
+        {
+          "id": 1797447387627.209,
+          "ts": 1797447387627,
+          "game": 1,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "assist",
+          "time": "11:56 AM",
+          "loc": {
+            "x": 33.5,
+            "y": 66.8
+          }
+        },
+        {
+          "id": 1797447318833.084,
+          "ts": 1797447318833,
+          "game": 1,
+          "team": "A",
+          "playerName": "Lugsdin",
+          "stat": "blockGS",
+          "time": "11:55 AM"
+        },
+        {
+          "id": 1797447314441.047,
+          "ts": 1797447314441,
+          "game": 1,
+          "team": "B",
+          "playerName": "Brian Dracup",
+          "stat": "taGS",
+          "time": "11:55 AM"
+        },
+        {
+          "id": 1797447299361.213,
+          "ts": 1797447299361,
+          "game": 1,
+          "team": "A",
+          "playerName": "Lugsdin",
+          "stat": "taGS",
+          "time": "11:54 AM"
+        },
+        {
+          "id": 1797447277320.8528,
+          "ts": 1797447277320,
+          "game": 1,
+          "team": "B",
+          "playerName": "Jeff Bell",
+          "stat": "throwaway",
+          "time": "11:54 AM"
+        },
+        {
+          "id": 1797447246792.895,
+          "ts": 1797447246792,
+          "game": 1,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "taGS",
+          "time": "11:54 AM"
+        }
+      ],
+      "highlights": [
+        {
+          "id": 1797470537068.4758,
+          "ts": 1797470537068,
+          "game": 5,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "tag": "doink",
+          "label": "Doink",
+          "time": "06:22 PM"
+        },
+        {
+          "id": 1797466371734.521,
+          "ts": 1797466371734,
+          "game": 4,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "tag": "doink",
+          "label": "Doink",
+          "time": "05:12 PM"
+        },
+        {
+          "id": 1797460789660.7964,
+          "ts": 1797460789660,
+          "game": 3,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "tag": "doink",
+          "label": "Doink",
+          "time": "03:39 PM"
+        },
+        {
+          "id": 1797448789576.51,
+          "ts": 1797448789576,
+          "game": 2,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "tag": "doink",
+          "label": "Doink",
+          "time": "12:19 PM"
+        },
+        {
+          "id": 1797448763313.7803,
+          "ts": 1797448763313,
+          "game": 2,
+          "team": "A",
+          "playerName": "Richie",
+          "tag": "doink",
+          "label": "Doink",
+          "time": "12:19 PM"
+        },
+        {
+          "id": 1797448318577.713,
+          "ts": 1797448318577,
+          "game": 1,
+          "team": "B",
+          "playerName": "Justin Podnar",
+          "tag": "doink",
+          "label": "Doink",
+          "time": "12:11 PM"
+        }
+      ],
+      "recap": "After dropping the opener, Dark rattled off four straight wins to take the series 4-1, sparked by a mid-morning roster swap that sent Russ Hamilton over to Dark and kept Silas and Brendo feasting around the hoop. Despite the loss, Justin Podnar was everywhere on defence to run away with Series MVP, while Derek Knoechel somehow rang the hoop three times for a rare Doink hat-trick."
+    },
     {
       "id": "2026-dec-06",
       "season": "2027-pre",
