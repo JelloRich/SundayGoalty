@@ -100,6 +100,9 @@
     document.getElementById('yt-modal-backdrop')?.remove();
     if (!ytModal) return;
     const m = ytModal;
+    const startSec = Number(m.start) > 0 ? Math.floor(Number(m.start)) : 0;
+    const startEmbed = startSec ? `&start=${startSec}` : '';
+    const startLink = startSec ? `&t=${startSec}s` : '';
     const backdrop = document.createElement('div');
     backdrop.id = 'yt-modal-backdrop';
     backdrop.className = 'yt-modal-backdrop';
@@ -108,12 +111,12 @@
         <div class="yt-modal-head">
           <div class="yt-modal-title">${esc(m.title)}</div>
           <div class="toolbar-group" style="flex-shrink:0;">
-            <a class="btn btn-yt" href="https://www.youtube.com/watch?v=${encodeURIComponent(m.videoId)}" target="_blank" rel="noopener noreferrer" style="padding:5px 11px; font-size:13.5px;">YouTube ↗</a>
+            <a class="btn btn-yt" href="https://www.youtube.com/watch?v=${encodeURIComponent(m.videoId)}${startLink}" target="_blank" rel="noopener noreferrer" style="padding:5px 11px; font-size:13.5px;">YouTube ↗</a>
             <button type="button" class="btn" id="btn-close-yt-modal" style="padding:5px 11px; font-size:13.5px;">Close ×</button>
           </div>
         </div>
         <div class="yt-modal-frame">
-          <iframe src="https://www.youtube.com/embed/${encodeURIComponent(m.videoId)}?autoplay=1&rel=0&playsinline=1" title="${esc(m.title)}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+          <iframe src="https://www.youtube.com/embed/${encodeURIComponent(m.videoId)}?autoplay=1&rel=0&playsinline=1${startEmbed}" title="${esc(m.title)}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
         </div>
       </div>
     `;
@@ -132,13 +135,15 @@
       btn.addEventListener('click', () => {
         const vid = btn.dataset.ytPlay;
         const title = btn.dataset.ytTitle || 'Goaltimate Highlights';
+        const start = btn.dataset.ytStart ? Number(btn.dataset.ytStart) : 0;
         if (!vid) return;
+        const startLink = start > 0 ? `&t=${Math.floor(start)}s` : '';
         // YouTube returns Error 153 when embedded from local file:// or sandboxed preview iframes (no HTTP Referer).
         if (!canEmbedInlineYouTube()) {
-          window.open(`https://www.youtube.com/watch?v=${encodeURIComponent(vid)}`, '_blank', 'noopener,noreferrer');
+          window.open(`https://www.youtube.com/watch?v=${encodeURIComponent(vid)}${startLink}`, '_blank', 'noopener,noreferrer');
           return;
         }
-        ytModal = { videoId: vid, title };
+        ytModal = { videoId: vid, title, start };
         renderYouTubeModal();
       });
     });
@@ -1065,37 +1070,62 @@
 
           ${week.notes ? `<div class="note-callout"><strong>Series Note:</strong> ${esc(week.notes)}</div>` : ''}
 
-          <div class="recap-media-grid ${week.recap ? '' : 'recap-media-single'}">
-            ${week.recap ? `
+          ${(() => {
+            const potw = week.playOfTheWeek && week.playOfTheWeek.src ? week.playOfTheWeek : null;
+            const storyHtml = week.recap ? `
               <div class="recap-story">
                 <div class="eyebrow c-cyan">Sunday AI Commentator's Booth</div>
                 <p class="recap-story-text">${esc(week.recap)}</p>
               </div>
-            ` : ''}
-
-            <section class="panel yt-recap-card">
-              ${week.youtubeId
-                ? buildYouTubeFacade(week.youtubeId, `Goaltimate Highlights: ${week.label}`, 'Click to play this series highlight reel')
-                : `
-                  <div class="yt-embed-shell" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:18px; text-align:center;">
-                    <span class="yt-play-btn" style="opacity:0.85;" aria-hidden="true">
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="#ffffff"><polygon points="8,5 19,12 8,19" /></svg>
-                    </span>
-                    <div style="font-size:16px; font-weight:800; color:#f8fafc;">Highlight Video Slot Ready</div>
-                    <div style="font-size:13.5px; color:rgba(248,250,252,0.72);">Add YouTube link for ${esc(week.label)} to embed here</div>
-                  </div>
-                `}
-              <div class="yt-recap-footer">
-                <div style="min-width:0;">
-                  <div class="eyebrow c-red">Game Film · ${esc(DATA.youtube?.channelName || '@jellorich221')}</div>
-                  <div class="yt-recap-title">${esc(week.label)} Highlights</div>
-                </div>
+            ` : '';
+            const ytCardHtml = `
+              <section class="panel yt-recap-card">
                 ${week.youtubeId
-                  ? `<a class="btn btn-yt" href="https://www.youtube.com/watch?v=${esc(week.youtubeId)}" target="_blank" rel="noopener noreferrer">YouTube ↗</a>`
-                  : `<a class="btn btn-yt" href="${esc(DATA.youtube?.channelUrl || 'https://www.youtube.com/@jellorich221')}/videos" target="_blank" rel="noopener noreferrer">@jellorich221 ↗</a>`}
-              </div>
-            </section>
-          </div>
+                  ? buildYouTubeFacade(week.youtubeId, `Goaltimate Highlights: ${week.label}`, 'Click to play this series highlight reel')
+                  : `
+                    <div class="yt-embed-shell" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:18px; text-align:center;">
+                      <span class="yt-play-btn" style="opacity:0.85;" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="#ffffff"><polygon points="8,5 19,12 8,19" /></svg>
+                      </span>
+                      <div style="font-size:16px; font-weight:800; color:#f8fafc;">Highlight Video Slot Ready</div>
+                      <div style="font-size:13.5px; color:rgba(248,250,252,0.72);">Add YouTube link for ${esc(week.label)} to embed here</div>
+                    </div>
+                  `}
+                <div class="yt-recap-footer">
+                  <div style="min-width:0;">
+                    <div class="eyebrow c-red">Game Film · ${esc(DATA.youtube?.channelName || '@jellorich221')}</div>
+                    <div class="yt-recap-title">${esc(week.label)} Highlights</div>
+                  </div>
+                  ${week.youtubeId
+                    ? `<a class="btn btn-yt" href="https://www.youtube.com/watch?v=${esc(week.youtubeId)}" target="_blank" rel="noopener noreferrer">YouTube ↗</a>`
+                    : `<a class="btn btn-yt" href="${esc(DATA.youtube?.channelUrl || 'https://www.youtube.com/@jellorich221')}/videos" target="_blank" rel="noopener noreferrer">@jellorich221 ↗</a>`}
+                </div>
+              </section>
+            `;
+            if (!potw) {
+              return `<div class="recap-media-grid ${week.recap ? '' : 'recap-media-single'}">${storyHtml}${ytCardHtml}</div>`;
+            }
+            const startSec = Number(potw.youtubeStart) > 0 ? Math.floor(Number(potw.youtubeStart)) : 0;
+            const startFmt = startSec ? `${Math.floor(startSec / 60)}:${String(startSec % 60).padStart(2, '0')}` : '';
+            const potwCardHtml = `
+              <section class="panel yt-recap-card potw-card">
+                <div class="potw-shell">
+                  <video class="potw-video" src="${esc(potw.src)}" autoplay loop muted playsinline preload="metadata"></video>
+                  <span class="potw-badge">Play of the Week</span>
+                </div>
+                <div class="yt-recap-footer">
+                  <div style="min-width:0;">
+                    <div class="eyebrow c-gold">Play of the Week${startFmt ? ` · ${startFmt}` : ''}</div>
+                    <div class="yt-recap-title">${esc(potw.caption || `${week.label} Highlight Clip`)}</div>
+                  </div>
+                  ${week.youtubeId
+                    ? `<button type="button" class="btn" data-yt-play="${esc(week.youtubeId)}" data-yt-title="Goaltimate Highlights: ${esc(week.label)}" ${startSec ? `data-yt-start="${startSec}"` : ''}>Full Video ▶</button>`
+                    : ''}
+                </div>
+              </section>
+            `;
+            return `${storyHtml}<div class="recap-duo-media-grid">${potwCardHtml}${ytCardHtml}</div>`;
+          })()}
 
           <section class="panel">
             <div class="toolbar">
