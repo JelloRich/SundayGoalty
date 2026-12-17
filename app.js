@@ -96,6 +96,30 @@
     `;
   }
 
+  function buildPlayOfTheWeekFacade(videoId, title, potw) {
+    if (!potw || !potw.src) return buildYouTubeFacade(videoId, title);
+    if (!videoId) {
+      return `
+        <div class="yt-embed-shell potw-shell">
+          <video class="potw-video" src="${esc(potw.src)}" autoplay loop muted playsinline preload="metadata"></video>
+          <span class="potw-badge">Play of the Week</span>
+        </div>
+      `;
+    }
+    return `
+      <div class="yt-embed-shell potw-shell">
+        <button type="button" class="potw-facade" data-yt-play="${esc(videoId)}" data-yt-title="${esc(title)}" aria-label="Watch full ${esc(title)}">
+          <video class="potw-video" src="${esc(potw.src)}" autoplay loop muted playsinline preload="metadata"></video>
+          <span class="potw-badge">Play of the Week</span>
+          <span class="potw-cta-pill">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20" /></svg>
+            Watch Full Video
+          </span>
+        </button>
+      </div>
+    `;
+  }
+
   function renderYouTubeModal() {
     document.getElementById('yt-modal-backdrop')?.remove();
     if (!ytModal) return;
@@ -546,6 +570,10 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function openWeek(id) {
+    const target = DATA?.series?.find((s) => s.id === id);
+    if (target && activeSeason !== 'ALL' && String(target.season) !== String(activeSeason)) {
+      activeSeason = String(target.season);
+    }
     selectedWeekId = id;
     activeView = 'weeks';
     render();
@@ -656,10 +684,15 @@
     const seasonTitle = activeSeason === 'ALL' ? 'All-Time Career Leaderboard' : `${seasonDisplayName(activeSeason)} Leaderboard`;
     const latestVid = DATA.youtube?.latestVideo;
     const latestRecapSeries = latestVid
-      ? (DATA.series.find((s) => !s.isBonus && s.youtubeId === latestVid.id && s.recap)
-        || DATA.series.find((s) => s.youtubeId === latestVid.id && s.recap)
-        || DATA.series.find((s) => !s.isBonus && s.recap))
+      ? (DATA.series.find((s) => !s.isBonus && s.youtubeId === latestVid.id)
+        || DATA.series.find((s) => s.youtubeId === latestVid.id)
+        || DATA.series.find((s) => !s.isBonus))
       : null;
+    const latestMvps = latestRecapSeries ? getNightMvps(getSeriesPlayerRows(latestRecapSeries)) : [];
+    const latestNameA = latestRecapSeries?.teams?.A?.name || 'Dark';
+    const latestNameB = latestRecapSeries?.teams?.B?.name || 'Light';
+    const latestWinsA = latestRecapSeries?.teams?.A?.wins ?? 0;
+    const latestWinsB = latestRecapSeries?.teams?.B?.wins ?? 0;
 
     container.innerHTML = `
       ${latestVid ? `
@@ -667,13 +700,31 @@
           <div class="yt-spotlight-info">
             <div class="eyebrow c-red">Latest Highlight Video · ${esc(DATA.youtube.channelName || '@jellorich221')}</div>
             <h3 class="yt-spotlight-title">${esc(latestVid.title)}</h3>
-            ${latestRecapSeries?.recap ? `<p class="yt-spotlight-desc">${esc(latestRecapSeries.recap)}</p>` : ''}
+            ${latestRecapSeries ? `
+              <div class="yt-snapshot-row">
+                <span class="yt-score-pill">
+                  <span class="yt-score-team ${latestWinsA >= latestWinsB ? 'is-win' : ''}">${esc(latestNameA)} ${latestWinsA}</span>
+                  <span class="yt-score-sep">–</span>
+                  <span class="yt-score-team ${latestWinsB >= latestWinsA ? 'is-win' : ''}">${latestWinsB} ${esc(latestNameB)}</span>
+                </span>
+                ${latestMvps.map((mvp) => `
+                  <button type="button" class="yt-mvp-chip" onclick="_sgwcOpenPlayer('${esc(mvp.name)}')">
+                    <span class="c-gold">★ MVP</span>
+                    <strong>${esc(mvp.name)}</strong>
+                    <span class="yt-mvp-pts">${fmtPts(mvp.modPlusMinus)} Pts</span>
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
             <div class="yt-actions">
+              ${latestRecapSeries ? `<button type="button" class="btn btn-recap-jump" onclick="_sgwcOpenWeek('${esc(latestRecapSeries.id)}')">Full Recap →</button>` : ''}
               <a class="btn btn-yt" href="${esc(latestVid.url)}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
-              <a class="btn" href="${esc(DATA.youtube.channelUrl)}" target="_blank" rel="noopener noreferrer">More Videos on ${esc(DATA.youtube.channelName || '@jellorich221')} ↗</a>
+              <a class="btn" href="${esc(DATA.youtube.channelUrl)}" target="_blank" rel="noopener noreferrer">More Videos ↗</a>
             </div>
           </div>
-          ${buildYouTubeFacade(latestVid.id, latestVid.title)}
+          ${latestRecapSeries?.playOfTheWeek?.src
+            ? buildPlayOfTheWeekFacade(latestVid.id, latestVid.title, latestRecapSeries.playOfTheWeek)
+            : buildYouTubeFacade(latestVid.id, latestVid.title)}
         </section>
       ` : ''}
 

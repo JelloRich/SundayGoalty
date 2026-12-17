@@ -1179,6 +1179,66 @@ table.data-table tbody tr:hover td.col-highlight {
   border-color: rgba(255, 255, 255, 0.98);
 }
 
+.yt-snapshot-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 4px;
+}
+.yt-score-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--well);
+  border: 1px solid var(--border-medium);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.yt-score-team.is-win {
+  color: var(--text-primary);
+  font-weight: 900;
+}
+.yt-score-sep {
+  opacity: 0.55;
+}
+.yt-mvp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.11);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: var(--text-primary);
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+.yt-mvp-chip:hover {
+  transform: translateY(-1px);
+  border-color: rgba(245, 158, 11, 0.7);
+  background: rgba(245, 158, 11, 0.18);
+}
+.yt-mvp-pts {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--green-bright);
+}
+.btn-recap-jump {
+  background: rgba(14, 165, 233, 0.13);
+  border-color: rgba(14, 165, 233, 0.42);
+  color: var(--cyan-bright);
+  font-weight: 800;
+}
+.btn-recap-jump:hover {
+  background: rgba(14, 165, 233, 0.22);
+  border-color: rgba(14, 165, 233, 0.7);
+}
+
 /* Spacious YouTube Lightbox Modal */
 .yt-modal-backdrop {
   position: fixed;
