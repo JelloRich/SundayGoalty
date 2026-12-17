@@ -1242,12 +1242,6 @@ table.data-table tbody tr:hover td.col-highlight {
 .recap-media-grid.recap-media-single {
   grid-template-columns: 1fr;
 }
-.recap-duo-media-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  align-items: stretch;
-}
 .potw-shell {
   position: relative;
   width: 100%;
@@ -1257,16 +1251,40 @@ table.data-table tbody tr:hover td.col-highlight {
   background: #0a101d;
   border: 1px solid var(--border-subtle);
 }
+.potw-facade {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+}
+.potw-facade::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(10, 16, 29, 0.5) 0%, transparent 38%);
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
 .potw-video {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+  transition: transform 0.25s ease;
+}
+.potw-facade:hover .potw-video {
+  transform: scale(1.02);
 }
 .potw-badge {
   position: absolute;
   top: 10px;
   left: 10px;
+  z-index: 2;
   padding: 4px 9px;
   border-radius: 999px;
   background: rgba(10, 16, 29, 0.72);
@@ -1278,6 +1296,32 @@ table.data-table tbody tr:hover td.col-highlight {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   pointer-events: none;
+}
+.potw-cta-pill {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(10, 16, 29, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+  pointer-events: none;
+}
+.potw-facade:hover .potw-cta-pill {
+  background: #dc2626;
+  border-color: rgba(255, 255, 255, 0.55);
+  transform: translateY(-1px);
 }
 
 .yt-recap-card {
@@ -1770,7 +1814,7 @@ table.data-table tbody tr:hover td.col-highlight {
 }
 
 @media (max-width: 900px) {
-  .profile-subgrid, .h2h-strip, .yt-spotlight, .recap-media-grid, .recap-duo-media-grid, .conn-grid, .duos-grid, .tb-teams-grid { grid-template-columns: 1fr; }
+  .profile-subgrid, .h2h-strip, .yt-spotlight, .recap-media-grid, .conn-grid, .duos-grid, .tb-teams-grid { grid-template-columns: 1fr; }
   .compare-pickers { grid-template-columns: 1fr; }
   .cbar-row { grid-template-columns: 74px 1fr 120px 1fr 74px; gap: 8px; }
 }
