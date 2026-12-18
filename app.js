@@ -1877,58 +1877,247 @@
   }
 
   const FORM_TREND_META = {
-    modPlusMinus: { label: 'Points', stroke: '#22d3ee', fill: 'rgba(34,211,238,0.12)', signed: true, fmt: fmtPts, dotColor: (v) => (v >= 0 ? '#34d399' : '#fb7185') },
-    goals:        { label: 'Goals', stroke: '#22d3ee', fill: 'rgba(34,211,238,0.12)', signed: false, fmt: (v) => String(v), dotColor: () => '#22d3ee' },
-    assist:       { label: 'Assists', stroke: '#38bdf8', fill: 'rgba(56,189,248,0.12)', signed: false, fmt: (v) => String(v), dotColor: () => '#38bdf8' },
-    totalBlocks:  { label: 'Blocks', stroke: '#fbbf24', fill: 'rgba(251,191,36,0.14)', signed: false, fmt: (v) => String(v), dotColor: () => '#fbbf24' },
-    totalTO:      { label: 'Turnovers', stroke: '#fb7185', fill: 'rgba(251,113,133,0.12)', signed: false, fmt: (v) => String(v), dotColor: () => '#fb7185' }
+    modPlusMinus: { label: 'Points', short: 'Pts', stroke: '#0ea5e9', barPos: '#22c55e', barNeg: '#fb7185', signed: true, fmt: fmtPts, avgFmt: (v) => (v >= 0 ? `+${v.toFixed(1)}` : v.toFixed(1)) },
+    goals:        { label: 'Goals', short: 'Goals', stroke: '#0284c7', barPos: '#22d3ee', barNeg: '#22d3ee', signed: false, fmt: (v) => String(v), avgFmt: (v) => v.toFixed(1) },
+    assist:       { label: 'Assists', short: 'Assists', stroke: '#2563eb', barPos: '#38bdf8', barNeg: '#38bdf8', signed: false, fmt: (v) => String(v), avgFmt: (v) => v.toFixed(1) },
+    totalBlocks:  { label: 'Blocks', short: 'Blocks', stroke: '#d97706', barPos: '#fbbf24', barNeg: '#fbbf24', signed: false, fmt: (v) => String(v), avgFmt: (v) => v.toFixed(1) },
+    totalTO:      { label: 'Turnovers', short: 'TO', stroke: '#e11d48', barPos: '#fb7185', barNeg: '#fb7185', signed: false, lowerIsBetter: true, fmt: (v) => String(v), avgFmt: (v) => v.toFixed(1) },
+    shotNum:      { label: 'Shooting %', short: 'Shot %', stroke: '#059669', barPos: '#34d399', barNeg: '#34d399', signed: false, isPct: true, fmt: (v) => `${v}%`, avgFmt: (v) => `${Math.round(v)}%` }
   };
 
-  function buildFormChartSvg(history, statKey = 'modPlusMinus') {
-    const chrono = [...history].reverse();
-    if (chrono.length < 2) {
-      return '<div class="c-muted" style="padding:36px 14px; text-align:center; font-size:17.5px;">Play 2+ days to chart form over time.</div>';
+  function getPlayerCareerBestForStat(playerName, statKey) {
+    let best = null;
+    for (const s of DATA.series) {
+      const r = getSeriesPlayerRows(s).find((x) => x.name === playerName);
+      if (!r) continue;
+      if (statKey === 'shotNum') {
+        if ((r.assist + r.taGS) < 2 || r.shotNum < 0) continue;
+      }
+      const v = r[statKey];
+      if (typeof v !== 'number' || Number.isNaN(v)) continue;
+      if (best === null || v > best) best = v;
     }
+    return best;
+  }
+
+  function buildFormTrendWidget(player, statKey = 'modPlusMinus') {
     const meta = FORM_TREND_META[statKey] || FORM_TREND_META.modPlusMinus;
+    const rawChrono = [...player.history].reverse();
+    const chrono = meta.isPct
+      ? rawChrono.filter((h) => (h.row.shotNum ?? -1) >= 0 && ((h.row.assist || 0) + (h.row.taGS || 0)) > 0)
+      : rawChrono;
+
+    if (chrono.length < 2) {
+      return `<div class="c-muted" style="padding:36px 14px; text-align:center; font-size:16.5px;">${meta.isPct ? 'Log 2+ days with goal shots to chart Shooting %.' : 'Play 2+ days to chart form over time.'}</div>`;
+    }
+
     const vals = chrono.map((h) => h.row[statKey] ?? 0);
-    const maxV = meta.signed ? Math.max(4, ...vals) : Math.max(4, ...vals);
-    const minV = meta.signed ? Math.min(-2, ...vals) : 0;
+    const seasonAvg = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const last3 = vals.slice(-3);
+    const last3Avg = last3.reduce((a, b) => a + b, 0) / last3.length;
+    const delta = last3Avg - seasonAvg;
+    const deltaGood = meta.lowerIsBetter ? delta <= -0.15 : delta >= 0.15;
+    const deltaBad = meta.lowerIsBetter ? delta >= 0.15 : delta <= -0.15;
+    const deltaStr = meta.isPct
+      ? `${delta >= 0 ? '+' : ''}${Math.round(delta)}%`
+      : `${delta >= 0 ? '+' : ''}${delta.toFixed(1)}`;
+    const deltaArrow = delta > 0.05 ? '▲' : (delta < -0.05 ? '▼' : '•');
+    const deltaCls = deltaGood ? 'is-up' : (deltaBad ? 'is-down' : 'is-flat');
+
+    // Last 5 non-bonus series W/L/T (oldest -> newest, matching chart)
+    const last5Results = rawChrono
+      .filter((h) => h.wonSeries !== null && h.wonSeries !== undefined)
+      .slice(-5);
+
+    // Career High (all-time) & Season Best detection
+    const careerBest = meta.lowerIsBetter ? null : getPlayerCareerBestForStat(player.name, statKey);
+    const localBest = meta.lowerIsBetter ? null : Math.max(...vals);
+    const isEligibleBest = (h, v) => {
+      if (meta.lowerIsBetter) return false;
+      if (v <= 0) return false;
+      if (meta.isPct && ((h.row.assist || 0) + (h.row.taGS || 0)) < 2) return false;
+      return true;
+    };
+
+    // 3-day rolling average
+    const rolling = vals.map((_, i) => {
+      const slice = vals.slice(Math.max(0, i - 2), i + 1);
+      return slice.reduce((a, b) => a + b, 0) / slice.length;
+    });
+
+    // Chart geometry
+    const maxRaw = Math.max(...vals, ...rolling, seasonAvg);
+    const minRaw = Math.min(...vals, ...rolling, seasonAvg);
+    const maxV = meta.isPct ? Math.min(100, Math.max(50, Math.ceil(maxRaw / 10) * 10)) : Math.max(4, Math.ceil(maxRaw * 1.15));
+    const minV = meta.signed ? Math.min(-2, Math.floor(minRaw * 1.15)) : 0;
     const span = Math.max(1, maxV - minV);
-    const W = 620, H = 225, pL = 46, pR = 34, pT = 20, pB = 34;
-    const xOf = (i) => pL + (i / (chrono.length - 1)) * (W - pL - pR);
-    const yOf = (v) => pT + ((maxV - v) / span) * (H - pT - pB);
+
+    const W = 640, H = 250, pL = 48, pR = 26, pT = 32, pB = 46;
+    const plotW = W - pL - pR;
+    const plotH = H - pT - pB;
+    const n = chrono.length;
+    const slotW = plotW / n;
+    const barW = Math.max(8, Math.min(34, slotW * 0.56));
+    const xCenter = (i) => pL + slotW * (i + 0.5);
+    const yOf = (v) => pT + ((maxV - v) / span) * plotH;
     const y0 = yOf(0);
+    const yAvg = yOf(seasonAvg);
 
-    const pts = vals.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
-    const areaPts = `${xOf(0).toFixed(1)},${y0.toFixed(1)} ${pts} ${xOf(vals.length - 1).toFixed(1)},${y0.toFixed(1)}`;
-    const step = Math.max(1, Math.ceil(chrono.length / 5));
+    const step = Math.max(1, Math.ceil(n / 6));
 
-    const dots = chrono.map((h, i) => {
-      const val = h.row[statKey] ?? 0;
-      const cx = xOf(i).toFixed(1), cy = yOf(val).toFixed(1);
-      const col = meta.dotColor(val);
-      const lbl = h.series.shortLabel;
-      const isLast = i === chrono.length - 1;
-      const showTick = chrono.length <= 6 || i === 0 || isLast || (i % step === 0 && (chrono.length - 1 - i) >= Math.max(2, Math.ceil(step * 0.65)));
+    // Precompute rich metadata for each point so hover/tap readout is instant
+    const pointMeta = chrono.map((h, i) => {
+      const val = vals[i];
+      const winsA = h.series.teams?.A?.wins || 0;
+      const winsB = h.series.teams?.B?.wins || 0;
+      const teamAName = h.series.teams?.A?.name || 'Dark';
+      const teamBName = h.series.teams?.B?.name || 'Light';
+      const resTxt = h.wonSeries === 1
+        ? `${h.row.team} Win (${winsA}–${winsB})`
+        : h.wonSeries === -1
+          ? `${h.row.team} Loss (${winsA}–${winsB})`
+          : h.wonSeries === 0
+            ? `Tie (${winsA}–${winsB})`
+            : `${teamAName} ${winsA}–${winsB} ${teamBName}`;
+      const isCareerHigh = isEligibleBest(h, val) && careerBest !== null && val >= careerBest;
+      const isSeasonBest = !isCareerHigh && isEligibleBest(h, val) && localBest !== null && val >= localBest && activeSeason !== 'ALL';
+      const isCleanSheet = !!meta.lowerIsBetter && val === 0;
+      return {
+        idx: i,
+        weekId: h.series.id,
+        date: h.series.label || h.series.shortLabel,
+        shortLabel: h.series.shortLabel,
+        resTxt,
+        wonSeries: h.wonSeries,
+        valFmt: meta.fmt(val),
+        ptsFmt: fmtPts(h.row.modPlusMinus),
+        line: `${h.row.goals}G · ${h.row.assist}A · ${h.row.totalBlocks}B · ${h.row.totalTO}TO`,
+        isMvp: !!h.isMvp,
+        isCareerHigh,
+        isSeasonBest,
+        isCleanSheet
+      };
+    });
+
+    // Default selected point: latest Career High if one exists, otherwise most recent Sunday
+    let defaultIdx = n - 1;
+    for (let i = n - 1; i >= 0; i--) {
+      if (pointMeta[i].isCareerHigh || pointMeta[i].isSeasonBest || pointMeta[i].isCleanSheet) {
+        defaultIdx = i;
+        break;
+      }
+    }
+
+    const barsSvg = chrono.map((h, i) => {
+      const val = vals[i];
+      const pm = pointMeta[i];
+      const cx = xCenter(i);
+      const yVal = yOf(val);
+      const barTop = Math.min(yVal, y0);
+      const barH = Math.max(3, Math.abs(yVal - y0));
+      let fill = val >= 0 ? meta.barPos : meta.barNeg;
+      if (pm.isCleanSheet) fill = '#22c55e';
+      const isBest = pm.isCareerHigh || pm.isSeasonBest;
+      const showTick = n <= 7 || i === 0 || i === n - 1 || (i % step === 0 && (n - 1 - i) >= Math.max(1, Math.floor(step * 0.6)));
+      const wlColor = h.wonSeries === 1 ? '#22c55e' : (h.wonSeries === -1 ? '#fb7185' : '#94a3b8');
+      const wlLetter = h.wonSeries === 1 ? 'W' : (h.wonSeries === -1 ? 'L' : (h.wonSeries === 0 ? 'T' : ''));
+      const badgeY = Math.max(12, barTop - 8);
+
       return `
-        <circle cx="${cx}" cy="${cy}" r="5" fill="${col}" stroke="#0b1220" stroke-width="1.6">
-          <title>${esc(h.series.label)}: ${meta.label} ${meta.fmt(val)} (${h.row.goals}G, ${h.row.assist}A, ${h.row.totalBlocks}B, ${h.row.totalTO}TO)</title>
-        </circle>
-        ${showTick ? `<text x="${cx}" y="${H - 8}" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="700" font-family="ui-monospace,monospace">${esc(lbl)}</text>` : ''}
+        <g class="form-col ${i === defaultIdx ? 'is-active' : ''}" data-form-idx="${i}" data-week-id="${esc(h.series.id)}" tabindex="0" role="button" aria-label="${esc(pm.date)}: ${esc(meta.label)} ${esc(pm.valFmt)}">
+          <rect class="form-hit" x="${(cx - slotW / 2).toFixed(1)}" y="${pT - 12}" width="${slotW.toFixed(1)}" height="${plotH + 38}" fill="transparent" />
+          <rect class="form-bar ${isBest ? 'is-best' : ''}" x="${(cx - barW / 2).toFixed(1)}" y="${barTop.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="4" fill="${fill}" opacity="${isBest ? '0.96' : '0.74'}" ${isBest ? 'stroke="#f59e0b" stroke-width="2"' : ''} />
+          ${pm.isCareerHigh ? `<text x="${cx.toFixed(1)}" y="${badgeY.toFixed(1)}" text-anchor="middle" fill="#f59e0b" font-size="10.5" font-weight="900" font-family="system-ui,sans-serif">🏆 PB</text>` : ''}
+          ${pm.isSeasonBest ? `<text x="${cx.toFixed(1)}" y="${badgeY.toFixed(1)}" text-anchor="middle" fill="#0ea5e9" font-size="10" font-weight="900" font-family="system-ui,sans-serif">BEST</text>` : ''}
+          ${pm.isCleanSheet ? `<text x="${cx.toFixed(1)}" y="${Math.max(14, y0 - 8).toFixed(1)}" text-anchor="middle" fill="#16a34a" font-size="10" font-weight="900" font-family="system-ui,sans-serif">0 TO</text>` : ''}
+          ${pm.isMvp ? `<text x="${cx.toFixed(1)}" y="${(pm.isCareerHigh || pm.isSeasonBest ? Math.max(10, badgeY - 12) : badgeY).toFixed(1)}" text-anchor="middle" fill="#eab308" font-size="13" font-weight="900">★</text>` : ''}
+          ${wlLetter ? `<text x="${cx.toFixed(1)}" y="${(H - 22).toFixed(1)}" text-anchor="middle" fill="${wlColor}" font-size="10.5" font-weight="900" font-family="ui-monospace,monospace">${wlLetter}</text>` : ''}
+          ${showTick ? `<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#64748b" font-size="11.5" font-weight="700" font-family="ui-monospace,monospace">${esc(pm.shortLabel)}</text>` : ''}
+        </g>
       `;
     }).join('');
 
-    const showMinLabel = meta.signed && Math.abs((H - pB) - y0) > 20;
+    const rollingPts = rolling.map((v, i) => `${xCenter(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
+    const rollingDots = rolling.map((v, i) => `<circle cx="${xCenter(i).toFixed(1)}" cy="${yOf(v).toFixed(1)}" r="3.2" fill="#ffffff" stroke="${meta.stroke}" stroke-width="2" pointer-events="none" />`).join('');
+    const showMinLabel = meta.signed && Math.abs((H - pB) - y0) > 18;
+    const defPt = pointMeta[defaultIdx];
+
+    const renderReadoutInner = (pt) => {
+      const tags = [];
+      if (pt.isCareerHigh) tags.push('<span class="form-tag is-pb">🏆 Career High</span>');
+      else if (pt.isSeasonBest) tags.push('<span class="form-tag is-sb">🔥 Season Best</span>');
+      if (pt.isMvp) tags.push('<span class="form-tag is-mvp">★ Series MVP</span>');
+      if (pt.isCleanSheet) tags.push('<span class="form-tag is-clean">✨ Clean Sheet</span>');
+      const resCls = pt.wonSeries === 1 ? 'c-green' : (pt.wonSeries === -1 ? 'c-red' : 'c-muted');
+      return `
+        <div class="form-readout-main">
+          <div class="form-readout-top">
+            <strong class="form-readout-date">${esc(pt.date)}</strong>
+            <span class="form-readout-res ${resCls}">${esc(pt.resTxt)}</span>
+            ${tags.join('')}
+          </div>
+          <div class="form-readout-stats">
+            <span class="form-readout-val mono">${esc(meta.label)}: <strong>${esc(pt.valFmt)}</strong></span>
+            <span class="c-muted">·</span>
+            <span class="mono">${esc(pt.line)}</span>
+            ${statKey !== 'modPlusMinus' ? `<span class="c-muted">·</span><span class="mono">${esc(pt.ptsFmt)} Pts</span>` : ''}
+          </div>
+        </div>
+        <button type="button" class="btn form-readout-btn" onclick="_sgwcOpenWeek('${esc(pt.weekId)}')">Recap ↗</button>
+      `;
+    };
+
+    const metaJson = esc(JSON.stringify(pointMeta));
+
     return `
-      <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block; margin-top:10px;">
-        <line x1="${pL}" y1="${y0.toFixed(1)}" x2="${W - pR}" y2="${y0.toFixed(1)}" stroke="rgba(148,163,184,0.4)" stroke-dasharray="5 5" />
-        <text x="${pL - 8}" y="${y0 + 4}" text-anchor="end" fill="#94a3b8" font-size="13.5" font-weight="700" font-family="ui-monospace,monospace">0</text>
-        <text x="${pL - 8}" y="${pT + 5}" text-anchor="end" fill="#94a3b8" font-size="13.5" font-weight="700" font-family="ui-monospace,monospace">${meta.fmt(maxV)}</text>
-        ${showMinLabel ? `<text x="${pL - 8}" y="${H - pB + 4}" text-anchor="end" fill="#94a3b8" font-size="13.5" font-weight="700" font-family="ui-monospace,monospace">${meta.fmt(minV)}</text>` : ''}
-        <polygon points="${areaPts}" fill="${meta.fill}" />
-        <polyline points="${pts}" fill="none" stroke="${meta.stroke}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
-        ${dots}
-      </svg>
+      <div class="form-summary-strip">
+        <div class="form-sum-tile">
+          <span class="form-sum-lbl">${activeSeason === 'ALL' ? 'Career' : 'Season'} Avg</span>
+          <span class="form-sum-val mono">${meta.avgFmt(seasonAvg)}</span>
+        </div>
+        <div class="form-sum-tile">
+          <span class="form-sum-lbl">Last 3 Days</span>
+          <span class="form-sum-val mono">
+            ${meta.avgFmt(last3Avg)}
+            <span class="form-delta ${deltaCls}">${deltaArrow} ${deltaStr}</span>
+          </span>
+        </div>
+        <div class="form-sum-tile">
+          <span class="form-sum-lbl">Recent Series</span>
+          <div class="form-wl-pills">
+            ${last5Results.length ? last5Results.map((h) => {
+              const cls = h.wonSeries === 1 ? 'is-w' : (h.wonSeries === -1 ? 'is-l' : 'is-t');
+              const ch = h.wonSeries === 1 ? 'W' : (h.wonSeries === -1 ? 'L' : 'T');
+              return `<span class="form-wl-pill ${cls}" title="${esc(h.series.shortLabel)}">${ch}</span>`;
+            }).join('') : '<span class="c-muted" style="font-size:13px;">–</span>'}
+          </div>
+        </div>
+      </div>
+
+      <div class="form-chart-wrap" data-form-meta="${metaJson}" data-form-stat-label="${esc(meta.label)}" data-form-stat-key="${esc(statKey)}">
+        <svg viewBox="0 0 ${W} ${H}" class="form-chart-svg">
+          <line x1="${pL}" y1="${y0.toFixed(1)}" x2="${W - pR}" y2="${y0.toFixed(1)}" stroke="rgba(148,163,184,0.45)" stroke-width="1.2" />
+          <line x1="${pL}" y1="${yAvg.toFixed(1)}" x2="${W - pR}" y2="${yAvg.toFixed(1)}" stroke="${meta.stroke}" stroke-opacity="0.5" stroke-dasharray="5 4" stroke-width="1.4" />
+          <text x="${W - pR}" y="${Math.max(pT + 10, yAvg - 5).toFixed(1)}" text-anchor="end" fill="${meta.stroke}" font-size="10.5" font-weight="800" font-family="ui-monospace,monospace">Avg ${meta.avgFmt(seasonAvg)}</text>
+          <text x="${pL - 8}" y="${y0 + 4}" text-anchor="end" fill="#64748b" font-size="12" font-weight="700" font-family="ui-monospace,monospace">0</text>
+          <text x="${pL - 8}" y="${pT + 5}" text-anchor="end" fill="#64748b" font-size="12" font-weight="700" font-family="ui-monospace,monospace">${meta.fmt(maxV)}</text>
+          ${showMinLabel ? `<text x="${pL - 8}" y="${H - pB + 4}" text-anchor="end" fill="#64748b" font-size="12" font-weight="700" font-family="ui-monospace,monospace">${meta.fmt(minV)}</text>` : ''}
+          ${barsSvg}
+          <polyline points="${rollingPts}" fill="none" stroke="${meta.stroke}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" pointer-events="none" />
+          ${rollingDots}
+        </svg>
+
+        <div class="form-legend">
+          <span><i class="form-leg-line" style="background:${meta.stroke};"></i> 3-day trend</span>
+          <span><i class="form-leg-dash" style="border-color:${meta.stroke};"></i> Season avg</span>
+          <span>🏆 Career High</span>
+          <span>★ Series MVP</span>
+        </div>
+
+        <div class="form-readout" id="form-readout">
+          ${renderReadoutInner(defPt)}
+        </div>
+      </div>
     `;
   }
 
@@ -2646,23 +2835,19 @@
       <div class="profile-analytics ${playerEvents.some((e) => e.loc) ? '' : 'analytics-single'}">
         <div style="display:flex; flex-direction:column; gap:16px;">
           <section class="panel">
-            <div class="toolbar" style="margin-bottom:4px;">
+            <div class="toolbar form-panel-head">
               <div>
                 <div class="eyebrow">Season Form Trend</div>
-                <div style="font-size:17px; color:var(--text-secondary);">Day-by-day ${esc(activeTrendMeta.label)} (hover points for details)</div>
+                <div style="font-size:15px; color:var(--text-secondary);">Hover or tap any Sunday · click to jump to recap</div>
               </div>
-              <div class="toolbar-group">
-                <select id="form-stat-select" class="select-input" aria-label="Select stat for form trend">
-                  <option value="modPlusMinus" ${formTrendStat === 'modPlusMinus' ? 'selected' : ''}>Points</option>
-                  <option value="goals" ${formTrendStat === 'goals' ? 'selected' : ''}>Goals</option>
-                  <option value="assist" ${formTrendStat === 'assist' ? 'selected' : ''}>Assists</option>
-                  <option value="totalBlocks" ${formTrendStat === 'totalBlocks' ? 'selected' : ''}>Blocks</option>
-                  <option value="totalTO" ${formTrendStat === 'totalTO' ? 'selected' : ''}>Turnovers</option>
-                </select>
-                <span class="badge-chip b-cyan">${p.history.length} days</span>
-              </div>
+              <span class="badge-chip b-cyan">${p.history.length} days</span>
             </div>
-            ${buildFormChartSvg(p.history, formTrendStat)}
+            <div class="form-stat-pills" role="group" aria-label="Select stat for form trend">
+              ${Object.entries(FORM_TREND_META).map(([k, m]) => `
+                <button type="button" class="form-stat-pill ${formTrendStat === k ? 'active' : ''}" data-form-stat="${k}">${esc(m.short)}</button>
+              `).join('')}
+            </div>
+            ${buildFormTrendWidget(p, formTrendStat)}
           </section>
 
           <div class="profile-subgrid">
@@ -2865,7 +3050,62 @@
         render();
       });
     });
-    document.getElementById('form-stat-select').addEventListener('change', (e) => { formTrendStat = e.target.value; render(); });
+    container.querySelectorAll('[data-form-stat]').forEach((b) => {
+      b.addEventListener('click', () => {
+        formTrendStat = b.dataset.formStat;
+        render();
+      });
+    });
+    const formWrap = container.querySelector('.form-chart-wrap');
+    if (formWrap) {
+      let formPoints = [];
+      try { formPoints = JSON.parse(formWrap.dataset.formMeta || '[]'); } catch { formPoints = []; }
+      const statLbl = formWrap.dataset.formStatLabel || 'Points';
+      const statKey = formWrap.dataset.formStatKey || 'modPlusMinus';
+      const readoutEl = formWrap.querySelector('#form-readout');
+      const cols = Array.from(formWrap.querySelectorAll('.form-col'));
+      const updateReadout = (idx) => {
+        const pt = formPoints[idx];
+        if (!pt || !readoutEl) return;
+        cols.forEach((c) => c.classList.toggle('is-active', Number(c.dataset.formIdx) === idx));
+        const tags = [];
+        if (pt.isCareerHigh) tags.push('<span class="form-tag is-pb">🏆 Career High</span>');
+        else if (pt.isSeasonBest) tags.push('<span class="form-tag is-sb">🔥 Season Best</span>');
+        if (pt.isMvp) tags.push('<span class="form-tag is-mvp">★ Series MVP</span>');
+        if (pt.isCleanSheet) tags.push('<span class="form-tag is-clean">✨ Clean Sheet</span>');
+        const resCls = pt.wonSeries === 1 ? 'c-green' : (pt.wonSeries === -1 ? 'c-red' : 'c-muted');
+        readoutEl.innerHTML = `
+          <div class="form-readout-main">
+            <div class="form-readout-top">
+              <strong class="form-readout-date">${esc(pt.date)}</strong>
+              <span class="form-readout-res ${resCls}">${esc(pt.resTxt)}</span>
+              ${tags.join('')}
+            </div>
+            <div class="form-readout-stats">
+              <span class="form-readout-val mono">${esc(statLbl)}: <strong>${esc(pt.valFmt)}</strong></span>
+              <span class="c-muted">·</span>
+              <span class="mono">${esc(pt.line)}</span>
+              ${statKey !== 'modPlusMinus' ? `<span class="c-muted">·</span><span class="mono">${esc(pt.ptsFmt)} Pts</span>` : ''}
+            </div>
+          </div>
+          <button type="button" class="btn form-readout-btn" onclick="_sgwcOpenWeek('${esc(pt.weekId)}')">Recap ↗</button>
+        `;
+      };
+      const isTouch = window.matchMedia && window.matchMedia('(hover: none)').matches;
+      cols.forEach((col) => {
+        const idx = Number(col.dataset.formIdx);
+        const weekId = col.dataset.weekId;
+        col.addEventListener('mouseenter', () => updateReadout(idx));
+        col.addEventListener('focus', () => updateReadout(idx));
+        col.addEventListener('click', () => {
+          if (isTouch && !col.classList.contains('is-active')) {
+            updateReadout(idx);
+          } else if (weekId) {
+            openWeek(weekId);
+          }
+        });
+      });
+    }
     document.getElementById('btn-share-player')?.addEventListener('click', (e) => copyShareLink(e.currentTarget));
     document.getElementById('btn-compare-this').addEventListener('click', () => {
       compareA = p.name;
