@@ -27,6 +27,7 @@
   let weekMapPlayer = 'ALL';
   let weekPinnedPairIdx = -1;
   let selectedPlayer = null;
+  let playerSubTab = 'profile'; // 'profile' | 'compare'
   let playerStatMode = 'TOTALS'; // 'TOTALS' | 'PER_NIGHT' | 'MORE'
   let playerMapLayer = 'zones'; // 'zones' | 'heat' | 'dots'
   let playerMapStat = 'goals'; // 'goals' | 'assists'
@@ -829,6 +830,7 @@
   /* ---------- Navigation & State ---------- */
   function openPlayer(name) {
     selectedPlayer = name;
+    playerSubTab = 'profile';
     activeView = 'player';
     render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1934,6 +1936,114 @@
     if (!seriesList.length) { renderLeaderboard(container); return; }
 
     const allPlayers = aggregateSeasonPlayers(seriesList).sort((a, b) => b.modPlusMinus - a.modPlusMinus);
+    const subToggleHtml = `
+      <div class="subtab-bar">
+        <div class="seg-bar">
+          <button type="button" class="seg-btn ${playerSubTab === 'profile' ? 'active' : ''}" data-psub="profile">Player Profile</button>
+          <button type="button" class="seg-btn ${playerSubTab === 'compare' ? 'active' : ''}" data-psub="compare">Head-to-Head Compare</button>
+        </div>
+        <span class="eyebrow">${allPlayers.length} players in ${activeSeason === 'ALL' ? 'all-time' : seasonDisplayName(activeSeason)}</span>
+      </div>
+    `;
+
+    if (playerSubTab === 'compare') {
+      const alphaPlayers = [...allPlayers].sort((a, b) => a.name.localeCompare(b.name));
+      if (!compareA || !allPlayers.some((x) => x.name === compareA)) compareA = selectedPlayer && allPlayers.some((x) => x.name === selectedPlayer) ? selectedPlayer : allPlayers[0]?.name;
+      if (!compareB || !allPlayers.some((x) => x.name === compareB) || compareB === compareA) compareB = allPlayers.find((x) => x.name !== compareA)?.name || allPlayers[0]?.name;
+      const pA = allPlayers.find((x) => x.name === compareA) || allPlayers[0];
+      const pB = allPlayers.find((x) => x.name === compareB) || allPlayers[0];
+      const h2h = computeHeadToHead(pA.name, pB.name, seriesList);
+      const sameGamePct = h2h.sameGP > 0 ? Math.round((h2h.sameW / h2h.sameGP) * 100) : 0;
+      const sameSeriesPct = h2h.sameNights > 0 ? Math.round((h2h.sameSeriesW / h2h.sameNights) * 100) : 0;
+      const oppTotalG = h2h.aOppW + h2h.bOppW;
+      const aOppGamePct = oppTotalG > 0 ? Math.round((h2h.aOppW / oppTotalG) * 100) : 0;
+      const aOppSeriesPct = h2h.oppNights > 0 ? Math.round((h2h.aOppSeriesW / h2h.oppNights) * 100) : 0;
+
+      const compareMetrics = [
+        { label: 'Game W%', a: Math.max(0, pA.gameWinPct), b: Math.max(0, pB.gameWinPct), fmt: (v) => `${v}%` },
+        { label: 'Points', a: pA.modPlusMinus, b: pB.modPlusMinus, fmt: fmtPts },
+        { label: 'G / Day', a: pA.goals / Math.max(1, pA.seriesPlayed), b: pB.goals / Math.max(1, pB.seriesPlayed), fmt: (v) => v.toFixed(1) },
+        { label: 'A / Day', a: pA.assist / Math.max(1, pA.seriesPlayed), b: pB.assist / Math.max(1, pB.seriesPlayed), fmt: (v) => v.toFixed(1) },
+        { label: 'BLK / Day', a: pA.totalBlocks / Math.max(1, pA.seriesPlayed), b: pB.totalBlocks / Math.max(1, pB.seriesPlayed), fmt: (v) => v.toFixed(1) },
+        { label: 'Shooting %', a: Math.max(0, pA.shotNum), b: Math.max(0, pB.shotNum), fmt: (v) => `${v}%` }
+      ];
+
+      container.innerHTML = `
+        ${subToggleHtml}
+        <section class="panel">
+          <div class="toolbar" style="margin-bottom:12px;">
+            <div>
+              <div class="eyebrow c-cyan">Head-to-Head Player Comparison</div>
+              <div style="font-size:15.5px; color:var(--text-secondary); margin-top:2px;">Side-by-side stats, teammate chemistry, and direct matchup history</div>
+            </div>
+            <button type="button" class="btn" id="btn-share-compare">Share Matchup 🔗</button>
+          </div>
+          <div class="compare-pickers">
+            <select id="cmp-a" class="select-input" style="border-color:color-mix(in srgb, var(--cyan) 50%, transparent);">
+              ${alphaPlayers.map((x) => `<option value="${esc(x.name)}" ${x.name === pA.name ? 'selected' : ''}>${esc(x.name)} (${x.gamesPlayed} GP)</option>`).join('')}
+            </select>
+            <span class="eyebrow" style="text-align:center;">VS</span>
+            <select id="cmp-b" class="select-input" style="border-color:color-mix(in srgb, var(--amber) 50%, transparent);">
+              ${alphaPlayers.map((x) => `<option value="${esc(x.name)}" ${x.name === pB.name ? 'selected' : ''}>${esc(x.name)} (${x.gamesPlayed} GP)</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="compare-bars">
+            ${compareMetrics.map((m) => {
+              const maxVal = Math.max(1, Math.abs(m.a), Math.abs(m.b));
+              const wA = Math.max(4, Math.min(100, (Math.max(0, m.a) / maxVal) * 100));
+              const wB = Math.max(4, Math.min(100, (Math.max(0, m.b) / maxVal) * 100));
+              return `
+                <div class="cbar-row">
+                  <div class="cbar-val left">${m.fmt(m.a)}</div>
+                  <div class="cbar-track left"><div class="cbar-fill-a" style="width:${wA.toFixed(0)}%;"></div></div>
+                  <div class="cbar-label">${m.label}</div>
+                  <div class="cbar-track"><div class="cbar-fill-b" style="width:${wB.toFixed(0)}%;"></div></div>
+                  <div class="cbar-val right">${m.fmt(m.b)}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="h2h-strip">
+            <div class="h2h-box">
+              <div class="eyebrow">As Teammates</div>
+              ${h2h.sameNights > 0 ? `
+                <div class="h2h-stat-line">
+                  <span class="c-green">${sameGamePct}% Game Win Rate</span>
+                  <span class="h2h-stat-sub"> (${h2h.sameW}W–${h2h.sameGP - h2h.sameW}L in ${h2h.sameGP} GP)</span>
+                </div>
+                <div class="h2h-stat-line">
+                  <span class="c-cyan">${sameSeriesPct}% Series Win Rate</span>
+                  <span class="h2h-stat-sub"> (${h2h.sameSeriesW}W–${h2h.sameSeriesL}L${h2h.sameSeriesT ? `–${h2h.sameSeriesT}T` : ''} in ${h2h.sameNights} series)</span>
+                </div>
+              ` : '<div class="h2h-stat-sub">Have not played on the same team yet</div>'}
+            </div>
+            <div class="h2h-box">
+              <div class="eyebrow">Head-to-Head (Opponents)</div>
+              ${h2h.oppNights > 0 ? `
+                <div class="h2h-stat-line">
+                  <span class="c-muted">Games: </span>
+                  <span class="c-cyan">${esc(pA.name)} ${h2h.aOppW}</span> – <span class="c-amber">${h2h.bOppW} ${esc(pB.name)}</span>
+                  <span class="h2h-stat-sub"> (${aOppGamePct}%–${100 - aOppGamePct}%)</span>
+                </div>
+                <div class="h2h-stat-line">
+                  <span class="c-muted">Series: </span>
+                  <span class="c-cyan">${esc(pA.name)} ${h2h.aOppSeriesW}</span> – <span class="c-amber">${h2h.bOppSeriesW} ${esc(pB.name)}</span>${h2h.oppSeriesT ? `<span class="c-muted"> (${h2h.oppSeriesT}T)</span>` : ''}
+                  <span class="h2h-stat-sub"> (${aOppSeriesPct}% across ${h2h.oppNights} series)</span>
+                </div>
+              ` : '<div class="h2h-stat-sub">Have not faced off yet</div>'}
+            </div>
+          </div>
+        </section>
+      `;
+
+      container.querySelectorAll('[data-psub]').forEach((b) => b.addEventListener('click', () => { playerSubTab = b.dataset.psub; render(); }));
+      document.getElementById('cmp-a')?.addEventListener('change', (e) => { compareA = e.target.value; render(); });
+      document.getElementById('cmp-b')?.addEventListener('change', (e) => { compareB = e.target.value; render(); });
+      document.getElementById('btn-share-compare')?.addEventListener('click', (e) => copyShareLink(e.currentTarget));
+      return;
+    }
     let p = allPlayers.find((x) => x.name === selectedPlayer)
       || allPlayers.find((x) => x.name === 'Jeff Bell')
       || allPlayers[0];
@@ -2015,6 +2125,7 @@
     const activeTrendMeta = FORM_TREND_META[formTrendStat] || FORM_TREND_META.modPlusMinus;
 
     container.innerHTML = `
+      ${subToggleHtml}
       <div class="panel" style="padding:14px 18px;">
         <div class="toolbar" style="margin-bottom:0;">
           <div class="toolbar-group">
@@ -2467,6 +2578,7 @@
       </section>
     `;
 
+    container.querySelectorAll('[data-psub]').forEach((b) => b.addEventListener('click', () => { playerSubTab = b.dataset.psub; render(); }));
     document.getElementById('player-select').addEventListener('change', (e) => { selectedPlayer = e.target.value; render(); });
     container.querySelectorAll('[data-player-stat-mode]').forEach((b) => {
       b.addEventListener('click', () => {
@@ -2481,8 +2593,10 @@
       if (!compareB || compareB === compareA) {
         compareB = allPlayers.find((x) => x.name !== compareA)?.name || compareA;
       }
-      activeView = 'records';
+      playerSubTab = 'compare';
+      activeView = 'player';
       render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
     const openPlayerFieldZoom = () => {
       const pProf = computeShotProfile(playerEvents, playerPairs, p.name);
@@ -2561,7 +2675,10 @@
     const seriesList = getActiveSeriesList();
     if (!seriesList.length) { renderLeaderboard(container); return; }
 
-    const allPlayers = aggregateSeasonPlayers(seriesList).sort((a, b) => b.modPlusMinus - a.modPlusMinus);
+    const allPlayers = aggregateSeasonPlayers(seriesList)
+      .filter((p) => !isExcludedPlayer(p.name))
+      .sort((a, b) => b.modPlusMinus - a.modPlusMinus);
+
     const allPerformances = [];
     for (const s of seriesList) {
       for (const row of getSeriesPlayerRows(s)) {
@@ -2569,14 +2686,27 @@
       }
     }
 
-    const recMod = [...allPerformances].sort((a, b) => b.row.modPlusMinus - a.row.modPlusMinus)[0];
-    const recG = [...allPerformances].sort((a, b) => b.row.goals - a.row.goals)[0];
-    const recA = [...allPerformances].sort((a, b) => b.row.assist - a.row.assist)[0];
-    const recB = [...allPerformances].sort((a, b) => b.row.totalBlocks - a.row.totalBlocks)[0];
-    const recBGS = [...allPerformances].sort((a, b) => b.row.blockGS - a.row.blockGS)[0];
-    const recShot = [...allPerformances].filter((x) => (x.row.assist + x.row.taGS) >= 6).sort((a, b) => b.row.shotNum - a.row.shotNum || b.row.assist - a.row.assist)[0];
+    const top3By = (list, cmp) => [...list].sort(cmp).slice(0, 3);
+    const topMod = top3By(allPerformances, (a, b) => b.row.modPlusMinus - a.row.modPlusMinus || b.row.goals - a.row.goals);
+    const topG = top3By(allPerformances, (a, b) => b.row.goals - a.row.goals || b.row.modPlusMinus - a.row.modPlusMinus);
+    const topA = top3By(allPerformances, (a, b) => b.row.assist - a.row.assist || b.row.modPlusMinus - a.row.modPlusMinus);
+    const topB = top3By(allPerformances, (a, b) => b.row.totalBlocks - a.row.totalBlocks || b.row.modPlusMinus - a.row.modPlusMinus);
+    const topBGS = top3By(allPerformances, (a, b) => b.row.blockGS - a.row.blockGS || b.row.totalBlocks - a.row.totalBlocks);
+    const topShot = top3By(
+      allPerformances.filter((x) => (x.row.assist + x.row.taGS) >= 6),
+      (a, b) => b.row.shotNum - a.row.shotNum || b.row.assist - a.row.assist
+    );
 
-    // Playful "Unlucky & Fun" Superlatives
+    const recordItems = [
+      topMod.length ? { icon: 'rec_points', title: 'Most Points in a Day', top: topMod, fmtVal: (r) => fmtPts(r.modPlusMinus), cls: 'c-green' } : null,
+      topG.length ? { icon: 'rec_goals', title: 'Most Goals in a Day', top: topG, fmtVal: (r) => `${r.goals} G`, cls: 'c-cyan' } : null,
+      topA.length ? { icon: 'rec_assists', title: 'Most Assists in a Day', top: topA, fmtVal: (r) => `${r.assist} A`, cls: 'c-sky' } : null,
+      topB.length ? { icon: 'rec_blocks', title: 'Most Blocks in a Day', top: topB, fmtVal: (r) => `${r.totalBlocks} BLK`, cls: 'c-amber' } : null,
+      topBGS.length ? { icon: 'rec_gs_blocks', title: 'Most Goal-Shot Blocks', top: topBGS, fmtVal: (r) => `${r.blockGS} GS`, cls: 'c-amber' } : null,
+      topShot.length ? { icon: 'rec_shooting', title: 'Best Shooting Day (6+ Att)', top: topShot, fmtVal: (r) => r.shotPct, cls: 'c-cyan' } : null
+    ].filter(Boolean);
+
+    // Playful & Silly Awards (existing 6 + 11 inclusive/comedic awards)
     const losingPerfs = allPerformances.filter((x) => {
       const wA = x.series.teams?.A?.wins || 0, wB = x.series.teams?.B?.wins || 0;
       const winTeam = wA > wB ? (x.series.teams?.A?.name || 'Dark') : (wB > wA ? (x.series.teams?.B?.name || 'Light') : null);
@@ -2585,91 +2715,288 @@
     const unluckiest = [...losingPerfs].sort((a, b) => b.row.modPlusMinus - a.row.modPlusMinus)[0];
     const mostTO = [...allPerformances].sort((a, b) => b.row.totalTO - a.row.totalTO)[0];
     const regs25 = allPlayers.filter((x) => x.gamesPlayed >= 25);
-    const cleanest = [...(regs25.length ? regs25 : allPlayers)].sort((a, b) => (a.totalTO / Math.max(1, a.seriesPlayed)) - (b.totalTO / Math.max(1, b.seriesPlayed)))[0];
+    const regs15 = allPlayers.filter((x) => x.gamesPlayed >= 15);
+    const regs10 = allPlayers.filter((x) => x.gamesPlayed >= 10);
+    const regPool = regs25.length ? regs25 : (regs15.length ? regs15 : (regs10.length ? regs10 : allPlayers));
+    const minRegLabel = regs25.length ? '25+ GP' : (regs15.length ? '15+ GP' : (regs10.length ? '10+ GP' : 'all'));
+
+    const cleanest = [...regPool].sort((a, b) => (a.totalTO / Math.max(1, a.seriesPlayed)) - (b.totalTO / Math.max(1, b.seriesPlayed)))[0];
     const losingMvpCounts = new Map();
     for (const p of allPlayers) {
       const cnt = p.history.filter((h) => h.isMvp && h.wonSeries === -1).length;
       if (cnt > 0) losingMvpCounts.set(p.name, { player: p, count: cnt });
     }
     const losingMvpKing = Array.from(losingMvpCounts.values()).sort((a, b) => b.count - a.count || b.player.modPlusMinus - a.player.modPlusMinus)[0];
-    const ironLungs = [...allPlayers].sort((a, b) => b.gamesPlayed - a.gamesPlayed || b.seriesPlayed - a.seriesPlayed)[0];
+    // Exclude Richie from Iron Lungs per league request
+    const ironLungsPool = allPlayers.filter((x) => x.name.trim().toLowerCase() !== 'richie');
+    const ironLungs = [...(ironLungsPool.length ? ironLungsPool : allPlayers)].sort((a, b) => b.gamesPlayed - a.gamesPlayed || b.seriesPlayed - a.seriesPlayed)[0];
     const topSniper = [...allPlayers].filter((x) => (x.assist + x.taGS) >= 20).sort((a, b) => b.shotNum - a.shotNum || b.assist - a.assist)[0];
 
-    const superlatives = [
-      unluckiest ? { icon: 'unluckiest_masterclass', title: 'Unluckiest Masterclass', sub: `Most Points in a series loss · ${unluckiest.series.shortLabel}`, name: unluckiest.row.name, val: fmtPts(unluckiest.row.modPlusMinus), cls: 'c-red', bar: 's-rose', onClick: `_sgwcOpenWeek('${esc(unluckiest.series.id)}')` } : null,
-      mostTO ? { icon: 'charity_award', title: 'Charity Award (Most TO)', sub: `Single-day giveaways · ${mostTO.series.shortLabel}`, name: mostTO.row.name, val: `${mostTO.row.totalTO} TO`, cls: 'c-amber', bar: 's-amber', onClick: `_sgwcOpenWeek('${esc(mostTO.series.id)}')` } : null,
-      losingMvpKing ? { icon: 'losing_mvp_collector', title: 'Losing-Team MVP Collector', sub: 'Series MVPs won on the losing side', name: losingMvpKing.player.name, val: `${losingMvpKing.count}×`, cls: 'c-purple', bar: '', onClick: `_sgwcOpenPlayer('${esc(losingMvpKing.player.name)}')` } : null,
-      cleanest ? { icon: 'cleanest_hands', title: 'Cleanest Hands', sub: `Lowest turnovers/day (${regs25.length ? '25+ GP' : 'all'})`, name: cleanest.name, val: `${(cleanest.totalTO / Math.max(1, cleanest.seriesPlayed)).toFixed(1)}/d`, cls: 'c-green', bar: 's-green', onClick: `_sgwcOpenPlayer('${esc(cleanest.name)}')` } : null,
-      ironLungs ? { icon: 'iron_lungs', title: 'Iron Lungs', sub: `Most total games played (${ironLungs.seriesPlayed} series)`, name: ironLungs.name, val: `${ironLungs.gamesPlayed} GP`, cls: 'c-cyan', bar: 's-cyan', onClick: `_sgwcOpenPlayer('${esc(ironLungs.name)}')` } : null,
-      topSniper ? { icon: 'ultimate_sniper', title: 'Ultimate Sniper', sub: `Highest Shooting % (${topSniper.assist}/${topSniper.assist + topSniper.taGS} att)`, name: topSniper.name, val: topSniper.shotPct, cls: 'c-green', bar: 's-green', onClick: `_sgwcOpenPlayer('${esc(topSniper.name)}')` } : null
+    // 11 Fun / Inclusive Role-Player & Comedic Awards
+    const safeHandsPool = regs15.length ? regs15 : (regs10.length ? regs10 : allPlayers);
+    const safeHands = [...safeHandsPool].sort((a, b) => (a.drop / Math.max(1, a.gamesPlayed)) - (b.drop / Math.max(1, b.gamesPlayed)) || b.gamesPlayed - a.gamesPlayed)[0];
+
+    const cleanSheet = [...allPerformances]
+      .filter((x) => x.row.totalTO === 0 && (x.row.goals + x.row.assist + x.row.totalBlocks) > 0)
+      .sort((a, b) => b.row.modPlusMinus - a.row.modPlusMinus || b.row.gamesPlayed - a.row.gamesPlayed)[0];
+
+    const smoothPool = allPlayers.filter((x) => x.gamesPlayed >= (regs10.length ? 10 : 1) && x.assist >= 5);
+    const smoothOp = [...smoothPool].sort((a, b) => (b.assist / Math.max(0.5, b.throwaway)) - (a.assist / Math.max(0.5, a.throwaway)) || b.assist - a.assist)[0];
+
+    const paintProtector = [...allPlayers].filter((x) => x.blockGS > 0).sort((a, b) => b.blockGS - a.blockGS || b.totalBlocks - a.totalBlocks)[0];
+
+    const sundayRegPool = allPlayers.filter((x) => x.nightMvps === 0 && x.seriesPlayed > 0);
+    const sundayRegular = [...(sundayRegPool.length ? sundayRegPool : allPlayers)].sort((a, b) => b.seriesPlayed - a.seriesPlayed || b.gamesPlayed - a.gamesPlayed)[0];
+
+    const balPool = allPlayers.filter((x) => (x.goals + x.assist) >= 10);
+    const perfBalanced = [...(balPool.length ? balPool : allPlayers.filter((x) => (x.goals + x.assist) >= 4))]
+      .sort((a, b) => {
+        const diffA = Math.abs(a.goals - a.assist) / Math.max(1, a.goals + a.assist);
+        const diffB = Math.abs(b.goals - b.assist) / Math.max(1, b.goals + b.assist);
+        return diffA - diffB || (b.goals + b.assist) - (a.goals + a.assist);
+      })[0];
+
+    const shootersShoot = [...allPlayers]
+      .filter((x) => (x.assist + x.taGS) > 0)
+      .sort((a, b) => (b.assist + b.taGS) - (a.assist + a.taGS))[0];
+
+    const goalHogPool = allPlayers.filter((x) => x.goals >= 10);
+    const goalHog = [...(goalHogPool.length ? goalHogPool : allPlayers.filter((x) => x.goals >= 4))]
+      .sort((a, b) => (b.goals / Math.max(0.5, b.assist)) - (a.goals / Math.max(0.5, a.assist)) || b.goals - a.goals)[0];
+
+    // Doink King & Green Light from Goalty Studio highlights / goal2
+    const doinkCounts = new Map();
+    const twoPtCounts = new Map();
+    for (const s of seriesList) {
+      for (const h of (s.highlights || [])) {
+        const lbl = String(h.label || h.tag || '').toLowerCase();
+        if (!h.playerName || isExcludedPlayer(h.playerName)) continue;
+        if (lbl === 'doink' || lbl === 'hit post' || lbl === 'hitpost') {
+          doinkCounts.set(h.playerName, (doinkCounts.get(h.playerName) || 0) + 1);
+        }
+        if (lbl.includes('2pt') || lbl.includes('2-pt') || lbl === '2pt_attempt') {
+          twoPtCounts.set(h.playerName, (twoPtCounts.get(h.playerName) || 0) + 1);
+        }
+      }
+      for (const ev of (s.events || [])) {
+        if (ev.stat === 'goal2' && ev.playerName && !isExcludedPlayer(ev.playerName)) {
+          twoPtCounts.set(ev.playerName, (twoPtCounts.get(ev.playerName) || 0) + 1);
+        }
+      }
+    }
+    const doinkKing = Array.from(doinkCounts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+    const greenLight = Array.from(twoPtCounts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+
+    const unluckyPool = regs15.length ? regs15 : (regs10.length ? regs10 : allPlayers);
+    const unluckyCharm = [...unluckyPool]
+      .filter((x) => x.gameWinPct >= 0)
+      .sort((a, b) => a.gameWinPct - b.gameWinPct || b.gamesPlayed - a.gamesPlayed)[0];
+
+    const popBadge = (emoji, tone) => `<div class="pop-badge-icon pop-${tone}" aria-hidden="true">${emoji}</div>`;
+
+    const playfulAwards = [
+      unluckiest ? { imgKey: 'unluckiest_masterclass', title: 'Unluckiest Masterclass', sub: `Most Points in a series loss · ${unluckiest.series.shortLabel}`, name: unluckiest.row.name, val: fmtPts(unluckiest.row.modPlusMinus), cls: 'c-red', bar: 's-rose', onClick: `_sgwcOpenWeek('${esc(unluckiest.series.id)}')` } : null,
+      mostTO ? { imgKey: 'charity_award', title: 'Charity Award', sub: `Most single-day giveaways · ${mostTO.series.shortLabel}`, name: mostTO.row.name, val: `${mostTO.row.totalTO} TO`, cls: 'c-amber', bar: 's-amber', onClick: `_sgwcOpenWeek('${esc(mostTO.series.id)}')` } : null,
+      losingMvpKing ? { imgKey: 'losing_mvp_collector', title: 'Losing-Team MVP Collector', sub: 'Series MVPs won on the losing side', name: losingMvpKing.player.name, val: `${losingMvpKing.count}×`, cls: 'c-purple', bar: '', onClick: `_sgwcOpenPlayer('${esc(losingMvpKing.player.name)}')` } : null,
+      cleanest ? { imgKey: 'cleanest_hands', title: 'Cleanest Hands', sub: `Lowest turnovers/day (${minRegLabel})`, name: cleanest.name, val: `${(cleanest.totalTO / Math.max(1, cleanest.seriesPlayed)).toFixed(1)}/d`, cls: 'c-green', bar: 's-green', onClick: `_sgwcOpenPlayer('${esc(cleanest.name)}')` } : null,
+      ironLungs ? { imgKey: 'iron_lungs', title: 'Iron Lungs', sub: `Most total games played (${ironLungs.seriesPlayed} series)`, name: ironLungs.name, val: `${ironLungs.gamesPlayed} GP`, cls: 'c-cyan', bar: 's-cyan', onClick: `_sgwcOpenPlayer('${esc(ironLungs.name)}')` } : null,
+      topSniper ? { imgKey: 'ultimate_sniper', title: 'Ultimate Sniper', sub: `Highest Shooting % (${topSniper.assist}/${topSniper.assist + topSniper.taGS} att)`, name: topSniper.name, val: topSniper.shotPct, cls: 'c-green', bar: 's-green', onClick: `_sgwcOpenPlayer('${esc(topSniper.name)}')` } : null,
+      // 11 Fun / Inclusive Role-Player & Comedic Awards
+      safeHands ? { badge: popBadge('🧤', 'green'), title: 'Safe Hands', sub: `Lowest drop rate (${safeHands.drop} drops in ${safeHands.gamesPlayed} GP)`, name: safeHands.name, val: `${safeHands.drop} DRP`, cls: 'c-green', bar: 's-green', onClick: `_sgwcOpenPlayer('${esc(safeHands.name)}')` } : null,
+      cleanSheet ? { badge: popBadge('✨', 'cyan'), title: 'Clean Sheet', sub: `Top 0-turnover day · ${cleanSheet.series.shortLabel}`, name: cleanSheet.row.name, val: `${fmtPts(cleanSheet.row.modPlusMinus)} Pts`, cls: 'c-cyan', bar: 's-cyan', onClick: `_sgwcOpenWeek('${esc(cleanSheet.series.id)}')` } : null,
+      smoothOp ? { badge: popBadge('🕶️', 'sky'), title: 'Smooth Operator', sub: `Best Assist-to-Throwaway ratio (${smoothOp.assist}A / ${smoothOp.throwaway}TA)`, name: smoothOp.name, val: `${(smoothOp.assist / Math.max(1, smoothOp.throwaway)).toFixed(1)}:1`, cls: 'c-sky', bar: 's-cyan', onClick: `_sgwcOpenPlayer('${esc(smoothOp.name)}')` } : null,
+      paintProtector ? { badge: popBadge('🧱', 'amber'), title: 'Paint Protector', sub: 'Most Goal-Shot Blocks guarding the hoop', name: paintProtector.name, val: `${paintProtector.blockGS} GS`, cls: 'c-amber', bar: 's-amber', onClick: `_sgwcOpenPlayer('${esc(paintProtector.name)}')` } : null,
+      sundayRegular ? { badge: popBadge('📅', 'sky'), title: 'Sunday Regular', sub: 'Most series attended without chasing MVPs', name: sundayRegular.name, val: `${sundayRegular.seriesPlayed} Sun`, cls: 'c-cyan', bar: 's-cyan', onClick: `_sgwcOpenPlayer('${esc(sundayRegular.name)}')` } : null,
+      perfBalanced ? { badge: popBadge('⚖️', 'purple'), title: 'Perfectly Balanced', sub: `Closest to a 50/50 Goals & Assists split`, name: perfBalanced.name, val: `${perfBalanced.goals}G / ${perfBalanced.assist}A`, cls: 'c-purple', bar: '', onClick: `_sgwcOpenPlayer('${esc(perfBalanced.name)}')` } : null,
+      shootersShoot ? { badge: popBadge('🎯', 'amber'), title: 'Shooters Gonna Shoot', sub: `Most total goal-shot attempts (${shootersShoot.shotPct})`, name: shootersShoot.name, val: `${shootersShoot.assist + shootersShoot.taGS} Att`, cls: 'c-amber', bar: 's-amber', onClick: `_sgwcOpenPlayer('${esc(shootersShoot.name)}')` } : null,
+      goalHog ? { badge: popBadge('🐗', 'rose'), title: 'Goal Hog', sub: `Pure finisher (${goalHog.goals}G to ${goalHog.assist}A)`, name: goalHog.name, val: `${goalHog.goals}G`, cls: 'c-red', bar: 's-rose', onClick: `_sgwcOpenPlayer('${esc(goalHog.name)}')` } : null,
+      doinkKing ? { badge: popBadge('🔔', 'amber'), title: 'Doink King', sub: 'Most hoop-post doinks logged in Studio', name: doinkKing[0], val: `${doinkKing[1]}×`, cls: 'c-amber', bar: 's-amber', onClick: `_sgwcOpenPlayer('${esc(doinkKing[0])}')` } : null,
+      greenLight ? { badge: popBadge('🚦', 'green'), title: 'Green Light', sub: 'Most 2-point shots & makes logged', name: greenLight[0], val: `${greenLight[1]}×`, cls: 'c-green', bar: 's-green', onClick: `_sgwcOpenPlayer('${esc(greenLight[0])}')` } : null,
+      unluckyCharm ? { badge: popBadge('🍀', 'rose'), title: 'Unlucky Charm', sub: `Toughest luck in the win column (${unluckyCharm.gamesPlayed} GP)`, name: unluckyCharm.name, val: `${unluckyCharm.gameWinPct}%`, cls: 'c-red', bar: 's-rose', onClick: `_sgwcOpenPlayer('${esc(unluckyCharm.name)}')` } : null
     ].filter(Boolean);
 
-    const recordItems = [
-      { icon: 'rec_points', title: 'Most Points in a Day', rec: recMod, val: fmtPts(recMod.row.modPlusMinus), cls: 'c-green' },
-      { icon: 'rec_goals', title: 'Most Goals in a Day', rec: recG, val: `${recG.row.goals} G`, cls: 'c-cyan' },
-      { icon: 'rec_assists', title: 'Most Assists in a Day', rec: recA, val: `${recA.row.assist} A`, cls: 'c-sky' },
-      { icon: 'rec_blocks', title: 'Most Blocks in a Day', rec: recB, val: `${recB.row.totalBlocks} BLK`, cls: 'c-amber' },
-      { icon: 'rec_gs_blocks', title: 'Most Goal-Shot Blocks', rec: recBGS, val: `${recBGS.row.blockGS} GS`, cls: 'c-amber' },
-      recShot ? { icon: 'rec_shooting', title: 'Best Shooting Day (6+ Att)', rec: recShot, val: recShot.row.shotPct, cls: 'c-cyan' } : null
-    ].filter(Boolean);
+    // Closest Challenger helper for single-holder Season Leader medals
+    const challengerOf = (pool, valFn, fmtGap) => {
+      const sorted = [...pool].filter((x) => valFn(x) > 0).sort((a, b) => valFn(b) - valFn(a));
+      if (sorted.length < 2) return null;
+      const topVal = valFn(sorted[0]);
+      const runner = sorted.find((x) => valFn(x) < topVal);
+      if (!runner) return null;
+      return { name: runner.name, text: fmtGap(topVal, valFn(runner)) };
+    };
 
-    if (!compareA || !allPlayers.some((x) => x.name === compareA)) compareA = allPlayers[0]?.name;
-    if (!compareB || !allPlayers.some((x) => x.name === compareB)) compareB = allPlayers[1]?.name || allPlayers[0]?.name;
-    const pA = allPlayers.find((x) => x.name === compareA);
-    const pB = allPlayers.find((x) => x.name === compareB);
-    const h2h = computeHeadToHead(pA.name, pB.name, seriesList);
-
-    const sameGamePct = h2h.sameGP > 0 ? Math.round((h2h.sameW / h2h.sameGP) * 100) : 0;
-    const sameSeriesPct = h2h.sameNights > 0 ? Math.round((h2h.sameSeriesW / h2h.sameNights) * 100) : 0;
-    const oppTotalG = h2h.aOppW + h2h.bOppW;
-    const aOppGamePct = oppTotalG > 0 ? Math.round((h2h.aOppW / oppTotalG) * 100) : 0;
-    const aOppSeriesPct = h2h.oppNights > 0 ? Math.round((h2h.aOppSeriesW / h2h.oppNights) * 100) : 0;
-
-    const compareMetrics = [
-      { label: 'Game W%', a: Math.max(0, pA.gameWinPct), b: Math.max(0, pB.gameWinPct), fmt: (v) => `${v}%` },
-      { label: 'Points', a: pA.modPlusMinus, b: pB.modPlusMinus, fmt: fmtPts },
-      { label: 'G / Day', a: pA.goals / Math.max(1, pA.seriesPlayed), b: pB.goals / Math.max(1, pB.seriesPlayed), fmt: (v) => v.toFixed(1) },
-      { label: 'A / Day', a: pA.assist / Math.max(1, pA.seriesPlayed), b: pB.assist / Math.max(1, pB.seriesPlayed), fmt: (v) => v.toFixed(1) },
-      { label: 'BLK / Day', a: pA.totalBlocks / Math.max(1, pA.seriesPlayed), b: pB.totalBlocks / Math.max(1, pB.seriesPlayed), fmt: (v) => v.toFixed(1) },
-      { label: 'Shooting %', a: Math.max(0, pA.shotNum), b: Math.max(0, pB.shotNum), fmt: (v) => `${v}%` }
+    const assistDist = computeAssistDistances(seriesList);
+    const serChampPool = regs25.length ? regs25 : allPlayers;
+    const medalCatalog = [
+      // Single-holder / League Leader medals first (with Closest Challenger race lines)
+      { key: 'commissioner', label: 'The Commish', desc: 'League Founder, Commissioner & Sunday Organizer', match: (p) => isCommissioner(p.name) },
+      { key: 'mvp_leader', label: 'MVP Leader', desc: 'Leads the league in total Points', match: (p) => p.modPlusMinus === Math.max(...allPlayers.map((x) => x.modPlusMinus)) && p.modPlusMinus > 0, challenger: challengerOf(allPlayers, (x) => x.modPlusMinus, (t, r) => `${fmtPts(t - r)} Pts behind`) },
+      { key: 'series_champion', label: 'Series Win % Leader', desc: `Highest Series Win % (${regs25.length ? '25+ GP' : 'all'})`, match: (p) => { const mx = Math.max(...serChampPool.map((x) => x.seriesWinPct)); return serChampPool.some((x) => x.name === p.name) && p.seriesWinPct === mx && mx > 0; }, challenger: challengerOf(serChampPool, (x) => x.seriesWinPct, (t, r) => `${r}% (${t - r}% behind)`) },
+      { key: 'scoring_leader', label: 'Scoring Leader', desc: 'Leads the league in total goals', match: (p) => p.goals === Math.max(...allPlayers.map((x) => x.goals)) && p.goals > 0, challenger: challengerOf(allPlayers, (x) => x.goals, (t, r) => `${t - r}G behind`) },
+      { key: 'assist_leader', label: 'Assist Leader', desc: 'Leads the league in total assists', match: (p) => p.assist === Math.max(...allPlayers.map((x) => x.assist)) && p.assist > 0, challenger: challengerOf(allPlayers, (x) => x.assist, (t, r) => `${t - r}A behind`) },
+      { key: 'defensive_anchor', label: 'Defensive Anchor', desc: 'Leads the league in total blocks', match: (p) => p.totalBlocks === Math.max(...allPlayers.map((x) => x.totalBlocks)) && p.totalBlocks > 0, challenger: challengerOf(allPlayers, (x) => x.totalBlocks, (t, r) => `${t - r} BLK behind`) },
+      ...(assistDist.unlocked ? [
+        { key: 'long_bomb', label: 'Long Bomb', desc: `Longest avg assist distance (${assistDist.minNeeded}+ plotted assists)`, match: (p) => assistDist.longestLeaderNames.has(p.name), badgeOf: (p) => { const v = assistDist.byPlayer.get(p.name); return v ? ` · ${v.avgYds.toFixed(1)} yds` : ''; } },
+        { key: 'tap_in_artist', label: 'Tap-In Artist', desc: `Shortest avg assist distance (${assistDist.minNeeded}+ plotted assists)`, match: (p) => assistDist.shortestLeaderNames.has(p.name), badgeOf: (p) => { const v = assistDist.byPlayer.get(p.name); return v ? ` · ${v.avgYds.toFixed(1)} yds` : ''; } }
+      ] : []),
+      // Multi-winner milestone & weekly medals below
+      { key: 'series_mvp', label: 'Series MVP', desc: 'Top Points in a Sunday series', match: (p) => p.nightMvps >= 1, badgeOf: (p) => p.nightMvps > 1 ? ` ×${p.nightMvps}` : '', sortBy: (a, b) => b.nightMvps - a.nightMvps || b.modPlusMinus - a.modPlusMinus },
+      { key: 'iron_man', label: 'Iron Man', desc: 'Played 14+ Sunday series', match: (p) => p.seriesPlayed >= 14, sortBy: (a, b) => b.seriesPlayed - a.seriesPlayed },
+      { key: 'golden_hands', label: 'Golden Hands', desc: 'Under 1 drop per 25 games (25+ GP)', match: (p) => p.gamesPlayed >= 25 && (p.drop * 25) < p.gamesPlayed },
+      { key: 'sharpshooter', label: 'Sharpshooter', desc: '50%+ Shooting % on 20+ attempts', match: (p) => p.shotNum >= 50 && (p.assist + p.taGS) >= 20, sortBy: (a, b) => b.shotNum - a.shotNum },
+      { key: 'born_winner', label: 'Born Winner', desc: '55%+ game win rate (20+ GP)', match: (p) => p.gameWinPct >= 55 && p.gamesPlayed >= 20, sortBy: (a, b) => b.gameWinPct - a.gameWinPct },
+      { key: 'lockdown', label: 'Lockdown', desc: 'Averages 4.0+ blocks/series (5+ series)', match: (p) => p.seriesPlayed >= 5 && (p.totalBlocks / p.seriesPlayed) >= 4.0 },
+      { key: 'goal_machine', label: 'Goal Machine', desc: 'Averages 4.0+ goals/series (5+ series)', match: (p) => p.seriesPlayed >= 5 && (p.goals / p.seriesPlayed) >= 4.0 },
+      { key: 'butter_fingers', label: 'Butter Fingers', desc: 'Over 1 drop per 6 games', match: (p) => p.gamesPlayed >= 1 && (p.drop * 6) > p.gamesPlayed }
     ];
 
+    const leagueConn = computeScoringConnections(seriesList);
+    const topDuos = leagueConn.topDuos.slice(0, 6);
+    const maxDuo = topDuos[0]?.count || 1;
+
     container.innerHTML = `
-      <div class="view-header">
+      <div class="view-header" style="align-items:flex-end;">
         <div>
-          <div class="eyebrow c-cyan">Hall of Fame &amp; Matchups</div>
-          <h2 class="view-title">Single-Day Records &amp; Player Compare</h2>
+          <div class="eyebrow c-cyan">${seasonDisplayName(activeSeason)} Hall of Fame</div>
+          <h2 class="view-title">Records &amp; Awards</h2>
+        </div>
+        <div class="jump-pills">
+          <button type="button" class="btn jump-pill" data-jump="rec-sec-single">Single-Day Records</button>
+          <button type="button" class="btn jump-pill" data-jump="rec-sec-leaders">Season Leaders</button>
+          <button type="button" class="btn jump-pill" data-jump="rec-sec-playful">Playful &amp; Silly Awards</button>
         </div>
       </div>
 
-      <section class="records-grid">
-        ${recordItems.map((it) => `
-          <div class="record-card" onclick="_sgwcOpenWeek('${esc(it.rec.series.id)}')">
-            <div class="award-card-left">
-              <div class="award-sticker-icon">${medalImgHtml(it.icon, it.title)}</div>
-              <div style="min-width:0;">
-                <div class="eyebrow">${it.title}</div>
-                <div class="podium-name" style="margin-top:4px;">${esc(it.rec.row.name)}</div>
-                <div class="podium-sub">${esc(it.rec.series.label)} · ${it.rec.row.team}</div>
-              </div>
-            </div>
-            <div class="podium-val ${it.cls}">${it.val}</div>
-          </div>
-        `).join('')}
-      </section>
-
-      <section class="panel">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+      <!-- SECTION 1: SINGLE-DAY RECORDS -->
+      <section class="panel records-section sec-gold" id="rec-sec-single">
+        <div class="records-sec-head">
           <div>
-            <div class="eyebrow c-purple">Playful League Superlatives</div>
-            <div style="font-size:17px; color:var(--text-secondary);">Unlucky heartbreaks, charity awards, and fun season honors</div>
+            <div class="eyebrow c-gold">Section 1 · Single-Day Record Book</div>
+            <h3 class="records-sec-title">Single-Day Records</h3>
+            <div class="records-sec-sub">Top 3 single-Sunday performances in every major category — click any entry to jump to that week's recap</div>
           </div>
         </div>
         <div class="records-grid">
-          ${superlatives.map((s) => `
+          ${recordItems.map((it) => {
+            const first = it.top[0];
+            const runners = it.top.slice(1);
+            return `
+              <div class="record-card record-card-podium">
+                <button type="button" class="record-top-btn" onclick="_sgwcOpenWeek('${esc(first.series.id)}')">
+                  <div class="award-card-left">
+                    <div class="award-sticker-icon">${medalImgHtml(it.icon, it.title)}</div>
+                    <div style="min-width:0;">
+                      <div class="eyebrow">${it.title}</div>
+                      <div class="podium-name" style="margin-top:4px;">${esc(first.row.name)}</div>
+                      <div class="podium-sub">${esc(first.series.label)} · ${esc(first.row.team)}</div>
+                    </div>
+                  </div>
+                  <div class="podium-val ${it.cls}">${it.fmtVal(first.row)}</div>
+                </button>
+                ${runners.length ? `
+                  <div class="record-runners">
+                    ${runners.map((ru, i) => `
+                      <button type="button" class="record-runner-row" onclick="_sgwcOpenWeek('${esc(ru.series.id)}')">
+                        <span class="record-runner-left">
+                          <span class="record-rank-tag">#${i + 2}</span>
+                          <strong>${esc(ru.row.name)}</strong>
+                          <span class="c-muted">· ${esc(ru.series.shortLabel)}</span>
+                        </span>
+                        <span class="mono" style="font-weight:800;">${it.fmtVal(ru.row)}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </section>
+
+      <!-- SECTION 2: SEASON / LEAGUE LEADERS -->
+      <section class="panel records-section sec-cyan" id="rec-sec-leaders">
+        <div class="records-sec-head">
+          <div>
+            <div class="eyebrow c-cyan">Section 2 · League Trophy Room</div>
+            <h3 class="records-sec-title">Season &amp; League Leaders</h3>
+            <div class="records-sec-sub">Current leader races, closest challengers, and season milestone medals — click any player to view their profile</div>
+          </div>
+        </div>
+        <div class="trophy-room-grid">
+          ${medalCatalog.map((m) => {
+            const holders = allPlayers.filter((p) => m.match(p));
+            if (m.sortBy) holders.sort(m.sortBy);
+            const sizeCls = holders.length === 1 ? 'holders-solo' : (holders.length <= 3 ? 'holders-few' : 'holders-many');
+            return `
+              <div class="trophy-card ${holders.length === 1 ? 'trophy-featured' : ''}">
+                <div class="trophy-icon">${medalImgHtml(m.key, m.label)}</div>
+                <div class="trophy-title">${esc(m.label)}</div>
+                <div class="trophy-desc">${esc(m.desc)}</div>
+                <div class="trophy-holders ${sizeCls}">
+                  ${holders.length
+                    ? holders.map((h) => `<button type="button" class="trophy-holder-chip" onclick="_sgwcOpenPlayer('${esc(h.name)}')">${esc(h.name)}${m.badgeOf ? esc(m.badgeOf(h)) : ''}</button>`).join('')
+                    : '<span class="trophy-unclaimed">Unclaimed</span>'}
+                </div>
+                ${m.challenger && holders.length === 1 ? `
+                  <div class="trophy-challenger">
+                    <span>2nd:</span>
+                    <button type="button" class="challenger-link" onclick="_sgwcOpenPlayer('${esc(m.challenger.name)}')">${esc(m.challenger.name)}</button>
+                    <span class="c-muted">· ${esc(m.challenger.text)}</span>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        ${topDuos.length ? `
+          <div class="duos-subblock">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+              <div>
+                <div class="eyebrow c-amber">Deadliest Duos · Top Assist → Goal Connections</div>
+                <div style="font-size:15.5px; color:var(--text-secondary);">The highest-scoring passer-to-receiver tandems in the league</div>
+              </div>
+              <span class="badge-chip b-amber">${leagueConn.totalPairs} paired goals</span>
+            </div>
+            <div class="duos-grid">
+              ${topDuos.map((d, idx) => {
+                const barW = Math.max(10, Math.round((d.count / maxDuo) * 100));
+                return `
+                  <div class="duo-card">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                      <div class="duo-names">
+                        <span class="mono c-muted">#${idx + 1}</span>
+                        <button type="button" class="player-link-btn c-sky" onclick="_sgwcOpenPlayer('${esc(d.passer)}')">${esc(d.passer)}</button>
+                        <span class="c-muted">→</span>
+                        <button type="button" class="player-link-btn c-green" onclick="_sgwcOpenPlayer('${esc(d.scorer)}')">${esc(d.scorer)}</button>
+                      </div>
+                      <span class="mono" style="font-weight:900; font-size:20px;">
+                        <span class="c-amber">${d.count} G</span>${d.goal2 ? ` <span class="c-muted" style="font-size:14px;">(${d.goal2}×2PT)</span>` : ''}
+                      </span>
+                    </div>
+                    <div class="conn-bar-track"><div class="conn-bar-fill conn-fill-duo" style="width:${barW}%;"></div></div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
+      </section>
+
+      <!-- SECTION 3: PLAYFUL & SILLY AWARDS -->
+      <section class="panel records-section sec-purple" id="rec-sec-playful">
+        <div class="records-sec-head">
+          <div>
+            <div class="eyebrow c-purple">Section 3 · Sunday Hall of Vibes &amp; Infamy</div>
+            <h3 class="records-sec-title">Playful &amp; Silly Awards</h3>
+            <div class="records-sec-sub">Role-player honours, unlucky heartbreaks, charity awards, and Sunday superlatives</div>
+          </div>
+        </div>
+        <div class="records-grid">
+          ${playfulAwards.map((s) => `
             <div class="superlative-card clickable ${s.bar}" onclick="${s.onClick}">
               <div class="award-card-left">
-                <div class="award-sticker-icon">${medalImgHtml(s.icon, s.title)}</div>
+                ${s.imgKey ? `<div class="award-sticker-icon">${medalImgHtml(s.imgKey, s.title)}</div>` : s.badge}
                 <div style="min-width:0;">
                   <div class="eyebrow">${esc(s.title)}</div>
                   <div class="podium-name" style="margin-top:4px;">${esc(s.name)}</div>
@@ -2681,176 +3008,13 @@
           `).join('')}
         </div>
       </section>
-
-      <section class="panel">
-        ${(() => {
-          const assistDist = computeAssistDistances(seriesList);
-          const medalCatalog = [
-            // Single-holder / League Leader medals first
-            { key: 'commissioner', label: 'The Commish', desc: 'League Founder, Commissioner & Sunday Organizer', match: (p) => isCommissioner(p.name) },
-            { key: 'mvp_leader', label: 'MVP Leader', desc: 'Leads the league in total Points', match: (p) => p.modPlusMinus === Math.max(...allPlayers.map((x) => x.modPlusMinus)) && p.modPlusMinus > 0 },
-            { key: 'series_champion', label: 'Series Win % Leader', desc: 'Highest Series Win % (25+ GP)', match: (p) => { const pool = allPlayers.filter((x) => x.gamesPlayed >= 25); const use = pool.length ? pool : allPlayers; const mx = Math.max(...use.map((x) => x.seriesWinPct)); return use.some((x) => x.name === p.name) && p.seriesWinPct === mx && mx > 0; } },
-            { key: 'scoring_leader', label: 'Scoring Leader', desc: 'Leads the league in total goals', match: (p) => p.goals === Math.max(...allPlayers.map((x) => x.goals)) && p.goals > 0 },
-            { key: 'assist_leader', label: 'Assist Leader', desc: 'Leads the league in total assists', match: (p) => p.assist === Math.max(...allPlayers.map((x) => x.assist)) && p.assist > 0 },
-            { key: 'defensive_anchor', label: 'Defensive Anchor', desc: 'Leads the league in total blocks', match: (p) => p.totalBlocks === Math.max(...allPlayers.map((x) => x.totalBlocks)) && p.totalBlocks > 0 },
-            ...(assistDist.unlocked ? [
-              { key: 'long_bomb', label: 'Long Bomb', desc: `Longest avg assist distance (${assistDist.minNeeded}+ plotted assists)`, match: (p) => assistDist.longestLeaderNames.has(p.name), badgeOf: (p) => { const v = assistDist.byPlayer.get(p.name); return v ? ` · ${v.avgYds.toFixed(1)} yds` : ''; } },
-              { key: 'tap_in_artist', label: 'Tap-In Artist', desc: `Shortest avg assist distance (${assistDist.minNeeded}+ plotted assists)`, match: (p) => assistDist.shortestLeaderNames.has(p.name), badgeOf: (p) => { const v = assistDist.byPlayer.get(p.name); return v ? ` · ${v.avgYds.toFixed(1)} yds` : ''; } }
-            ] : []),
-            // Multi-winner milestone & weekly medals below
-            { key: 'series_mvp', label: 'Series MVP', desc: 'Top Points in a Sunday series', match: (p) => p.nightMvps >= 1, badgeOf: (p) => p.nightMvps > 1 ? ` ×${p.nightMvps}` : '', sortBy: (a, b) => b.nightMvps - a.nightMvps || b.modPlusMinus - a.modPlusMinus },
-            { key: 'iron_man', label: 'Iron Man', desc: 'Played 14+ Sunday series', match: (p) => p.seriesPlayed >= 14, sortBy: (a, b) => b.seriesPlayed - a.seriesPlayed },
-            { key: 'golden_hands', label: 'Golden Hands', desc: 'Under 1 drop per 25 games (25+ GP)', match: (p) => p.gamesPlayed >= 25 && (p.drop * 25) < p.gamesPlayed },
-            { key: 'sharpshooter', label: 'Sharpshooter', desc: '50%+ Shooting % on 20+ attempts', match: (p) => p.shotNum >= 50 && (p.assist + p.taGS) >= 20, sortBy: (a, b) => b.shotNum - a.shotNum },
-            { key: 'born_winner', label: 'Born Winner', desc: '55%+ game win rate (20+ GP)', match: (p) => p.gameWinPct >= 55 && p.gamesPlayed >= 20, sortBy: (a, b) => b.gameWinPct - a.gameWinPct },
-            { key: 'lockdown', label: 'Lockdown', desc: 'Averages 4.0+ blocks/series (5+ series)', match: (p) => p.seriesPlayed >= 5 && (p.totalBlocks / p.seriesPlayed) >= 4.0 },
-            { key: 'goal_machine', label: 'Goal Machine', desc: 'Averages 4.0+ goals/series (5+ series)', match: (p) => p.seriesPlayed >= 5 && (p.goals / p.seriesPlayed) >= 4.0 },
-            { key: 'butter_fingers', label: 'Butter Fingers', desc: 'Over 1 drop per 6 games', match: (p) => p.gamesPlayed >= 1 && (p.drop * 6) > p.gamesPlayed }
-          ];
-          return `
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
-              <div>
-                <div class="eyebrow c-gold">League Trophy Room</div>
-                <div style="font-size:17px; color:var(--text-secondary);">All ${medalCatalog.length} season medals and who currently holds each one — click any player to view their profile</div>
-              </div>
-            </div>
-            <div class="trophy-room-grid">
-              ${medalCatalog.map((m) => {
-                const holders = allPlayers.filter((p) => !isExcludedPlayer(p.name) && m.match(p));
-                if (m.sortBy) holders.sort(m.sortBy);
-                const sizeCls = holders.length === 1 ? 'holders-solo' : (holders.length <= 3 ? 'holders-few' : 'holders-many');
-                return `
-                  <div class="trophy-card ${holders.length === 1 ? 'trophy-featured' : ''}">
-                    <div class="trophy-icon">${medalImgHtml(m.key, m.label)}</div>
-                    <div class="trophy-title">${esc(m.label)}</div>
-                    <div class="trophy-desc">${esc(m.desc)}</div>
-                    <div class="trophy-holders ${sizeCls}">
-                      ${holders.length
-                        ? holders.map((h) => `<button type="button" class="trophy-holder-chip" onclick="_sgwcOpenPlayer('${esc(h.name)}')">${esc(h.name)}${m.badgeOf ? esc(m.badgeOf(h)) : ''}</button>`).join('')
-                        : '<span class="trophy-unclaimed">Unclaimed</span>'}
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          `;
-        })()}
-      </section>
-
-      <section class="panel">
-        <div class="toolbar" style="margin-bottom:10px;">
-          <div class="eyebrow">Head-to-Head Player Comparison</div>
-          <button type="button" class="btn" id="btn-share-compare">Share Matchup 🔗</button>
-        </div>
-        <div class="compare-pickers">
-          <select id="cmp-a" class="select-input" style="border-color:color-mix(in srgb, var(--cyan) 50%, transparent);">
-            ${allPlayers.map((x) => `<option value="${esc(x.name)}" ${x.name === pA.name ? 'selected' : ''}>${esc(x.name)} (${x.gamesPlayed} GP)</option>`).join('')}
-          </select>
-          <span class="eyebrow" style="text-align:center;">VS</span>
-          <select id="cmp-b" class="select-input" style="border-color:color-mix(in srgb, var(--amber) 50%, transparent);">
-            ${allPlayers.map((x) => `<option value="${esc(x.name)}" ${x.name === pB.name ? 'selected' : ''}>${esc(x.name)} (${x.gamesPlayed} GP)</option>`).join('')}
-          </select>
-        </div>
-
-        <div class="compare-bars">
-          ${compareMetrics.map((m) => {
-            const maxVal = Math.max(1, Math.abs(m.a), Math.abs(m.b));
-            const wA = Math.max(4, Math.min(100, (Math.max(0, m.a) / maxVal) * 100));
-            const wB = Math.max(4, Math.min(100, (Math.max(0, m.b) / maxVal) * 100));
-            return `
-              <div class="cbar-row">
-                <div class="cbar-val left">${m.fmt(m.a)}</div>
-                <div class="cbar-track left"><div class="cbar-fill-a" style="width:${wA.toFixed(0)}%;"></div></div>
-                <div class="cbar-label">${m.label}</div>
-                <div class="cbar-track"><div class="cbar-fill-b" style="width:${wB.toFixed(0)}%;"></div></div>
-                <div class="cbar-val right">${m.fmt(m.b)}</div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-
-        <div class="h2h-strip">
-          <div class="h2h-box">
-            <div class="eyebrow">As Teammates</div>
-            ${h2h.sameNights > 0 ? `
-              <div class="h2h-stat-line">
-                <span class="c-green">${sameGamePct}% Game Win Rate</span>
-                <span class="h2h-stat-sub"> (${h2h.sameW}W–${h2h.sameGP - h2h.sameW}L in ${h2h.sameGP} GP)</span>
-              </div>
-              <div class="h2h-stat-line">
-                <span class="c-cyan">${sameSeriesPct}% Series Win Rate</span>
-                <span class="h2h-stat-sub"> (${h2h.sameSeriesW}W–${h2h.sameSeriesL}L${h2h.sameSeriesT ? `–${h2h.sameSeriesT}T` : ''} in ${h2h.sameNights} ${h2h.sameNights === 1 ? 'series' : 'series'})</span>
-              </div>
-            ` : '<div class="h2h-stat-sub">Have not played on the same team yet</div>'}
-          </div>
-          <div class="h2h-box">
-            <div class="eyebrow">Head-to-Head (Opponents)</div>
-            ${h2h.oppNights > 0 ? `
-              <div class="h2h-stat-line">
-                <span class="c-muted">Games: </span>
-                <span class="c-cyan">${esc(pA.name)} ${h2h.aOppW}</span> – <span class="c-amber">${h2h.bOppW} ${esc(pB.name)}</span>
-                <span class="h2h-stat-sub"> (${aOppGamePct}%–${100 - aOppGamePct}%)</span>
-              </div>
-              <div class="h2h-stat-line">
-                <span class="c-muted">Series: </span>
-                <span class="c-cyan">${esc(pA.name)} ${h2h.aOppSeriesW}</span> – <span class="c-amber">${h2h.bOppSeriesW} ${esc(pB.name)}</span>${h2h.oppSeriesT ? `<span class="c-muted"> (${h2h.oppSeriesT}T)</span>` : ''}
-                <span class="h2h-stat-sub"> (${aOppSeriesPct}% across ${h2h.oppNights} ${h2h.oppNights === 1 ? 'series' : 'series'})</span>
-              </div>
-            ` : '<div class="h2h-stat-sub">Have not faced off yet</div>'}
-          </div>
-        </div>
-      </section>
-
-      ${(() => {
-        const leagueConn = computeScoringConnections(seriesList);
-        const topDuos = leagueConn.topDuos.slice(0, 6);
-        const maxDuo = topDuos[0]?.count || 1;
-        return `
-          <section class="panel">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-              <div>
-                <div class="eyebrow c-amber">Deadliest Duos · Top Assist → Goal Connections</div>
-                <div style="font-size:17px; color:var(--text-secondary);">The highest-scoring passer-to-receiver tandems in the league</div>
-              </div>
-              ${topDuos.length
-                ? `<span class="badge-chip b-amber">${leagueConn.totalPairs} paired goals</span>`
-                : `<span class="badge-chip">2027 Goalty Studio Feature</span>`}
-            </div>
-            ${topDuos.length ? `
-              <div class="duos-grid">
-                ${topDuos.map((d, idx) => {
-                  const barW = Math.max(10, Math.round((d.count / maxDuo) * 100));
-                  return `
-                    <div class="duo-card">
-                      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-                        <div class="duo-names">
-                          <span class="mono c-muted">#${idx + 1}</span>
-                          <button type="button" class="player-link-btn c-sky" onclick="_sgwcOpenPlayer('${esc(d.passer)}')">${esc(d.passer)}</button>
-                          <span class="c-muted">→</span>
-                          <button type="button" class="player-link-btn c-green" onclick="_sgwcOpenPlayer('${esc(d.scorer)}')">${esc(d.scorer)}</button>
-                        </div>
-                        <span class="mono" style="font-weight:900; font-size:20px;">
-                          <span class="c-amber">${d.count} G</span>${d.goal2 ? ` <span class="c-muted" style="font-size:14px;">(${d.goal2}×2PT)</span>` : ''}
-                        </span>
-                      </div>
-                      <div class="conn-bar-track"><div class="conn-bar-fill conn-fill-duo" style="width:${barW}%;"></div></div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            ` : `
-              <div class="conn-empty">
-                <span><strong>Deadliest Duos</strong> unlocks automatically once <strong>2027 Goalty Studio</strong> games are added — tracking every Assist → Goal connection across the league.</span>
-              </div>
-            `}
-          </section>
-        `;
-      })()}
     `;
 
-    document.getElementById('cmp-a').addEventListener('change', (e) => { compareA = e.target.value; render(); });
-    document.getElementById('cmp-b').addEventListener('change', (e) => { compareB = e.target.value; render(); });
-    document.getElementById('btn-share-compare')?.addEventListener('click', (e) => copyShareLink(e.currentTarget));
+    container.querySelectorAll('[data-jump]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById(btn.dataset.jump)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
   }
 
   /* ---------- Optional Local Preview of a 2027 Goalty Studio Backup ---------- */
@@ -3303,9 +3467,9 @@
 
   function buildShareHash() {
     const parts = [];
-    if (activeView === 'player' && selectedPlayer) parts.push(`player=${encodeURIComponent(selectedPlayer)}`);
+    if (activeView === 'player' && playerSubTab === 'compare' && compareA && compareB) parts.push(`compare=${encodeURIComponent(compareA)},${encodeURIComponent(compareB)}`);
+    else if (activeView === 'player' && selectedPlayer) parts.push(`player=${encodeURIComponent(selectedPlayer)}`);
     else if (activeView === 'weeks' && selectedWeekId) parts.push(`week=${encodeURIComponent(selectedWeekId)}`);
-    else if (activeView === 'records' && compareA && compareB) parts.push(`compare=${encodeURIComponent(compareA)},${encodeURIComponent(compareB)}`);
     else if (activeView !== 'leaderboard') parts.push(`view=${encodeURIComponent(activeView)}`);
     if (activeSeason && activeSeason !== getDefaultSeason()) parts.push(`season=${encodeURIComponent(activeSeason)}`);
     return parts.length ? `#${parts.join('&')}` : '';
@@ -3330,6 +3494,7 @@
 
     if (params.has('player')) {
       selectedPlayer = params.get('player');
+      playerSubTab = 'profile';
       activeView = 'player';
     } else if (params.has('week')) {
       selectedWeekId = params.get('week');
@@ -3338,7 +3503,8 @@
       const pair = params.get('compare').split(',').map((s) => s.trim()).filter(Boolean);
       if (pair[0]) compareA = pair[0];
       if (pair[1]) compareB = pair[1];
-      activeView = 'records';
+      playerSubTab = 'compare';
+      activeView = 'player';
     } else if (params.has('view')) {
       const v = params.get('view');
       if (['leaderboard', 'weeks', 'player', 'records', 'teams'].includes(v)) activeView = v;
