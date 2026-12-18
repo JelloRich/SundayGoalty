@@ -38,6 +38,7 @@
   let ytModal = null; // { videoId, title }
   let compareA = null;
   let compareB = null;
+  let compareStatMode = 'PER_DAY'; // 'PER_DAY' | 'TOTALS'
 
   // Sunday Fair-Team Generator state
   let tbInitialized = false;
@@ -1953,92 +1954,370 @@
       const pA = allPlayers.find((x) => x.name === compareA) || allPlayers[0];
       const pB = allPlayers.find((x) => x.name === compareB) || allPlayers[0];
       const h2h = computeHeadToHead(pA.name, pB.name, seriesList);
+      const badgesA = computePlayerBadges(pA, allPlayers, seriesList);
+      const badgesB = computePlayerBadges(pB, allPlayers, seriesList);
+
+      // 5. Auto-generated Featured Matchups
+      const featuredMatchups = [];
+      const seenPairs = new Set();
+      const addFeatured = (tag, a, b) => {
+        if (!a || !b || a === b) return;
+        const key = [a, b].sort().join('||');
+        if (seenPairs.has(key)) return;
+        seenPairs.add(key);
+        featuredMatchups.push({ tag, a, b });
+      };
+      if (allPlayers.length >= 2) {
+        addFeatured('#1 vs #2 Points', allPlayers[0].name, allPlayers[1].name);
+        const byGoals = [...allPlayers].sort((a, b) => b.goals - a.goals || b.modPlusMinus - a.modPlusMinus);
+        const byBlocks = [...allPlayers].sort((a, b) => b.totalBlocks - a.totalBlocks || b.modPlusMinus - a.modPlusMinus);
+        const topGoal = byGoals[0];
+        const topBlk = byBlocks.find((x) => x.name !== topGoal?.name) || byBlocks[0];
+        if (topGoal && topBlk) addFeatured('Top Scorer vs Top Blocker', topGoal.name, topBlk.name);
+
+        // Most Frequent Rivals (most series on opposite teams)
+        const oppCounts = new Map();
+        for (const s of seriesList) {
+          const rows = getSeriesPlayerRows(s).filter((r) => !isExcludedPlayer(r.name));
+          for (let i = 0; i < rows.length; i++) {
+            for (let j = i + 1; j < rows.length; j++) {
+              if (rows[i].team === rows[j].team) continue;
+              const pair = [rows[i].name, rows[j].name].sort();
+              const k = `${pair[0]}||${pair[1]}`;
+              oppCounts.set(k, (oppCounts.get(k) || 0) + 1);
+            }
+          }
+        }
+        let bestRival = null, bestRivalN = 0;
+        for (const [k, n] of oppCounts.entries()) {
+          if (n > bestRivalN) { bestRivalN = n; bestRival = k; }
+        }
+        if (bestRival && bestRivalN >= 2) {
+          const [r1, r2] = bestRival.split('||');
+          addFeatured(`Most Frequent Rivals (${bestRivalN}×)`, r1, r2);
+        }
+
+        const commish = allPlayers.find((x) => isCommissioner(x.name));
+        const topOther = allPlayers.find((x) => !isCommissioner(x.name));
+        if (commish && topOther) addFeatured('Commish vs #1', commish.name, topOther.name);
+      }
+
+      // 2. Stat Bars (Per Day vs Season Totals) + Category Tally
+      const isPerDay = compareStatMode === 'PER_DAY';
+      const divA = Math.max(1, pA.seriesPlayed || 1);
+      const divB = Math.max(1, pB.seriesPlayed || 1);
+      const compareMetrics = [
+        {
+          label: isPerDay ? 'Points / Day' : 'Total Points',
+          a: isPerDay ? pA.modPlusMinus / divA : pA.modPlusMinus,
+          b: isPerDay ? pB.modPlusMinus / divB : pB.modPlusMinus,
+          fmt: (v) => (isPerDay ? (v >= 0 ? `+${v.toFixed(1)}` : v.toFixed(1)) : fmtPts(v))
+        },
+        {
+          label: isPerDay ? 'Goals / Day' : 'Total Goals',
+          a: isPerDay ? pA.goals / divA : pA.goals,
+          b: isPerDay ? pB.goals / divB : pB.goals,
+          fmt: (v) => (isPerDay ? v.toFixed(1) : `${v}`)
+        },
+        {
+          label: isPerDay ? 'Assists / Day' : 'Total Assists',
+          a: isPerDay ? pA.assist / divA : pA.assist,
+          b: isPerDay ? pB.assist / divB : pB.assist,
+          fmt: (v) => (isPerDay ? v.toFixed(1) : `${v}`)
+        },
+        {
+          label: isPerDay ? 'Blocks / Day' : 'Total Blocks',
+          a: isPerDay ? pA.totalBlocks / divA : pA.totalBlocks,
+          b: isPerDay ? pB.totalBlocks / divB : pB.totalBlocks,
+          fmt: (v) => (isPerDay ? v.toFixed(1) : `${v}`)
+        },
+        {
+          label: isPerDay ? 'TO / Day' : 'Total TO',
+          sub: 'lower wins',
+          lowerWins: true,
+          a: isPerDay ? pA.totalTO / divA : pA.totalTO,
+          b: isPerDay ? pB.totalTO / divB : pB.totalTO,
+          fmt: (v) => (isPerDay ? v.toFixed(1) : `${v}`)
+        },
+        {
+          label: 'Shooting %',
+          a: Math.max(0, pA.shotNum),
+          b: Math.max(0, pB.shotNum),
+          fmt: (v) => `${v}%`
+        },
+        {
+          label: 'Series Win %',
+          a: Math.max(0, pA.seriesWinPct),
+          b: Math.max(0, pB.seriesWinPct),
+          fmt: (v) => `${v}%`
+        },
+        {
+          label: 'Game Win %',
+          a: Math.max(0, pA.gameWinPct),
+          b: Math.max(0, pB.gameWinPct),
+          fmt: (v) => `${v}%`
+        }
+      ];
+
+      let winsA = 0, winsB = 0;
+      const metricRows = compareMetrics.map((m) => {
+        const diff = Number(m.a.toFixed(2)) - Number(m.b.toFixed(2));
+        let winner = 'tie';
+        if (diff !== 0) {
+          if (m.lowerWins) winner = diff < 0 ? 'a' : 'b';
+          else winner = diff > 0 ? 'a' : 'b';
+        }
+        if (winner === 'a') winsA += 1;
+        else if (winner === 'b') winsB += 1;
+        const maxVal = Math.max(1, Math.abs(m.a), Math.abs(m.b));
+        const wA = Math.max(5, Math.min(100, (Math.max(0, m.a) / maxVal) * 100));
+        const wB = Math.max(5, Math.min(100, (Math.max(0, m.b) / maxVal) * 100));
+        return { ...m, winner, wA, wB };
+      });
+
+      const tallyHtml = winsA > winsB
+        ? `<span class="c-cyan">${esc(pA.name)}</span> leads <strong>${winsA}–${winsB}</strong>`
+        : winsB > winsA
+          ? `<span class="c-amber">${esc(pB.name)}</span> leads <strong>${winsB}–${winsA}</strong>`
+          : `All square <strong>${winsA}–${winsB}</strong>`;
+
+      // 3. Rivalry Tug-of-War & Direct Scoring Connections
       const sameGamePct = h2h.sameGP > 0 ? Math.round((h2h.sameW / h2h.sameGP) * 100) : 0;
       const sameSeriesPct = h2h.sameNights > 0 ? Math.round((h2h.sameSeriesW / h2h.sameNights) * 100) : 0;
       const oppTotalG = h2h.aOppW + h2h.bOppW;
-      const aOppGamePct = oppTotalG > 0 ? Math.round((h2h.aOppW / oppTotalG) * 100) : 0;
-      const aOppSeriesPct = h2h.oppNights > 0 ? Math.round((h2h.aOppSeriesW / h2h.oppNights) * 100) : 0;
+      const aOppGamePct = oppTotalG > 0 ? Math.round((h2h.aOppW / oppTotalG) * 100) : 50;
+      const oppDecidedSeries = h2h.aOppSeriesW + h2h.bOppSeriesW;
+      const aOppSeriesPct = oppDecidedSeries > 0 ? Math.round((h2h.aOppSeriesW / oppDecidedSeries) * 100) : 50;
 
-      const compareMetrics = [
-        { label: 'Game W%', a: Math.max(0, pA.gameWinPct), b: Math.max(0, pB.gameWinPct), fmt: (v) => `${v}%` },
-        { label: 'Points', a: pA.modPlusMinus, b: pB.modPlusMinus, fmt: fmtPts },
-        { label: 'G / Day', a: pA.goals / Math.max(1, pA.seriesPlayed), b: pB.goals / Math.max(1, pB.seriesPlayed), fmt: (v) => v.toFixed(1) },
-        { label: 'A / Day', a: pA.assist / Math.max(1, pA.seriesPlayed), b: pB.assist / Math.max(1, pB.seriesPlayed), fmt: (v) => v.toFixed(1) },
-        { label: 'BLK / Day', a: pA.totalBlocks / Math.max(1, pA.seriesPlayed), b: pB.totalBlocks / Math.max(1, pB.seriesPlayed), fmt: (v) => v.toFixed(1) },
-        { label: 'Shooting %', a: Math.max(0, pA.shotNum), b: Math.max(0, pB.shotNum), fmt: (v) => `${v}%` }
-      ];
+      const connections = computeScoringConnections(seriesList);
+      const aToB = connections.thrownFor(pA.name).find((x) => x.name === pB.name);
+      const bToA = connections.thrownFor(pB.name).find((x) => x.name === pA.name);
+      const totalConn = (aToB?.count || 0) + (bToA?.count || 0);
+
+      // 4. Matchup Receipts (up to 8 most recent shared Sundays)
+      const recentShared = [...h2h.sharedSeries].reverse().slice(0, 8);
+
+      const renderHeroCard = (pl, badges, side) => {
+        const isA = side === 'a';
+        const selectId = isA ? 'cmp-a' : 'cmp-b';
+        const serRec = `${pl.seriesWins}W–${pl.seriesLosses}L${pl.seriesTies ? `–${pl.seriesTies}T` : ''}`;
+        const gameRec = `${pl.gameWins}W–${Math.max(0, pl.gamesPlayed - pl.gameWins)}L`;
+        return `
+          <div class="compare-card ${isA ? 'is-a' : 'is-b'}">
+            <select id="${selectId}" class="select-input compare-card-select">
+              ${alphaPlayers.map((x) => `<option value="${esc(x.name)}" ${x.name === pl.name ? 'selected' : ''}>${esc(x.name)} (${x.gamesPlayed} GP)</option>`).join('')}
+            </select>
+            <div class="compare-card-id">
+              <button type="button" class="compare-player-btn" onclick="_sgwcOpenPlayer('${esc(pl.name)}')" title="Open ${esc(pl.name)}'s profile">
+                ${avatarHtml(pl.name, 'avatar-lg', isCommissioner(pl.name) ? 'avatar-commish' : '')}
+                <div class="compare-player-meta">
+                  <div class="compare-player-name">${isCommissioner(pl.name) ? '👑 ' : ''}${esc(pl.name)}</div>
+                  <div class="compare-player-sub">
+                    <span>${pl.seriesPlayed} series · ${pl.gamesPlayed} GP</span>
+                    ${pl.streak ? `<span class="streak-pill ${pl.streak.type === 'hot' ? 'streak-hot' : 'streak-cold'}" title="${esc(pl.streak.detail)}">${esc(pl.streak.short)}</span>` : ''}
+                  </div>
+                </div>
+              </button>
+            </div>
+            <div class="compare-kpi-row">
+              <div class="compare-kpi">
+                <span class="compare-kpi-lbl">Series</span>
+                <span class="compare-kpi-val">${serRec}</span>
+              </div>
+              <div class="compare-kpi">
+                <span class="compare-kpi-lbl">Games</span>
+                <span class="compare-kpi-val">${gameRec}</span>
+              </div>
+              <div class="compare-kpi">
+                <span class="compare-kpi-lbl">MVPs</span>
+                <span class="compare-kpi-val ${pl.nightMvps > 0 ? 'c-amber' : ''}">${pl.nightMvps}×</span>
+              </div>
+              <div class="compare-kpi">
+                <span class="compare-kpi-lbl">Medals</span>
+                <span class="compare-kpi-val ${badges.length > 0 ? 'c-cyan' : ''}">${badges.length}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      };
 
       container.innerHTML = `
         ${subToggleHtml}
-        <section class="panel">
+        <section class="panel compare-panel">
           <div class="toolbar" style="margin-bottom:12px;">
             <div>
-              <div class="eyebrow c-cyan">Head-to-Head Player Comparison</div>
-              <div style="font-size:15.5px; color:var(--text-secondary); margin-top:2px;">Side-by-side stats, teammate chemistry, and direct matchup history</div>
+              <div class="eyebrow c-cyan">Head-to-Head Tale of the Tape</div>
+              <div style="font-size:15.5px; color:var(--text-secondary); margin-top:2px;">Side-by-side stats, rivalry splits, teammate chemistry, and shared Sundays</div>
             </div>
             <button type="button" class="btn" id="btn-share-compare">Share Matchup 🔗</button>
           </div>
-          <div class="compare-pickers">
-            <select id="cmp-a" class="select-input" style="border-color:color-mix(in srgb, var(--cyan) 50%, transparent);">
-              ${alphaPlayers.map((x) => `<option value="${esc(x.name)}" ${x.name === pA.name ? 'selected' : ''}>${esc(x.name)} (${x.gamesPlayed} GP)</option>`).join('')}
-            </select>
-            <span class="eyebrow" style="text-align:center;">VS</span>
-            <select id="cmp-b" class="select-input" style="border-color:color-mix(in srgb, var(--amber) 50%, transparent);">
-              ${alphaPlayers.map((x) => `<option value="${esc(x.name)}" ${x.name === pB.name ? 'selected' : ''}>${esc(x.name)} (${x.gamesPlayed} GP)</option>`).join('')}
-            </select>
+
+          ${featuredMatchups.length ? `
+            <div class="featured-matchups">
+              <span class="eyebrow featured-lbl">Featured:</span>
+              ${featuredMatchups.map((fm) => {
+                const isActive = (fm.a === pA.name && fm.b === pB.name) || (fm.a === pB.name && fm.b === pA.name);
+                return `<button type="button" class="feat-chip ${isActive ? 'active' : ''}" data-feat-a="${esc(fm.a)}" data-feat-b="${esc(fm.b)}"><span class="feat-tag">${esc(fm.tag)}</span><span class="feat-names">${esc(fm.a.split(' ')[0])} vs ${esc(fm.b.split(' ')[0])}</span></button>`;
+              }).join('')}
+            </div>
+          ` : ''}
+
+          <div class="compare-hero-grid">
+            ${renderHeroCard(pA, badgesA, 'a')}
+            <div class="compare-vs-col">
+              <div class="compare-vs-badge">VS</div>
+              <button type="button" class="btn compare-swap-btn" id="btn-swap-compare" title="Swap left and right players">⇄ Swap</button>
+            </div>
+            ${renderHeroCard(pB, badgesB, 'b')}
+          </div>
+
+          <div class="compare-bars-head">
+            <div class="compare-tally">${tallyHtml} <span class="compare-tally-sub">(${metricRows.length} categories)</span></div>
+            <div class="seg-bar">
+              <button type="button" class="seg-btn ${isPerDay ? 'active' : ''}" data-cmp-mode="PER_DAY">Per Day</button>
+              <button type="button" class="seg-btn ${!isPerDay ? 'active' : ''}" data-cmp-mode="TOTALS">Season Totals</button>
+            </div>
           </div>
 
           <div class="compare-bars">
-            ${compareMetrics.map((m) => {
-              const maxVal = Math.max(1, Math.abs(m.a), Math.abs(m.b));
-              const wA = Math.max(4, Math.min(100, (Math.max(0, m.a) / maxVal) * 100));
-              const wB = Math.max(4, Math.min(100, (Math.max(0, m.b) / maxVal) * 100));
-              return `
-                <div class="cbar-row">
-                  <div class="cbar-val left">${m.fmt(m.a)}</div>
-                  <div class="cbar-track left"><div class="cbar-fill-a" style="width:${wA.toFixed(0)}%;"></div></div>
-                  <div class="cbar-label">${m.label}</div>
-                  <div class="cbar-track"><div class="cbar-fill-b" style="width:${wB.toFixed(0)}%;"></div></div>
-                  <div class="cbar-val right">${m.fmt(m.b)}</div>
+            ${metricRows.map((m) => `
+              <div class="cbar-row">
+                <div class="cbar-val left ${m.winner === 'a' ? 'is-win' : m.winner === 'b' ? 'is-lose' : ''}">${m.fmt(m.a)}</div>
+                <div class="cbar-track left"><div class="cbar-fill-a ${m.winner === 'a' ? 'is-win' : m.winner === 'b' ? 'is-lose' : ''}" style="width:${m.wA.toFixed(0)}%;"></div></div>
+                <div class="cbar-label">
+                  <span>${m.label}</span>
+                  ${m.sub ? `<span class="cbar-sub">${m.sub}</span>` : ''}
                 </div>
-              `;
-            }).join('')}
+                <div class="cbar-track"><div class="cbar-fill-b ${m.winner === 'b' ? 'is-win' : m.winner === 'a' ? 'is-lose' : ''}" style="width:${m.wB.toFixed(0)}%;"></div></div>
+                <div class="cbar-val right ${m.winner === 'b' ? 'is-win' : m.winner === 'a' ? 'is-lose' : ''}">${m.fmt(m.b)}</div>
+              </div>
+            `).join('')}
           </div>
 
           <div class="h2h-strip">
             <div class="h2h-box">
-              <div class="eyebrow">As Teammates</div>
-              ${h2h.sameNights > 0 ? `
-                <div class="h2h-stat-line">
-                  <span class="c-green">${sameGamePct}% Game Win Rate</span>
-                  <span class="h2h-stat-sub"> (${h2h.sameW}W–${h2h.sameGP - h2h.sameW}L in ${h2h.sameGP} GP)</span>
+              <div class="h2h-box-head">
+                <span class="eyebrow">Head-to-Head (Opponents)</span>
+                ${h2h.oppNights > 0 ? `<span class="h2h-pill">${h2h.oppNights} series</span>` : ''}
+              </div>
+              ${h2h.oppNights > 0 ? `
+                <div class="tug-block">
+                  <div class="tug-labels">
+                    <span class="c-cyan">${esc(pA.name)} <strong>${h2h.aOppW}</strong></span>
+                    <span class="tug-mid">Games (${aOppGamePct}%–${100 - aOppGamePct}%)</span>
+                    <span class="c-amber"><strong>${h2h.bOppW}</strong> ${esc(pB.name)}</span>
+                  </div>
+                  <div class="tug-bar">
+                    <div class="tug-fill-a" style="width:${aOppGamePct}%;"></div>
+                    <div class="tug-fill-b" style="width:${100 - aOppGamePct}%;"></div>
+                  </div>
                 </div>
-                <div class="h2h-stat-line">
-                  <span class="c-cyan">${sameSeriesPct}% Series Win Rate</span>
-                  <span class="h2h-stat-sub"> (${h2h.sameSeriesW}W–${h2h.sameSeriesL}L${h2h.sameSeriesT ? `–${h2h.sameSeriesT}T` : ''} in ${h2h.sameNights} series)</span>
+                <div class="tug-block">
+                  <div class="tug-labels">
+                    <span class="c-cyan">${esc(pA.name)} <strong>${h2h.aOppSeriesW}</strong></span>
+                    <span class="tug-mid">Series${h2h.oppSeriesT ? ` (${h2h.oppSeriesT}T)` : ''}</span>
+                    <span class="c-amber"><strong>${h2h.bOppSeriesW}</strong> ${esc(pB.name)}</span>
+                  </div>
+                  <div class="tug-bar">
+                    <div class="tug-fill-a" style="width:${aOppSeriesPct}%;"></div>
+                    <div class="tug-fill-b" style="width:${100 - aOppSeriesPct}%;"></div>
+                  </div>
+                </div>
+              ` : '<div class="h2h-stat-sub">Have not faced off on opposite teams yet</div>'}
+            </div>
+
+            <div class="h2h-box">
+              <div class="h2h-box-head">
+                <span class="eyebrow">As Teammates & Chemistry</span>
+                ${h2h.sameNights > 0 ? `<span class="h2h-pill">${h2h.sameNights} series</span>` : ''}
+              </div>
+              ${h2h.sameNights > 0 ? `
+                <div class="tug-block">
+                  <div class="tug-labels">
+                    <span class="c-green"><strong>${sameGamePct}%</strong> Game Win Rate</span>
+                    <span class="tug-mid">${h2h.sameW}W–${h2h.sameGP - h2h.sameW}L (${h2h.sameGP} GP)</span>
+                  </div>
+                  <div class="tug-bar single">
+                    <div class="tug-fill-win" style="width:${sameGamePct}%;"></div>
+                  </div>
+                </div>
+                <div class="tug-block">
+                  <div class="tug-labels">
+                    <span class="c-cyan"><strong>${sameSeriesPct}%</strong> Series Win Rate</span>
+                    <span class="tug-mid">${h2h.sameSeriesW}W–${h2h.sameSeriesL}L${h2h.sameSeriesT ? `–${h2h.sameSeriesT}T` : ''}</span>
+                  </div>
+                  <div class="tug-bar single">
+                    <div class="tug-fill-a" style="width:${sameSeriesPct}%;"></div>
+                  </div>
                 </div>
               ` : '<div class="h2h-stat-sub">Have not played on the same team yet</div>'}
-            </div>
-            <div class="h2h-box">
-              <div class="eyebrow">Head-to-Head (Opponents)</div>
-              ${h2h.oppNights > 0 ? `
-                <div class="h2h-stat-line">
-                  <span class="c-muted">Games: </span>
-                  <span class="c-cyan">${esc(pA.name)} ${h2h.aOppW}</span> – <span class="c-amber">${h2h.bOppW} ${esc(pB.name)}</span>
-                  <span class="h2h-stat-sub"> (${aOppGamePct}%–${100 - aOppGamePct}%)</span>
+              ${totalConn > 0 ? `
+                <div class="conn-mini">
+                  <span class="eyebrow" style="font-size:11px;">Direct Scoring Connections</span>
+                  <div class="conn-mini-vals">
+                    <span><strong class="c-cyan">${esc(pA.name.split(' ')[0])} → ${esc(pB.name.split(' ')[0])}:</strong> ${aToB?.count || 0}G</span>
+                    <span class="c-muted">·</span>
+                    <span><strong class="c-amber">${esc(pB.name.split(' ')[0])} → ${esc(pA.name.split(' ')[0])}:</strong> ${bToA?.count || 0}G</span>
+                  </div>
                 </div>
-                <div class="h2h-stat-line">
-                  <span class="c-muted">Series: </span>
-                  <span class="c-cyan">${esc(pA.name)} ${h2h.aOppSeriesW}</span> – <span class="c-amber">${h2h.bOppSeriesW} ${esc(pB.name)}</span>${h2h.oppSeriesT ? `<span class="c-muted"> (${h2h.oppSeriesT}T)</span>` : ''}
-                  <span class="h2h-stat-sub"> (${aOppSeriesPct}% across ${h2h.oppNights} series)</span>
-                </div>
-              ` : '<div class="h2h-stat-sub">Have not faced off yet</div>'}
+              ` : ''}
             </div>
           </div>
+
+          ${recentShared.length ? `
+            <div class="receipts-section">
+              <div class="receipts-head">
+                <span class="eyebrow c-cyan">Matchup Receipts</span>
+                <span class="receipts-sub">Most recent ${recentShared.length} shared ${recentShared.length === 1 ? 'Sunday' : 'Sundays'} · click any week to open its recap</span>
+              </div>
+              <div class="receipt-list">
+                ${recentShared.map((item) => {
+                  const aBetter = item.rA.modPlusMinus > item.rB.modPlusMinus;
+                  const bBetter = item.rB.modPlusMinus > item.rA.modPlusMinus;
+                  return `
+                    <button type="button" class="receipt-row" onclick="_sgwcOpenWeek('${esc(item.series.id)}')">
+                      <div class="receipt-meta">
+                        <span class="receipt-date">${esc(item.series.shortLabel || item.series.date)}</span>
+                        <span class="receipt-tag ${item.sameTeam ? 'is-mate' : 'is-opp'}">${item.sameTeam ? 'Teammates' : 'Opponents'}</span>
+                        <span class="receipt-score">${esc(item.teamAName)} ${item.winsA}–${item.winsB} ${esc(item.teamBName)}</span>
+                      </div>
+                      <div class="receipt-lines">
+                        <div class="receipt-player ${aBetter ? 'is-win' : ''}">
+                          <span class="receipt-pname c-cyan">${esc(pA.name.split(' ')[0])}</span>
+                          <span class="receipt-pts mono">${fmtPts(item.rA.modPlusMinus)}</span>
+                          <span class="receipt-gab">${item.rA.goals}G · ${item.rA.assist}A · ${item.rA.totalBlocks}B</span>
+                        </div>
+                        <div class="receipt-player ${bBetter ? 'is-win' : ''}">
+                          <span class="receipt-pname c-amber">${esc(pB.name.split(' ')[0])}</span>
+                          <span class="receipt-pts mono">${fmtPts(item.rB.modPlusMinus)}</span>
+                          <span class="receipt-gab">${item.rB.goals}G · ${item.rB.assist}A · ${item.rB.totalBlocks}B</span>
+                        </div>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
         </section>
       `;
 
       container.querySelectorAll('[data-psub]').forEach((b) => b.addEventListener('click', () => { playerSubTab = b.dataset.psub; render(); }));
+      container.querySelectorAll('[data-feat-a]').forEach((b) => b.addEventListener('click', () => {
+        compareA = b.dataset.featA;
+        compareB = b.dataset.featB;
+        render();
+      }));
+      container.querySelectorAll('[data-cmp-mode]').forEach((b) => b.addEventListener('click', () => {
+        compareStatMode = b.dataset.cmpMode;
+        render();
+      }));
+      document.getElementById('btn-swap-compare')?.addEventListener('click', () => {
+        const tmp = compareA;
+        compareA = compareB;
+        compareB = tmp;
+        render();
+      });
       document.getElementById('cmp-a')?.addEventListener('change', (e) => { compareA = e.target.value; render(); });
       document.getElementById('cmp-b')?.addEventListener('change', (e) => { compareB = e.target.value; render(); });
       document.getElementById('btn-share-compare')?.addEventListener('click', (e) => copyShareLink(e.currentTarget));
@@ -2638,6 +2917,7 @@
   function computeHeadToHead(nameA, nameB, seriesList) {
     let sameNights = 0, sameGP = 0, sameW = 0, sameSeriesW = 0, sameSeriesL = 0, sameSeriesT = 0;
     let oppNights = 0, aOppW = 0, bOppW = 0, aOppSeriesW = 0, bOppSeriesW = 0, oppSeriesT = 0;
+    const sharedSeries = [];
     for (const s of seriesList) {
       const rows = getSeriesPlayerRows(s);
       const rA = rows.find((r) => r.name === nameA);
@@ -2648,8 +2928,11 @@
       const teamAName = s.teams?.A?.name || 'Dark';
       const teamBName = s.teams?.B?.name || 'Light';
       const winnerTeam = winsA > winsB ? teamAName : (winsB > winsA ? teamBName : null);
+      const sameTeam = rA.team === rB.team;
 
-      if (rA.team === rB.team) {
+      sharedSeries.push({ series: s, sameTeam, rA, rB, winnerTeam, winsA, winsB, teamAName, teamBName });
+
+      if (sameTeam) {
         sameNights += 1;
         sameGP += Math.min(rA.gamesPlayed || 0, rB.gamesPlayed || 0);
         sameW += Math.min(rA.gameWins || 0, rB.gameWins || 0);
@@ -2667,7 +2950,8 @@
     }
     return {
       sameNights, sameGP, sameW, sameSeriesW, sameSeriesL, sameSeriesT,
-      oppNights, aOppW, bOppW, aOppSeriesW, bOppSeriesW, oppSeriesT
+      oppNights, aOppW, bOppW, aOppSeriesW, bOppSeriesW, oppSeriesT,
+      sharedSeries
     };
   }
 
