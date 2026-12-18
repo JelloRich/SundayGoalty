@@ -1546,7 +1546,6 @@
                     <div id="week-field-slot">
                       ${buildFieldSvg(mapEvents, mapPairs, 'No plotted plays for this filter', { layer: weekMapLayer, stat: weekMapStat, highlightPair: pinnedPair })}
                     </div>
-                    ${renderShotProfileStrip(weekShotProf)}
                   </div>
 
                   <div class="scoring-summary-col">
@@ -1576,6 +1575,7 @@
                         `;
                       }).join('') : '<div class="c-muted" style="font-size:15px; padding:12px 4px;">No paired scoring plays match this filter.</div>'}
                     </div>
+                    ${renderShotProfileStrip(weekShotProf)}
                   </div>
                 </div>
               </section>
