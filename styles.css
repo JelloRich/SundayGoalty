@@ -864,7 +864,7 @@ table.data-table tbody tr:hover td.col-highlight {
 
 .profile-analytics {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) 440px;
+  grid-template-columns: minmax(0, 1.7fr) minmax(480px, 1fr);
   gap: 16px;
   align-items: start;
 }
@@ -2301,7 +2301,7 @@ table.data-table tbody tr:hover td.col-highlight {
 }
 .shot-chart-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(275px, 340px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
   align-items: start;
 }
