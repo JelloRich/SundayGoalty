@@ -688,36 +688,15 @@
         || DATA.series.find((s) => s.youtubeId === latestVid.id)
         || DATA.series.find((s) => !s.isBonus))
       : null;
-    const latestMvps = latestRecapSeries ? getNightMvps(getSeriesPlayerRows(latestRecapSeries)) : [];
-    const latestNameA = latestRecapSeries?.teams?.A?.name || 'Dark';
-    const latestNameB = latestRecapSeries?.teams?.B?.name || 'Light';
-    const latestWinsA = latestRecapSeries?.teams?.A?.wins ?? 0;
-    const latestWinsB = latestRecapSeries?.teams?.B?.wins ?? 0;
-
     container.innerHTML = `
       ${latestVid ? `
         <section class="panel yt-spotlight" style="margin-bottom: 18px;">
           <div class="yt-spotlight-info">
             <div class="eyebrow c-red">Latest Highlight Video · ${esc(DATA.youtube.channelName || '@jellorich221')}</div>
             <h3 class="yt-spotlight-title">${esc(latestVid.title)}</h3>
-            ${latestRecapSeries ? `
-              <div class="yt-snapshot-row">
-                <span class="yt-score-pill">
-                  <span class="yt-score-team ${latestWinsA >= latestWinsB ? 'is-win' : ''}">${esc(latestNameA)} ${latestWinsA}</span>
-                  <span class="yt-score-sep">–</span>
-                  <span class="yt-score-team ${latestWinsB >= latestWinsA ? 'is-win' : ''}">${latestWinsB} ${esc(latestNameB)}</span>
-                </span>
-                ${latestMvps.map((mvp) => `
-                  <button type="button" class="yt-mvp-chip" onclick="_sgwcOpenPlayer('${esc(mvp.name)}')">
-                    <span class="c-gold">★ MVP</span>
-                    <strong>${esc(mvp.name)}</strong>
-                    <span class="yt-mvp-pts">${fmtPts(mvp.modPlusMinus)} Pts</span>
-                  </button>
-                `).join('')}
-              </div>
-            ` : ''}
+            <p class="yt-spotlight-desc">Catch this week's highlights right here, or head over to the YouTube channel for full past games and older clips.</p>
             <div class="yt-actions">
-              ${latestRecapSeries ? `<button type="button" class="btn btn-recap-jump" onclick="_sgwcOpenWeek('${esc(latestRecapSeries.id)}')">Full Recap →</button>` : ''}
+              ${latestRecapSeries ? `<button type="button" class="btn btn-recap-jump" onclick="_sgwcOpenWeek('${esc(latestRecapSeries.id)}')">Recap</button>` : ''}
               <a class="btn btn-yt" href="${esc(latestVid.url)}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
               <a class="btn" href="${esc(DATA.youtube.channelUrl)}" target="_blank" rel="noopener noreferrer">More Videos ↗</a>
             </div>
