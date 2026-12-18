@@ -1877,12 +1877,12 @@
   }
 
   const FORM_TREND_META = {
-    modPlusMinus: { label: 'Points', short: 'Pts', stroke: '#0ea5e9', barPos: '#22c55e', barNeg: '#fb7185', signed: true, fmt: fmtPts, avgFmt: (v) => (v >= 0 ? `+${v.toFixed(1)}` : v.toFixed(1)) },
-    goals:        { label: 'Goals', short: 'Goals', stroke: '#0284c7', barPos: '#22d3ee', barNeg: '#22d3ee', signed: false, fmt: (v) => String(v), avgFmt: (v) => v.toFixed(1) },
-    assist:       { label: 'Assists', short: 'Assists', stroke: '#2563eb', barPos: '#38bdf8', barNeg: '#38bdf8', signed: false, fmt: (v) => String(v), avgFmt: (v) => v.toFixed(1) },
-    totalBlocks:  { label: 'Blocks', short: 'Blocks', stroke: '#d97706', barPos: '#fbbf24', barNeg: '#fbbf24', signed: false, fmt: (v) => String(v), avgFmt: (v) => v.toFixed(1) },
-    totalTO:      { label: 'Turnovers', short: 'TO', stroke: '#e11d48', barPos: '#fb7185', barNeg: '#fb7185', signed: false, lowerIsBetter: true, fmt: (v) => String(v), avgFmt: (v) => v.toFixed(1) },
-    shotNum:      { label: 'Shooting %', short: 'Shot %', stroke: '#059669', barPos: '#34d399', barNeg: '#34d399', signed: false, isPct: true, fmt: (v) => `${v}%`, avgFmt: (v) => `${Math.round(v)}%` }
+    modPlusMinus: { label: 'Points', short: 'Points', unit: 'pts', stroke: '#0ea5e9', barPos: '#22c55e', barNeg: '#fb7185', signed: true, fmt: fmtPts, avgFmt: (v) => (v >= 0 ? `+${v.toFixed(1)}` : v.toFixed(1)) },
+    goals:        { label: 'Goals', short: 'Goals', unit: 'G', stroke: '#0284c7', barPos: '#22d3ee', barNeg: '#22d3ee', signed: false, fmt: (v) => String(v), avgFmt: (v) => v.toFixed(1) },
+    assist:       { label: 'Assists', short: 'Assists', unit: 'A', stroke: '#2563eb', barPos: '#38bdf8', barNeg: '#38bdf8', signed: false, fmt: (v) => String(v), avgFmt: (v) => v.toFixed(1) },
+    totalBlocks:  { label: 'Blocks', short: 'Blocks', unit: 'BLK', stroke: '#d97706', barPos: '#fbbf24', barNeg: '#fbbf24', signed: false, fmt: (v) => String(v), avgFmt: (v) => v.toFixed(1) },
+    totalTO:      { label: 'Turnovers', short: 'TO', unit: 'TO', stroke: '#e11d48', barPos: '#fb7185', barNeg: '#fb7185', signed: false, lowerIsBetter: true, fmt: (v) => String(v), avgFmt: (v) => v.toFixed(1) },
+    shotNum:      { label: 'Shooting %', short: 'Shot %', unit: '', stroke: '#059669', barPos: '#34d399', barNeg: '#34d399', signed: false, isPct: true, fmt: (v) => `${v}%`, avgFmt: (v) => `${Math.round(v)}%` }
   };
 
   function getPlayerCareerBestForStat(playerName, statKey) {
@@ -1945,14 +1945,14 @@
       return slice.reduce((a, b) => a + b, 0) / slice.length;
     });
 
-    // Chart geometry
+    // Chart geometry (dedicated left margin for Y-axis title + ticks, right margin for Avg label)
     const maxRaw = Math.max(...vals, ...rolling, seasonAvg);
     const minRaw = Math.min(...vals, ...rolling, seasonAvg);
     const maxV = meta.isPct ? Math.min(100, Math.max(50, Math.ceil(maxRaw / 10) * 10)) : Math.max(4, Math.ceil(maxRaw * 1.15));
     const minV = meta.signed ? Math.min(-2, Math.floor(minRaw * 1.15)) : 0;
     const span = Math.max(1, maxV - minV);
 
-    const W = 640, H = 250, pL = 48, pR = 26, pT = 32, pB = 46;
+    const W = 680, H = 256, pL = 64, pR = 76, pT = 32, pB = 46;
     const plotW = W - pL - pR;
     const plotH = H - pT - pB;
     const n = chrono.length;
@@ -1962,6 +1962,33 @@
     const yOf = (v) => pT + ((maxV - v) / span) * plotH;
     const y0 = yOf(0);
     const yAvg = yOf(seasonAvg);
+
+    // Clean Y-axis ticks (always include 0, maxV, and minV if signed, plus nice intermediate steps)
+    const rawStep = span / 4;
+    const niceStep = meta.isPct
+      ? (span <= 60 ? 20 : 25)
+      : (rawStep <= 1 ? 1 : (rawStep <= 2 ? 2 : (rawStep <= 5 ? 5 : Math.ceil(rawStep / 5) * 5)));
+    const tickSet = new Set([0, maxV]);
+    if (meta.signed && minV < 0) tickSet.add(minV);
+    for (let v = niceStep; v < maxV; v += niceStep) tickSet.add(v);
+    if (meta.signed && minV < 0) {
+      for (let v = -niceStep; v > minV; v -= niceStep) tickSet.add(v);
+    }
+    const yTicks = Array.from(tickSet).sort((a, b) => b - a).reduce((acc, v) => {
+      const y = yOf(v);
+      const tooClose = acc.some((prev) => Math.abs(prev.y - y) < 17 && v !== 0);
+      if (!tooClose) acc.push({ v, y });
+      return acc;
+    }, []);
+
+    const yGridSvg = yTicks.map(({ v, y }) => {
+      const isZero = v === 0;
+      const lbl = isZero ? (meta.isPct ? '0%' : '0') : meta.fmt(v);
+      return `
+        <line x1="${pL}" y1="${y.toFixed(1)}" x2="${W - pR}" y2="${y.toFixed(1)}" stroke="${isZero ? 'rgba(148,163,184,0.55)' : 'rgba(148,163,184,0.22)'}" stroke-width="${isZero ? '1.3' : '1'}" />
+        <text x="${pL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="11.5" font-weight="700" font-family="ui-monospace,monospace">${esc(lbl)}</text>
+      `;
+    }).join('');
 
     const step = Math.max(1, Math.ceil(n / 6));
 
@@ -2039,8 +2066,9 @@
 
     const rollingPts = rolling.map((v, i) => `${xCenter(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
     const rollingDots = rolling.map((v, i) => `<circle cx="${xCenter(i).toFixed(1)}" cy="${yOf(v).toFixed(1)}" r="3.2" fill="#ffffff" stroke="${meta.stroke}" stroke-width="2" pointer-events="none" />`).join('');
-    const showMinLabel = meta.signed && Math.abs((H - pB) - y0) > 18;
     const defPt = pointMeta[defaultIdx];
+    const unitHtml = meta.unit ? `<span class="form-sum-unit">${esc(meta.unit)}</span>` : '';
+    const yMid = pT + plotH / 2;
 
     const renderReadoutInner = (pt) => {
       const tags = [];
@@ -2073,12 +2101,12 @@
       <div class="form-summary-strip">
         <div class="form-sum-tile">
           <span class="form-sum-lbl">${activeSeason === 'ALL' ? 'Career' : 'Season'} Avg</span>
-          <span class="form-sum-val mono">${meta.avgFmt(seasonAvg)}</span>
+          <span class="form-sum-val mono">${meta.avgFmt(seasonAvg)}${unitHtml}</span>
         </div>
         <div class="form-sum-tile">
           <span class="form-sum-lbl">Last 3 Days</span>
           <span class="form-sum-val mono">
-            ${meta.avgFmt(last3Avg)}
+            <span>${meta.avgFmt(last3Avg)}${unitHtml}</span>
             <span class="form-delta ${deltaCls}">${deltaArrow} ${deltaStr}</span>
           </span>
         </div>
@@ -2096,12 +2124,10 @@
 
       <div class="form-chart-wrap" data-form-meta="${metaJson}" data-form-stat-label="${esc(meta.label)}" data-form-stat-key="${esc(statKey)}">
         <svg viewBox="0 0 ${W} ${H}" class="form-chart-svg">
-          <line x1="${pL}" y1="${y0.toFixed(1)}" x2="${W - pR}" y2="${y0.toFixed(1)}" stroke="rgba(148,163,184,0.45)" stroke-width="1.2" />
-          <line x1="${pL}" y1="${yAvg.toFixed(1)}" x2="${W - pR}" y2="${yAvg.toFixed(1)}" stroke="${meta.stroke}" stroke-opacity="0.5" stroke-dasharray="5 4" stroke-width="1.4" />
-          <text x="${W - pR}" y="${Math.max(pT + 10, yAvg - 5).toFixed(1)}" text-anchor="end" fill="${meta.stroke}" font-size="10.5" font-weight="800" font-family="ui-monospace,monospace">Avg ${meta.avgFmt(seasonAvg)}</text>
-          <text x="${pL - 8}" y="${y0 + 4}" text-anchor="end" fill="#64748b" font-size="12" font-weight="700" font-family="ui-monospace,monospace">0</text>
-          <text x="${pL - 8}" y="${pT + 5}" text-anchor="end" fill="#64748b" font-size="12" font-weight="700" font-family="ui-monospace,monospace">${meta.fmt(maxV)}</text>
-          ${showMinLabel ? `<text x="${pL - 8}" y="${H - pB + 4}" text-anchor="end" fill="#64748b" font-size="12" font-weight="700" font-family="ui-monospace,monospace">${meta.fmt(minV)}</text>` : ''}
+          <text x="15" y="${yMid.toFixed(1)}" text-anchor="middle" fill="#64748b" font-size="11.5" font-weight="800" font-family="system-ui,sans-serif" letter-spacing="0.06em" transform="rotate(-90 15 ${yMid.toFixed(1)})">${esc(meta.label.toUpperCase())}</text>
+          ${yGridSvg}
+          <line x1="${pL}" y1="${yAvg.toFixed(1)}" x2="${W - pR}" y2="${yAvg.toFixed(1)}" stroke="${meta.stroke}" stroke-opacity="0.65" stroke-dasharray="5 4" stroke-width="1.5" />
+          <text x="${W - pR + 7}" y="${(yAvg + 4).toFixed(1)}" text-anchor="start" fill="${meta.stroke}" font-size="11" font-weight="800" font-family="ui-monospace,monospace">Avg ${meta.avgFmt(seasonAvg)}</text>
           ${barsSvg}
           <polyline points="${rollingPts}" fill="none" stroke="${meta.stroke}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" pointer-events="none" />
           ${rollingDots}
