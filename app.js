@@ -694,7 +694,7 @@
           <div class="yt-spotlight-info">
             <div class="eyebrow c-red">Latest Highlight Video · ${esc(DATA.youtube.channelName || '@jellorich221')}</div>
             <h3 class="yt-spotlight-title">${esc(latestVid.title)}</h3>
-            <p class="yt-spotlight-desc">Catch this week's highlights right here, or head over to the YouTube channel for full past games and older clips.</p>
+            <p class="yt-spotlight-desc">Catch this week's highlights right here, or head over to the best goalty YouTube channel around for past games and highlights.</p>
             <div class="yt-actions">
               ${latestRecapSeries ? `<button type="button" class="btn btn-recap-jump" onclick="_sgwcOpenWeek('${esc(latestRecapSeries.id)}')">Recap</button>` : ''}
               <a class="btn btn-yt" href="${esc(latestVid.url)}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
