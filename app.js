@@ -1793,8 +1793,8 @@
     if (p.gamesPlayed >= 25 && (p.drop * 25) < p.gamesPlayed) {
       badges.push({ label: 'Golden Hands', desc: 'Under 1 drop per 25 games.', cls: 'm-gold', tone: 'c-gold', icon: medalImgHtml('golden_hands', 'Golden Hands') });
     }
-    if (p.shotNum >= 50 && (p.assist + p.taGS) >= 20) {
-      badges.push({ label: 'Sharpshooter', desc: '50%+ Shooting % on 20+ attempts.', cls: 'm-ruby', tone: 'c-red', icon: medalImgHtml('sharpshooter', 'Sharpshooter') });
+    if (p.shotNum >= 45 && (p.assist + p.taGS) >= 20) {
+      badges.push({ label: 'Sharpshooter', desc: '45%+ Shooting % on 20+ attempts.', cls: 'm-ruby', tone: 'c-red', icon: medalImgHtml('sharpshooter', 'Sharpshooter') });
     }
     if (p.gameWinPct >= 55 && p.gamesPlayed >= 20) {
       badges.push({ label: 'Born Winner', desc: '55%+ game win rate (20+ GP).', cls: 'm-emerald', tone: 'c-green', icon: medalImgHtml('born_winner', 'Born Winner') });
@@ -1802,8 +1802,8 @@
     if (p.seriesPlayed >= 5 && p.totalBlocks / p.seriesPlayed >= 4.0) {
       badges.push({ label: 'Lockdown', desc: 'Averages 4.0+ blocks over 5+ series.', cls: 'm-purple', tone: 'c-purple', icon: medalImgHtml('lockdown', 'Lockdown') });
     }
-    if (p.seriesPlayed >= 5 && p.goals / p.seriesPlayed >= 4.0) {
-      badges.push({ label: 'Goal Machine', desc: 'Averages 4.0+ goals over 5+ series.', cls: 'm-flame', tone: 'c-amber', icon: medalImgHtml('goal_machine', 'Goal Machine') });
+    if (p.seriesPlayed >= 5 && p.goals / p.seriesPlayed >= 3.4) {
+      badges.push({ label: 'Goal Machine', desc: 'Averages 3.4+ goals over 5+ series.', cls: 'm-flame', tone: 'c-amber', icon: medalImgHtml('goal_machine', 'Goal Machine') });
     }
     if (p.gamesPlayed >= 1 && (p.drop * 6) > p.gamesPlayed) {
       badges.push({ label: 'Butter Fingers', desc: 'Over 1 drop per 6 games.', cls: 'm-flame', tone: 'c-amber', icon: medalImgHtml('butter_fingers', 'Butter Fingers') });
@@ -2779,14 +2779,14 @@
       { key: 'clean_sheet', label: 'Clean Sheet', desc: 'Zero Turnover Day', match: (p) => (cleanSheetCounts.get(p.name) || 0) >= 1, badgeOf: (p) => (cleanSheetCounts.get(p.name) || 0) > 1 ? ` ×${cleanSheetCounts.get(p.name)}` : '', sortBy: (a, b) => (cleanSheetCounts.get(b.name) || 0) - (cleanSheetCounts.get(a.name) || 0) || b.modPlusMinus - a.modPlusMinus },
       { key: 'iron_man', label: 'Iron Man', desc: 'Played 14+ Sunday series', match: (p) => p.seriesPlayed >= 14, sortBy: (a, b) => b.seriesPlayed - a.seriesPlayed },
       { key: 'golden_hands', label: 'Golden Hands', desc: 'Under 1 drop per 25 games (25+ GP)', match: (p) => p.gamesPlayed >= 25 && (p.drop * 25) < p.gamesPlayed },
-      { key: 'sharpshooter', label: 'Sharpshooter', desc: '50%+ Shooting % on 20+ attempts', match: (p) => p.shotNum >= 50 && (p.assist + p.taGS) >= 20, sortBy: (a, b) => b.shotNum - a.shotNum },
+      { key: 'sharpshooter', label: 'Sharpshooter', desc: '45%+ Shooting % on 20+ attempts', match: (p) => p.shotNum >= 45 && (p.assist + p.taGS) >= 20, sortBy: (a, b) => b.shotNum - a.shotNum },
       { key: 'born_winner', label: 'Born Winner', desc: '55%+ game win rate (20+ GP)', match: (p) => p.gameWinPct >= 55 && p.gamesPlayed >= 20, sortBy: (a, b) => b.gameWinPct - a.gameWinPct },
       { key: 'lockdown', label: 'Lockdown', desc: 'Averages 4.0+ blocks/series (5+ series)', match: (p) => p.seriesPlayed >= 5 && (p.totalBlocks / p.seriesPlayed) >= 4.0 },
-      { key: 'goal_machine', label: 'Goal Machine', desc: 'Averages 4.0+ goals/series (5+ series)', match: (p) => p.seriesPlayed >= 5 && (p.goals / p.seriesPlayed) >= 4.0 },
+      { key: 'goal_machine', label: 'Goal Machine', desc: 'Averages 3.4+ goals/series (5+ series)', match: (p) => p.seriesPlayed >= 5 && (p.goals / p.seriesPlayed) >= 3.4 },
       { key: 'butter_fingers', label: 'Butter Fingers', desc: 'Over 1 drop per 6 games', match: (p) => p.gamesPlayed >= 1 && (p.drop * 6) > p.gamesPlayed }
     ];
 
-    // Playful & Silly Awards (Cleanest Hands moved to Leaders, Clean Sheet moved to Milestones, Unlucky Charm removed)
+    // League Superlatives
     const losingPerfs = allPerformances.filter((x) => {
       const wA = x.series.teams?.A?.wins || 0, wB = x.series.teams?.B?.wins || 0;
       const winTeam = wA > wB ? (x.series.teams?.A?.name || 'Dark') : (wB > wA ? (x.series.teams?.B?.name || 'Light') : null);
@@ -2812,9 +2812,6 @@
     const smoothOp = [...smoothPool].sort((a, b) => (b.assist / Math.max(0.5, b.throwaway)) - (a.assist / Math.max(0.5, a.throwaway)) || b.assist - a.assist)[0];
 
     const paintProtector = [...allPlayers].filter((x) => x.blockGS > 0).sort((a, b) => b.blockGS - a.blockGS || b.totalBlocks - a.totalBlocks)[0];
-
-    const sundayRegPool = allPlayers.filter((x) => x.nightMvps === 0 && x.seriesPlayed > 0);
-    const sundayRegular = [...(sundayRegPool.length ? sundayRegPool : allPlayers)].sort((a, b) => b.seriesPlayed - a.seriesPlayed || b.gamesPlayed - a.gamesPlayed)[0];
 
     const balPool = allPlayers.filter((x) => (x.goals + x.assist) >= 10);
     const perfBalanced = [...(balPool.length ? balPool : allPlayers.filter((x) => (x.goals + x.assist) >= 4))]
@@ -2867,8 +2864,7 @@
       paintProtector ? { imgKey: 'paint_protector', title: 'Paint Protector', sub: 'Most Goal-Shot Blocks guarding the hoop', name: paintProtector.name, val: `${paintProtector.blockGS} GS`, cls: 'c-amber', bar: 's-amber', onClick: `_sgwcOpenPlayer('${esc(paintProtector.name)}')` } : null,
       perfBalanced ? { imgKey: 'perfectly_balanced', title: 'Perfectly Balanced', sub: 'Closest to a 50/50 Goals & Assists split', name: perfBalanced.name, val: `${perfBalanced.goals}G / ${perfBalanced.assist}A`, cls: 'c-purple', bar: '', onClick: `_sgwcOpenPlayer('${esc(perfBalanced.name)}')` } : null,
       shootersShoot ? { imgKey: 'shooters_gonna_shoot', title: 'Shooters Gonna Shoot', sub: `Most total goal-shot attempts (${shootersShoot.shotPct})`, name: shootersShoot.name, val: `${shootersShoot.assist + shootersShoot.taGS} Att`, cls: 'c-amber', bar: 's-amber', onClick: `_sgwcOpenPlayer('${esc(shootersShoot.name)}')` } : null,
-      goalHog ? { imgKey: 'goal_hog', title: 'Goal Hog', sub: `Pure finisher (${goalHog.goals}G to ${goalHog.assist}A)`, name: goalHog.name, val: `${goalHog.goals}G`, cls: 'c-red', bar: 's-rose', onClick: `_sgwcOpenPlayer('${esc(goalHog.name)}')` } : null,
-      sundayRegular ? { badge: popBadge('📅', 'sky'), title: 'Sunday Regular', sub: 'Most series attended without chasing MVPs', name: sundayRegular.name, val: `${sundayRegular.seriesPlayed} Sun`, cls: 'c-cyan', bar: 's-cyan', onClick: `_sgwcOpenPlayer('${esc(sundayRegular.name)}')` } : null,
+      goalHog ? { imgKey: 'goal_hog', title: 'Goal Hog', sub: `Highest goals-to-assists ratio (${goalHog.goals}G to ${goalHog.assist}A)`, name: goalHog.name, val: `${goalHog.goals}G`, cls: 'c-red', bar: 's-rose', onClick: `_sgwcOpenPlayer('${esc(goalHog.name)}')` } : null,
       doinkKing ? { badge: popBadge('🔔', 'amber'), title: 'Doink King', sub: 'Most hoop-post doinks logged in Studio', name: doinkKing[0], val: `${doinkKing[1]}×`, cls: 'c-amber', bar: 's-amber', onClick: `_sgwcOpenPlayer('${esc(doinkKing[0])}')` } : null,
       greenLight ? { badge: popBadge('🚦', 'green'), title: 'Green Light', sub: 'Most 2-point shots & makes logged', name: greenLight[0], val: `${greenLight[1]}×`, cls: 'c-green', bar: 's-green', onClick: `_sgwcOpenPlayer('${esc(greenLight[0])}')` } : null
     ].filter(Boolean);
@@ -2876,18 +2872,19 @@
     const leagueConn = computeScoringConnections(seriesList);
     const topDuos = leagueConn.topDuos.slice(0, 6);
     const maxDuo = topDuos[0]?.count || 1;
+    const seasonTag = activeSeason === 'ALL' ? 'All-Time' : seasonDisplayName(activeSeason);
 
     container.innerHTML = `
       <div class="view-header" style="align-items:flex-end;">
         <div>
-          <div class="eyebrow c-cyan">${seasonDisplayName(activeSeason)} Hall of Fame</div>
-          <h2 class="view-title">Records &amp; Awards</h2>
+          <div class="eyebrow c-cyan">Sunday Goalty Hall of Fame</div>
+          <h2 class="view-title">${esc(seasonTag)} Records &amp; Awards</h2>
         </div>
         <div class="jump-pills">
           <button type="button" class="btn jump-pill" data-jump="rec-sec-single">Single-Day Records</button>
           <button type="button" class="btn jump-pill" data-jump="rec-sec-leaders">Season Leaders</button>
-          <button type="button" class="btn jump-pill" data-jump="rec-sec-milestones">Milestone Medals</button>
-          <button type="button" class="btn jump-pill" data-jump="rec-sec-playful">Playful &amp; Silly Awards</button>
+          <button type="button" class="btn jump-pill" data-jump="rec-sec-milestones">Milestones &amp; Medals</button>
+          <button type="button" class="btn jump-pill" data-jump="rec-sec-playful">Superlatives</button>
         </div>
       </div>
 
@@ -2895,7 +2892,7 @@
         <div class="records-sec-head">
           <div>
             <div class="eyebrow c-gold">Single-Day Record Book</div>
-            <h3 class="records-sec-title">Single-Day Records</h3>
+            <h3 class="records-sec-title">${esc(seasonTag)} Single-Day Records</h3>
             <div class="records-sec-sub">Top 3 single-Sunday performances in every major category. Click any entry to jump to that week's recap.</div>
           </div>
         </div>
@@ -2940,8 +2937,8 @@
         <div class="records-sec-head">
           <div>
             <div class="eyebrow c-cyan">Ranked Stat Leaders</div>
-            <h3 class="records-sec-title">Season &amp; League Leaders</h3>
-            <div class="records-sec-sub">Top 3 players in each season stat race. Click any player to open their profile.</div>
+            <h3 class="records-sec-title">${esc(seasonTag)} Leaders</h3>
+            <div class="records-sec-sub">Top 3 players in each stat race. Click any player to open their profile.</div>
           </div>
         </div>
         <div class="records-grid">
@@ -3018,7 +3015,7 @@
         <div class="records-sec-head">
           <div>
             <div class="eyebrow c-sky">League Trophy Room</div>
-            <h3 class="records-sec-title">Milestone &amp; Criteria Medals</h3>
+            <h3 class="records-sec-title">Milestones &amp; Medals</h3>
             <div class="records-sec-sub">Badges earned by hitting specific season or single-day benchmarks. Click any player to view their profile.</div>
           </div>
         </div>
@@ -3026,7 +3023,7 @@
           ${milestoneCatalog.map((m) => {
             const holders = allPlayers.filter((p) => m.match(p));
             if (m.sortBy) holders.sort(m.sortBy);
-            const sizeCls = holders.length === 1 ? 'holders-solo' : (holders.length <= 3 ? 'holders-few' : 'holders-many');
+            const sizeCls = holders.length === 1 ? 'holders-solo' : (holders.length <= 6 ? 'holders-few' : 'holders-many');
             return `
               <div class="trophy-card ${holders.length === 1 ? 'trophy-featured' : ''}">
                 <div class="trophy-icon">${medalImgHtml(m.key, m.label)}</div>
@@ -3046,9 +3043,9 @@
       <section class="panel records-section sec-purple" id="rec-sec-playful">
         <div class="records-sec-head">
           <div>
-            <div class="eyebrow c-purple">Sunday Hall of Vibes &amp; Infamy</div>
-            <h3 class="records-sec-title">Playful &amp; Silly Awards</h3>
-            <div class="records-sec-sub">Role-player honours, unlucky heartbreaks, charity awards, and Sunday superlatives.</div>
+            <div class="eyebrow c-purple">Special Honours &amp; Infamy</div>
+            <h3 class="records-sec-title">League Superlatives</h3>
+            <div class="records-sec-sub">Notable specialists, unlucky heartbreaks, and standout Sunday storylines.</div>
           </div>
         </div>
         <div class="records-grid">
