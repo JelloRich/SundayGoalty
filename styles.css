@@ -2500,6 +2500,7 @@ table.data-table tbody tr:hover td.col-highlight {
 }
 .records-section.sec-gold { border-top-color: var(--amber-bright); }
 .records-section.sec-cyan { border-top-color: var(--cyan-bright); }
+.records-section.sec-indigo { border-top-color: #6366f1; }
 .records-section.sec-purple { border-top-color: #a855f7; }
 .records-sec-head {
   margin-bottom: 16px;

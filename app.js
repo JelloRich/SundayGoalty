@@ -1584,7 +1584,7 @@
             `;
           })() : `
             <div class="panel" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px;">
-              <span class="c-muted" style="font-size:17.5px;">Imported from <strong>2026 Excel Archive</strong> — Field Shot Charts &amp; Play-by-Play Scoring Summaries unlock automatically on 2027 Goalty Studio weeks.</span>
+              <span class="c-muted" style="font-size:17.5px;">Imported from <strong>2026 Excel Archive</strong>. Field Shot Charts &amp; Play-by-Play Scoring Summaries unlock automatically on 2027 Goalty Studio weeks.</span>
               <span class="badge-chip">Excel Archive</span>
             </div>
           `}
@@ -1682,7 +1682,7 @@
 
   /* ---------- VIEW 3: PLAYER PROFILES ---------- */
   function medalImgHtml(key, alt, multCount = 0) {
-    const src = (window.MEDAL_DATA_URIS && window.MEDAL_DATA_URIS[key]) || `medals/set_b_tactical/${key}.png?v=3`;
+    const src = (window.MEDAL_DATA_URIS && window.MEDAL_DATA_URIS[key]) || `medals/set_b_tactical/${key}.png?v=4`;
     const badge = multCount > 1 ? `<span class="medal-count-badge">×${multCount}</span>` : '';
     return `<img src="${src}" alt="${esc(alt)}" loading="lazy" />${badge}`;
   }
@@ -2355,7 +2355,7 @@
 
       ${(() => {
         const bio = (DATA.playerBios && DATA.playerBios[p.name])
-          || `${p.name} has logged ${p.gamesPlayed} ${p.gamesPlayed === 1 ? 'game' : 'games'} with ${p.goals}G, ${p.assist}A, and ${p.totalBlocks} blocks—still building out the Sunday Goalty scouting tape!`;
+          || `${p.name} has logged ${p.gamesPlayed} ${p.gamesPlayed === 1 ? 'game' : 'games'} with ${p.goals}G, ${p.assist}A, and ${p.totalBlocks} blocks, and is still building out the Sunday Goalty scouting tape!`;
         return `
           <div class="recap-story">
             <div class="eyebrow c-cyan">Sunday AI Scouting Report</div>
@@ -2604,7 +2604,7 @@
         ? 'goals'
         : ((playerMapStat === 'goals' && pProf.totG === 0 && pProf.totA > 0) ? 'assists' : playerMapStat);
       fieldZoomModal = {
-        title: `${p.name} — ${effStat === 'goals' ? 'Goal' : 'Assist'} ${playerMapLayer === 'zones' ? 'Hot Zones' : (playerMapLayer === 'heat' ? 'Heatmap' : 'Shot Chart')}`,
+        title: `${p.name} · ${effStat === 'goals' ? 'Goal' : 'Assist'} ${playerMapLayer === 'zones' ? 'Hot Zones' : (playerMapLayer === 'heat' ? 'Heatmap' : 'Shot Chart')}`,
         events: playerEvents,
         pairs: playerPairs,
         emptyHint: `${p.name}'s Map`,
@@ -2706,7 +2706,87 @@
       topShot.length ? { icon: 'rec_shooting', title: 'Best Shooting Day (6+ Att)', top: topShot, fmtVal: (r) => r.shotPct, cls: 'c-cyan' } : null
     ].filter(Boolean);
 
-    // Playful & Silly Awards (existing 6 + 11 inclusive/comedic awards)
+    const regs25 = allPlayers.filter((x) => x.gamesPlayed >= 25);
+    const regs15 = allPlayers.filter((x) => x.gamesPlayed >= 15);
+    const regs10 = allPlayers.filter((x) => x.gamesPlayed >= 10);
+    const regPool = regs25.length ? regs25 : (regs15.length ? regs15 : (regs10.length ? regs10 : allPlayers));
+    const minRegLabel = regs25.length ? '25+ GP' : (regs15.length ? '15+ GP' : (regs10.length ? '10+ GP' : 'all'));
+
+    // Season & League Leaders (Ranked 1st / 2nd / 3rd)
+    const assistDist = computeAssistDistances(seriesList);
+    const serChampPool = regs25.length ? regs25 : allPlayers;
+    const assistDistRanked = assistDist.unlocked
+      ? Array.from(assistDist.byPlayer.entries())
+          .filter(([, info]) => info.count >= assistDist.minNeeded)
+          .map(([name, info]) => ({ name, avgYds: info.avgYds, count: info.count }))
+      : [];
+
+    const leaderRankings = [
+      {
+        icon: 'mvp_leader', title: 'MVP Leader', sub: 'Total Points', cls: 'c-green',
+        top: top3By(allPlayers.filter((x) => x.modPlusMinus > 0), (a, b) => b.modPlusMinus - a.modPlusMinus || b.goals - a.goals)
+          .map((p) => ({ name: p.name, meta: `${p.seriesPlayed} series · ${p.gamesPlayed} GP`, val: fmtPts(p.modPlusMinus) }))
+      },
+      {
+        icon: 'series_champion', title: 'Series Win % Leader', sub: `Highest Series Win % (${regs25.length ? '25+ GP' : 'all'})`, cls: 'c-cyan',
+        top: top3By(serChampPool.filter((x) => x.seriesWinPct > 0), (a, b) => b.seriesWinPct - a.seriesWinPct || b.seriesWins - a.seriesWins)
+          .map((p) => ({ name: p.name, meta: `${p.seriesWins}W–${p.seriesPlayed - p.seriesWins}L (${p.gamesPlayed} GP)`, val: `${p.seriesWinPct}%` }))
+      },
+      {
+        icon: 'scoring_leader', title: 'Scoring Leader', sub: 'Total Goals', cls: 'c-cyan',
+        top: top3By(allPlayers.filter((x) => x.goals > 0), (a, b) => b.goals - a.goals || b.modPlusMinus - a.modPlusMinus)
+          .map((p) => ({ name: p.name, meta: `${(p.goals / Math.max(1, p.seriesPlayed)).toFixed(1)} G/day`, val: `${p.goals} G` }))
+      },
+      {
+        icon: 'assist_leader', title: 'Assist Leader', sub: 'Total Assists', cls: 'c-sky',
+        top: top3By(allPlayers.filter((x) => x.assist > 0), (a, b) => b.assist - a.assist || b.modPlusMinus - a.modPlusMinus)
+          .map((p) => ({ name: p.name, meta: `${(p.assist / Math.max(1, p.seriesPlayed)).toFixed(1)} A/day`, val: `${p.assist} A` }))
+      },
+      {
+        icon: 'defensive_anchor', title: 'Defensive Anchor', sub: 'Total Blocks', cls: 'c-amber',
+        top: top3By(allPlayers.filter((x) => x.totalBlocks > 0), (a, b) => b.totalBlocks - a.totalBlocks || b.block - a.block)
+          .map((p) => ({ name: p.name, meta: `${p.block} field · ${p.blockGS} GS`, val: `${p.totalBlocks} BLK` }))
+      },
+      {
+        icon: 'cleanest_hands', title: 'Cleanest Hands', sub: `Lowest Turnovers / Day (${minRegLabel})`, cls: 'c-green',
+        top: top3By(regPool.filter((x) => x.seriesPlayed > 0), (a, b) => (a.totalTO / Math.max(1, a.seriesPlayed)) - (b.totalTO / Math.max(1, b.seriesPlayed)) || b.gamesPlayed - a.gamesPlayed)
+          .map((p) => ({ name: p.name, meta: `${p.totalTO} TO in ${p.seriesPlayed} series`, val: `${(p.totalTO / Math.max(1, p.seriesPlayed)).toFixed(1)}/d` }))
+      },
+      ...(assistDistRanked.length ? [
+        {
+          icon: 'long_bomb', title: 'Long Bomb', sub: `Longest avg assist distance (${assistDist.minNeeded}+ plotted)`, cls: 'c-amber',
+          top: top3By(assistDistRanked, (a, b) => b.avgYds - a.avgYds).map((x) => ({ name: x.name, meta: `${x.count} plotted assists`, val: `${x.avgYds.toFixed(1)} yds` }))
+        },
+        {
+          icon: 'tap_in_artist', title: 'Tap-In Artist', sub: `Shortest avg assist distance (${assistDist.minNeeded}+ plotted)`, cls: 'c-sky',
+          top: top3By(assistDistRanked, (a, b) => a.avgYds - b.avgYds).map((x) => ({ name: x.name, meta: `${x.count} plotted assists`, val: `${x.avgYds.toFixed(1)} yds` }))
+        }
+      ] : [])
+    ].filter((x) => x.top.length > 0);
+
+    // Clean Sheet counts per player (Zero Turnover Day with >= 1 positive stat)
+    const cleanSheetCounts = new Map();
+    for (const perf of allPerformances) {
+      if (perf.row.totalTO === 0 && (perf.row.goals + perf.row.assist + perf.row.totalBlocks) > 0) {
+        cleanSheetCounts.set(perf.row.name, (cleanSheetCounts.get(perf.row.name) || 0) + 1);
+      }
+    }
+
+    // Milestone & Criteria Medals (Meet / Do Not Meet)
+    const milestoneCatalog = [
+      { key: 'commissioner', label: 'The Commish', desc: 'League Founder, Commissioner & Sunday Organizer', match: (p) => isCommissioner(p.name) },
+      { key: 'series_mvp', label: 'Series MVP', desc: 'Top Points in a Sunday series', match: (p) => p.nightMvps >= 1, badgeOf: (p) => p.nightMvps > 1 ? ` ×${p.nightMvps}` : '', sortBy: (a, b) => b.nightMvps - a.nightMvps || b.modPlusMinus - a.modPlusMinus },
+      { key: 'clean_sheet', label: 'Clean Sheet', desc: 'Zero Turnover Day', match: (p) => (cleanSheetCounts.get(p.name) || 0) >= 1, badgeOf: (p) => (cleanSheetCounts.get(p.name) || 0) > 1 ? ` ×${cleanSheetCounts.get(p.name)}` : '', sortBy: (a, b) => (cleanSheetCounts.get(b.name) || 0) - (cleanSheetCounts.get(a.name) || 0) || b.modPlusMinus - a.modPlusMinus },
+      { key: 'iron_man', label: 'Iron Man', desc: 'Played 14+ Sunday series', match: (p) => p.seriesPlayed >= 14, sortBy: (a, b) => b.seriesPlayed - a.seriesPlayed },
+      { key: 'golden_hands', label: 'Golden Hands', desc: 'Under 1 drop per 25 games (25+ GP)', match: (p) => p.gamesPlayed >= 25 && (p.drop * 25) < p.gamesPlayed },
+      { key: 'sharpshooter', label: 'Sharpshooter', desc: '50%+ Shooting % on 20+ attempts', match: (p) => p.shotNum >= 50 && (p.assist + p.taGS) >= 20, sortBy: (a, b) => b.shotNum - a.shotNum },
+      { key: 'born_winner', label: 'Born Winner', desc: '55%+ game win rate (20+ GP)', match: (p) => p.gameWinPct >= 55 && p.gamesPlayed >= 20, sortBy: (a, b) => b.gameWinPct - a.gameWinPct },
+      { key: 'lockdown', label: 'Lockdown', desc: 'Averages 4.0+ blocks/series (5+ series)', match: (p) => p.seriesPlayed >= 5 && (p.totalBlocks / p.seriesPlayed) >= 4.0 },
+      { key: 'goal_machine', label: 'Goal Machine', desc: 'Averages 4.0+ goals/series (5+ series)', match: (p) => p.seriesPlayed >= 5 && (p.goals / p.seriesPlayed) >= 4.0 },
+      { key: 'butter_fingers', label: 'Butter Fingers', desc: 'Over 1 drop per 6 games', match: (p) => p.gamesPlayed >= 1 && (p.drop * 6) > p.gamesPlayed }
+    ];
+
+    // Playful & Silly Awards (Cleanest Hands moved to Leaders, Clean Sheet moved to Milestones, Unlucky Charm removed)
     const losingPerfs = allPerformances.filter((x) => {
       const wA = x.series.teams?.A?.wins || 0, wB = x.series.teams?.B?.wins || 0;
       const winTeam = wA > wB ? (x.series.teams?.A?.name || 'Dark') : (wB > wA ? (x.series.teams?.B?.name || 'Light') : null);
@@ -2714,13 +2794,6 @@
     });
     const unluckiest = [...losingPerfs].sort((a, b) => b.row.modPlusMinus - a.row.modPlusMinus)[0];
     const mostTO = [...allPerformances].sort((a, b) => b.row.totalTO - a.row.totalTO)[0];
-    const regs25 = allPlayers.filter((x) => x.gamesPlayed >= 25);
-    const regs15 = allPlayers.filter((x) => x.gamesPlayed >= 15);
-    const regs10 = allPlayers.filter((x) => x.gamesPlayed >= 10);
-    const regPool = regs25.length ? regs25 : (regs15.length ? regs15 : (regs10.length ? regs10 : allPlayers));
-    const minRegLabel = regs25.length ? '25+ GP' : (regs15.length ? '15+ GP' : (regs10.length ? '10+ GP' : 'all'));
-
-    const cleanest = [...regPool].sort((a, b) => (a.totalTO / Math.max(1, a.seriesPlayed)) - (b.totalTO / Math.max(1, b.seriesPlayed)))[0];
     const losingMvpCounts = new Map();
     for (const p of allPlayers) {
       const cnt = p.history.filter((h) => h.isMvp && h.wonSeries === -1).length;
@@ -2732,13 +2805,8 @@
     const ironLungs = [...(ironLungsPool.length ? ironLungsPool : allPlayers)].sort((a, b) => b.gamesPlayed - a.gamesPlayed || b.seriesPlayed - a.seriesPlayed)[0];
     const topSniper = [...allPlayers].filter((x) => (x.assist + x.taGS) >= 20).sort((a, b) => b.shotNum - a.shotNum || b.assist - a.assist)[0];
 
-    // 11 Fun / Inclusive Role-Player & Comedic Awards
     const safeHandsPool = regs15.length ? regs15 : (regs10.length ? regs10 : allPlayers);
     const safeHands = [...safeHandsPool].sort((a, b) => (a.drop / Math.max(1, a.gamesPlayed)) - (b.drop / Math.max(1, b.gamesPlayed)) || b.gamesPlayed - a.gamesPlayed)[0];
-
-    const cleanSheet = [...allPerformances]
-      .filter((x) => x.row.totalTO === 0 && (x.row.goals + x.row.assist + x.row.totalBlocks) > 0)
-      .sort((a, b) => b.row.modPlusMinus - a.row.modPlusMinus || b.row.gamesPlayed - a.row.gamesPlayed)[0];
 
     const smoothPool = allPlayers.filter((x) => x.gamesPlayed >= (regs10.length ? 10 : 1) && x.assist >= 5);
     const smoothOp = [...smoothPool].sort((a, b) => (b.assist / Math.max(0.5, b.throwaway)) - (a.assist / Math.max(0.5, a.throwaway)) || b.assist - a.assist)[0];
@@ -2764,7 +2832,6 @@
     const goalHog = [...(goalHogPool.length ? goalHogPool : allPlayers.filter((x) => x.goals >= 4))]
       .sort((a, b) => (b.goals / Math.max(0.5, b.assist)) - (a.goals / Math.max(0.5, a.assist)) || b.goals - a.goals)[0];
 
-    // Doink King & Green Light from Goalty Studio highlights / goal2
     const doinkCounts = new Map();
     const twoPtCounts = new Map();
     for (const s of seriesList) {
@@ -2787,68 +2854,24 @@
     const doinkKing = Array.from(doinkCounts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
     const greenLight = Array.from(twoPtCounts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
 
-    const unluckyPool = regs15.length ? regs15 : (regs10.length ? regs10 : allPlayers);
-    const unluckyCharm = [...unluckyPool]
-      .filter((x) => x.gameWinPct >= 0)
-      .sort((a, b) => a.gameWinPct - b.gameWinPct || b.gamesPlayed - a.gamesPlayed)[0];
-
     const popBadge = (emoji, tone) => `<div class="pop-badge-icon pop-${tone}" aria-hidden="true">${emoji}</div>`;
 
     const playfulAwards = [
       unluckiest ? { imgKey: 'unluckiest_masterclass', title: 'Unluckiest Masterclass', sub: `Most Points in a series loss · ${unluckiest.series.shortLabel}`, name: unluckiest.row.name, val: fmtPts(unluckiest.row.modPlusMinus), cls: 'c-red', bar: 's-rose', onClick: `_sgwcOpenWeek('${esc(unluckiest.series.id)}')` } : null,
       mostTO ? { imgKey: 'charity_award', title: 'Charity Award', sub: `Most single-day giveaways · ${mostTO.series.shortLabel}`, name: mostTO.row.name, val: `${mostTO.row.totalTO} TO`, cls: 'c-amber', bar: 's-amber', onClick: `_sgwcOpenWeek('${esc(mostTO.series.id)}')` } : null,
       losingMvpKing ? { imgKey: 'losing_mvp_collector', title: 'Losing-Team MVP Collector', sub: 'Series MVPs won on the losing side', name: losingMvpKing.player.name, val: `${losingMvpKing.count}×`, cls: 'c-purple', bar: '', onClick: `_sgwcOpenPlayer('${esc(losingMvpKing.player.name)}')` } : null,
-      cleanest ? { imgKey: 'cleanest_hands', title: 'Cleanest Hands', sub: `Lowest turnovers/day (${minRegLabel})`, name: cleanest.name, val: `${(cleanest.totalTO / Math.max(1, cleanest.seriesPlayed)).toFixed(1)}/d`, cls: 'c-green', bar: 's-green', onClick: `_sgwcOpenPlayer('${esc(cleanest.name)}')` } : null,
       ironLungs ? { imgKey: 'iron_lungs', title: 'Iron Lungs', sub: `Most total games played (${ironLungs.seriesPlayed} series)`, name: ironLungs.name, val: `${ironLungs.gamesPlayed} GP`, cls: 'c-cyan', bar: 's-cyan', onClick: `_sgwcOpenPlayer('${esc(ironLungs.name)}')` } : null,
       topSniper ? { imgKey: 'ultimate_sniper', title: 'Ultimate Sniper', sub: `Highest Shooting % (${topSniper.assist}/${topSniper.assist + topSniper.taGS} att)`, name: topSniper.name, val: topSniper.shotPct, cls: 'c-green', bar: 's-green', onClick: `_sgwcOpenPlayer('${esc(topSniper.name)}')` } : null,
-      // 11 Fun / Inclusive Role-Player & Comedic Awards
-      safeHands ? { badge: popBadge('🧤', 'green'), title: 'Safe Hands', sub: `Lowest drop rate (${safeHands.drop} drops in ${safeHands.gamesPlayed} GP)`, name: safeHands.name, val: `${safeHands.drop} DRP`, cls: 'c-green', bar: 's-green', onClick: `_sgwcOpenPlayer('${esc(safeHands.name)}')` } : null,
-      cleanSheet ? { badge: popBadge('✨', 'cyan'), title: 'Clean Sheet', sub: `Top 0-turnover day · ${cleanSheet.series.shortLabel}`, name: cleanSheet.row.name, val: `${fmtPts(cleanSheet.row.modPlusMinus)} Pts`, cls: 'c-cyan', bar: 's-cyan', onClick: `_sgwcOpenWeek('${esc(cleanSheet.series.id)}')` } : null,
-      smoothOp ? { badge: popBadge('🕶️', 'sky'), title: 'Smooth Operator', sub: `Best Assist-to-Throwaway ratio (${smoothOp.assist}A / ${smoothOp.throwaway}TA)`, name: smoothOp.name, val: `${(smoothOp.assist / Math.max(1, smoothOp.throwaway)).toFixed(1)}:1`, cls: 'c-sky', bar: 's-cyan', onClick: `_sgwcOpenPlayer('${esc(smoothOp.name)}')` } : null,
-      paintProtector ? { badge: popBadge('🧱', 'amber'), title: 'Paint Protector', sub: 'Most Goal-Shot Blocks guarding the hoop', name: paintProtector.name, val: `${paintProtector.blockGS} GS`, cls: 'c-amber', bar: 's-amber', onClick: `_sgwcOpenPlayer('${esc(paintProtector.name)}')` } : null,
+      safeHands ? { imgKey: 'safe_hands', title: 'Sticky Fingers', sub: `Lowest drop rate (${safeHands.drop} drops in ${safeHands.gamesPlayed} GP)`, name: safeHands.name, val: `${safeHands.drop} DRP`, cls: 'c-green', bar: 's-green', onClick: `_sgwcOpenPlayer('${esc(safeHands.name)}')` } : null,
+      smoothOp ? { imgKey: 'smooth_operator', title: 'Smooth Operator', sub: `Best Assist-to-Throwaway ratio (${smoothOp.assist}A / ${smoothOp.throwaway}TA)`, name: smoothOp.name, val: `${(smoothOp.assist / Math.max(1, smoothOp.throwaway)).toFixed(1)}:1`, cls: 'c-sky', bar: 's-cyan', onClick: `_sgwcOpenPlayer('${esc(smoothOp.name)}')` } : null,
+      paintProtector ? { imgKey: 'paint_protector', title: 'Paint Protector', sub: 'Most Goal-Shot Blocks guarding the hoop', name: paintProtector.name, val: `${paintProtector.blockGS} GS`, cls: 'c-amber', bar: 's-amber', onClick: `_sgwcOpenPlayer('${esc(paintProtector.name)}')` } : null,
+      perfBalanced ? { imgKey: 'perfectly_balanced', title: 'Perfectly Balanced', sub: 'Closest to a 50/50 Goals & Assists split', name: perfBalanced.name, val: `${perfBalanced.goals}G / ${perfBalanced.assist}A`, cls: 'c-purple', bar: '', onClick: `_sgwcOpenPlayer('${esc(perfBalanced.name)}')` } : null,
+      shootersShoot ? { imgKey: 'shooters_gonna_shoot', title: 'Shooters Gonna Shoot', sub: `Most total goal-shot attempts (${shootersShoot.shotPct})`, name: shootersShoot.name, val: `${shootersShoot.assist + shootersShoot.taGS} Att`, cls: 'c-amber', bar: 's-amber', onClick: `_sgwcOpenPlayer('${esc(shootersShoot.name)}')` } : null,
+      goalHog ? { imgKey: 'goal_hog', title: 'Goal Hog', sub: `Pure finisher (${goalHog.goals}G to ${goalHog.assist}A)`, name: goalHog.name, val: `${goalHog.goals}G`, cls: 'c-red', bar: 's-rose', onClick: `_sgwcOpenPlayer('${esc(goalHog.name)}')` } : null,
       sundayRegular ? { badge: popBadge('📅', 'sky'), title: 'Sunday Regular', sub: 'Most series attended without chasing MVPs', name: sundayRegular.name, val: `${sundayRegular.seriesPlayed} Sun`, cls: 'c-cyan', bar: 's-cyan', onClick: `_sgwcOpenPlayer('${esc(sundayRegular.name)}')` } : null,
-      perfBalanced ? { badge: popBadge('⚖️', 'purple'), title: 'Perfectly Balanced', sub: `Closest to a 50/50 Goals & Assists split`, name: perfBalanced.name, val: `${perfBalanced.goals}G / ${perfBalanced.assist}A`, cls: 'c-purple', bar: '', onClick: `_sgwcOpenPlayer('${esc(perfBalanced.name)}')` } : null,
-      shootersShoot ? { badge: popBadge('🎯', 'amber'), title: 'Shooters Gonna Shoot', sub: `Most total goal-shot attempts (${shootersShoot.shotPct})`, name: shootersShoot.name, val: `${shootersShoot.assist + shootersShoot.taGS} Att`, cls: 'c-amber', bar: 's-amber', onClick: `_sgwcOpenPlayer('${esc(shootersShoot.name)}')` } : null,
-      goalHog ? { badge: popBadge('🐗', 'rose'), title: 'Goal Hog', sub: `Pure finisher (${goalHog.goals}G to ${goalHog.assist}A)`, name: goalHog.name, val: `${goalHog.goals}G`, cls: 'c-red', bar: 's-rose', onClick: `_sgwcOpenPlayer('${esc(goalHog.name)}')` } : null,
       doinkKing ? { badge: popBadge('🔔', 'amber'), title: 'Doink King', sub: 'Most hoop-post doinks logged in Studio', name: doinkKing[0], val: `${doinkKing[1]}×`, cls: 'c-amber', bar: 's-amber', onClick: `_sgwcOpenPlayer('${esc(doinkKing[0])}')` } : null,
-      greenLight ? { badge: popBadge('🚦', 'green'), title: 'Green Light', sub: 'Most 2-point shots & makes logged', name: greenLight[0], val: `${greenLight[1]}×`, cls: 'c-green', bar: 's-green', onClick: `_sgwcOpenPlayer('${esc(greenLight[0])}')` } : null,
-      unluckyCharm ? { badge: popBadge('🍀', 'rose'), title: 'Unlucky Charm', sub: `Toughest luck in the win column (${unluckyCharm.gamesPlayed} GP)`, name: unluckyCharm.name, val: `${unluckyCharm.gameWinPct}%`, cls: 'c-red', bar: 's-rose', onClick: `_sgwcOpenPlayer('${esc(unluckyCharm.name)}')` } : null
+      greenLight ? { badge: popBadge('🚦', 'green'), title: 'Green Light', sub: 'Most 2-point shots & makes logged', name: greenLight[0], val: `${greenLight[1]}×`, cls: 'c-green', bar: 's-green', onClick: `_sgwcOpenPlayer('${esc(greenLight[0])}')` } : null
     ].filter(Boolean);
-
-    // Closest Challenger helper for single-holder Season Leader medals
-    const challengerOf = (pool, valFn, fmtGap) => {
-      const sorted = [...pool].filter((x) => valFn(x) > 0).sort((a, b) => valFn(b) - valFn(a));
-      if (sorted.length < 2) return null;
-      const topVal = valFn(sorted[0]);
-      const runner = sorted.find((x) => valFn(x) < topVal);
-      if (!runner) return null;
-      return { name: runner.name, text: fmtGap(topVal, valFn(runner)) };
-    };
-
-    const assistDist = computeAssistDistances(seriesList);
-    const serChampPool = regs25.length ? regs25 : allPlayers;
-    const medalCatalog = [
-      // Single-holder / League Leader medals first (with Closest Challenger race lines)
-      { key: 'commissioner', label: 'The Commish', desc: 'League Founder, Commissioner & Sunday Organizer', match: (p) => isCommissioner(p.name) },
-      { key: 'mvp_leader', label: 'MVP Leader', desc: 'Leads the league in total Points', match: (p) => p.modPlusMinus === Math.max(...allPlayers.map((x) => x.modPlusMinus)) && p.modPlusMinus > 0, challenger: challengerOf(allPlayers, (x) => x.modPlusMinus, (t, r) => `${fmtPts(t - r)} Pts behind`) },
-      { key: 'series_champion', label: 'Series Win % Leader', desc: `Highest Series Win % (${regs25.length ? '25+ GP' : 'all'})`, match: (p) => { const mx = Math.max(...serChampPool.map((x) => x.seriesWinPct)); return serChampPool.some((x) => x.name === p.name) && p.seriesWinPct === mx && mx > 0; }, challenger: challengerOf(serChampPool, (x) => x.seriesWinPct, (t, r) => `${r}% (${t - r}% behind)`) },
-      { key: 'scoring_leader', label: 'Scoring Leader', desc: 'Leads the league in total goals', match: (p) => p.goals === Math.max(...allPlayers.map((x) => x.goals)) && p.goals > 0, challenger: challengerOf(allPlayers, (x) => x.goals, (t, r) => `${t - r}G behind`) },
-      { key: 'assist_leader', label: 'Assist Leader', desc: 'Leads the league in total assists', match: (p) => p.assist === Math.max(...allPlayers.map((x) => x.assist)) && p.assist > 0, challenger: challengerOf(allPlayers, (x) => x.assist, (t, r) => `${t - r}A behind`) },
-      { key: 'defensive_anchor', label: 'Defensive Anchor', desc: 'Leads the league in total blocks', match: (p) => p.totalBlocks === Math.max(...allPlayers.map((x) => x.totalBlocks)) && p.totalBlocks > 0, challenger: challengerOf(allPlayers, (x) => x.totalBlocks, (t, r) => `${t - r} BLK behind`) },
-      ...(assistDist.unlocked ? [
-        { key: 'long_bomb', label: 'Long Bomb', desc: `Longest avg assist distance (${assistDist.minNeeded}+ plotted assists)`, match: (p) => assistDist.longestLeaderNames.has(p.name), badgeOf: (p) => { const v = assistDist.byPlayer.get(p.name); return v ? ` · ${v.avgYds.toFixed(1)} yds` : ''; } },
-        { key: 'tap_in_artist', label: 'Tap-In Artist', desc: `Shortest avg assist distance (${assistDist.minNeeded}+ plotted assists)`, match: (p) => assistDist.shortestLeaderNames.has(p.name), badgeOf: (p) => { const v = assistDist.byPlayer.get(p.name); return v ? ` · ${v.avgYds.toFixed(1)} yds` : ''; } }
-      ] : []),
-      // Multi-winner milestone & weekly medals below
-      { key: 'series_mvp', label: 'Series MVP', desc: 'Top Points in a Sunday series', match: (p) => p.nightMvps >= 1, badgeOf: (p) => p.nightMvps > 1 ? ` ×${p.nightMvps}` : '', sortBy: (a, b) => b.nightMvps - a.nightMvps || b.modPlusMinus - a.modPlusMinus },
-      { key: 'iron_man', label: 'Iron Man', desc: 'Played 14+ Sunday series', match: (p) => p.seriesPlayed >= 14, sortBy: (a, b) => b.seriesPlayed - a.seriesPlayed },
-      { key: 'golden_hands', label: 'Golden Hands', desc: 'Under 1 drop per 25 games (25+ GP)', match: (p) => p.gamesPlayed >= 25 && (p.drop * 25) < p.gamesPlayed },
-      { key: 'sharpshooter', label: 'Sharpshooter', desc: '50%+ Shooting % on 20+ attempts', match: (p) => p.shotNum >= 50 && (p.assist + p.taGS) >= 20, sortBy: (a, b) => b.shotNum - a.shotNum },
-      { key: 'born_winner', label: 'Born Winner', desc: '55%+ game win rate (20+ GP)', match: (p) => p.gameWinPct >= 55 && p.gamesPlayed >= 20, sortBy: (a, b) => b.gameWinPct - a.gameWinPct },
-      { key: 'lockdown', label: 'Lockdown', desc: 'Averages 4.0+ blocks/series (5+ series)', match: (p) => p.seriesPlayed >= 5 && (p.totalBlocks / p.seriesPlayed) >= 4.0 },
-      { key: 'goal_machine', label: 'Goal Machine', desc: 'Averages 4.0+ goals/series (5+ series)', match: (p) => p.seriesPlayed >= 5 && (p.goals / p.seriesPlayed) >= 4.0 },
-      { key: 'butter_fingers', label: 'Butter Fingers', desc: 'Over 1 drop per 6 games', match: (p) => p.gamesPlayed >= 1 && (p.drop * 6) > p.gamesPlayed }
-    ];
 
     const leagueConn = computeScoringConnections(seriesList);
     const topDuos = leagueConn.topDuos.slice(0, 6);
@@ -2863,17 +2886,17 @@
         <div class="jump-pills">
           <button type="button" class="btn jump-pill" data-jump="rec-sec-single">Single-Day Records</button>
           <button type="button" class="btn jump-pill" data-jump="rec-sec-leaders">Season Leaders</button>
+          <button type="button" class="btn jump-pill" data-jump="rec-sec-milestones">Milestone Medals</button>
           <button type="button" class="btn jump-pill" data-jump="rec-sec-playful">Playful &amp; Silly Awards</button>
         </div>
       </div>
 
-      <!-- SECTION 1: SINGLE-DAY RECORDS -->
       <section class="panel records-section sec-gold" id="rec-sec-single">
         <div class="records-sec-head">
           <div>
-            <div class="eyebrow c-gold">Section 1 · Single-Day Record Book</div>
+            <div class="eyebrow c-gold">Single-Day Record Book</div>
             <h3 class="records-sec-title">Single-Day Records</h3>
-            <div class="records-sec-sub">Top 3 single-Sunday performances in every major category — click any entry to jump to that week's recap</div>
+            <div class="records-sec-sub">Top 3 single-Sunday performances in every major category. Click any entry to jump to that week's recap.</div>
           </div>
         </div>
         <div class="records-grid">
@@ -2913,35 +2936,43 @@
         </div>
       </section>
 
-      <!-- SECTION 2: SEASON / LEAGUE LEADERS -->
       <section class="panel records-section sec-cyan" id="rec-sec-leaders">
         <div class="records-sec-head">
           <div>
-            <div class="eyebrow c-cyan">Section 2 · League Trophy Room</div>
+            <div class="eyebrow c-cyan">Ranked Stat Leaders</div>
             <h3 class="records-sec-title">Season &amp; League Leaders</h3>
-            <div class="records-sec-sub">Current leader races, closest challengers, and season milestone medals — click any player to view their profile</div>
+            <div class="records-sec-sub">Top 3 players in each season stat race. Click any player to open their profile.</div>
           </div>
         </div>
-        <div class="trophy-room-grid">
-          ${medalCatalog.map((m) => {
-            const holders = allPlayers.filter((p) => m.match(p));
-            if (m.sortBy) holders.sort(m.sortBy);
-            const sizeCls = holders.length === 1 ? 'holders-solo' : (holders.length <= 3 ? 'holders-few' : 'holders-many');
+        <div class="records-grid">
+          ${leaderRankings.map((it) => {
+            const first = it.top[0];
+            const runners = it.top.slice(1);
             return `
-              <div class="trophy-card ${holders.length === 1 ? 'trophy-featured' : ''}">
-                <div class="trophy-icon">${medalImgHtml(m.key, m.label)}</div>
-                <div class="trophy-title">${esc(m.label)}</div>
-                <div class="trophy-desc">${esc(m.desc)}</div>
-                <div class="trophy-holders ${sizeCls}">
-                  ${holders.length
-                    ? holders.map((h) => `<button type="button" class="trophy-holder-chip" onclick="_sgwcOpenPlayer('${esc(h.name)}')">${esc(h.name)}${m.badgeOf ? esc(m.badgeOf(h)) : ''}</button>`).join('')
-                    : '<span class="trophy-unclaimed">Unclaimed</span>'}
-                </div>
-                ${m.challenger && holders.length === 1 ? `
-                  <div class="trophy-challenger">
-                    <span>2nd:</span>
-                    <button type="button" class="challenger-link" onclick="_sgwcOpenPlayer('${esc(m.challenger.name)}')">${esc(m.challenger.name)}</button>
-                    <span class="c-muted">· ${esc(m.challenger.text)}</span>
+              <div class="record-card record-card-podium">
+                <button type="button" class="record-top-btn" onclick="_sgwcOpenPlayer('${esc(first.name)}')">
+                  <div class="award-card-left">
+                    <div class="award-sticker-icon">${medalImgHtml(it.icon, it.title)}</div>
+                    <div style="min-width:0;">
+                      <div class="eyebrow">${esc(it.title)}</div>
+                      <div class="podium-name" style="margin-top:4px;">${esc(first.name)}</div>
+                      <div class="podium-sub">${esc(it.sub)} · ${esc(first.meta)}</div>
+                    </div>
+                  </div>
+                  <div class="podium-val ${it.cls}">${esc(first.val)}</div>
+                </button>
+                ${runners.length ? `
+                  <div class="record-runners">
+                    ${runners.map((ru, i) => `
+                      <button type="button" class="record-runner-row" onclick="_sgwcOpenPlayer('${esc(ru.name)}')">
+                        <span class="record-runner-left">
+                          <span class="record-rank-tag">#${i + 2}</span>
+                          <strong>${esc(ru.name)}</strong>
+                          <span class="c-muted">· ${esc(ru.meta)}</span>
+                        </span>
+                        <span class="mono" style="font-weight:800;">${esc(ru.val)}</span>
+                      </button>
+                    `).join('')}
                   </div>
                 ` : ''}
               </div>
@@ -2983,13 +3014,41 @@
         ` : ''}
       </section>
 
-      <!-- SECTION 3: PLAYFUL & SILLY AWARDS -->
+      <section class="panel records-section sec-indigo" id="rec-sec-milestones">
+        <div class="records-sec-head">
+          <div>
+            <div class="eyebrow c-sky">League Trophy Room</div>
+            <h3 class="records-sec-title">Milestone &amp; Criteria Medals</h3>
+            <div class="records-sec-sub">Badges earned by hitting specific season or single-day benchmarks. Click any player to view their profile.</div>
+          </div>
+        </div>
+        <div class="trophy-room-grid">
+          ${milestoneCatalog.map((m) => {
+            const holders = allPlayers.filter((p) => m.match(p));
+            if (m.sortBy) holders.sort(m.sortBy);
+            const sizeCls = holders.length === 1 ? 'holders-solo' : (holders.length <= 3 ? 'holders-few' : 'holders-many');
+            return `
+              <div class="trophy-card ${holders.length === 1 ? 'trophy-featured' : ''}">
+                <div class="trophy-icon">${medalImgHtml(m.key, m.label)}</div>
+                <div class="trophy-title">${esc(m.label)}</div>
+                <div class="trophy-desc">${esc(m.desc)}</div>
+                <div class="trophy-holders ${sizeCls}">
+                  ${holders.length
+                    ? holders.map((h) => `<button type="button" class="trophy-holder-chip" onclick="_sgwcOpenPlayer('${esc(h.name)}')">${esc(h.name)}${m.badgeOf ? esc(m.badgeOf(h)) : ''}</button>`).join('')
+                    : '<span class="trophy-unclaimed">Unclaimed</span>'}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </section>
+
       <section class="panel records-section sec-purple" id="rec-sec-playful">
         <div class="records-sec-head">
           <div>
-            <div class="eyebrow c-purple">Section 3 · Sunday Hall of Vibes &amp; Infamy</div>
+            <div class="eyebrow c-purple">Sunday Hall of Vibes &amp; Infamy</div>
             <h3 class="records-sec-title">Playful &amp; Silly Awards</h3>
-            <div class="records-sec-sub">Role-player honours, unlucky heartbreaks, charity awards, and Sunday superlatives</div>
+            <div class="records-sec-sub">Role-player honours, unlucky heartbreaks, charity awards, and Sunday superlatives.</div>
           </div>
         </div>
         <div class="records-grid">
@@ -3449,7 +3508,7 @@
     document.getElementById('tb-copy')?.addEventListener('click', () => {
       if (!tbResult) return;
       const lines = [
-        `Sunday Team Generator — Fair Teams (Pts per Game)`,
+        `Sunday Team Generator · Fair Teams (Pts per Game)`,
         `DARK (${tbResult.dark.length} · avg ${fmtRating(tbResult.avgDark)}): ${tbResult.dark.map((x) => x.name).join(', ')}`,
         `LIGHT (${tbResult.light.length} · avg ${fmtRating(tbResult.avgLight)}): ${tbResult.light.map((x) => x.name).join(', ')}`
       ].join('\n');
