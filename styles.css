@@ -2275,3 +2275,206 @@ table.data-table tbody tr:hover td.col-highlight {
   color: var(--amber-bright);
 }
 
+/* ---------- Interactive Hot Zones, Shot Profile & Scoring Summary ---------- */
+.shot-chart-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.shot-chart-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.shot-chart-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.shot-player-select {
+  padding: 6px 10px;
+  font-size: 13.5px;
+  min-width: 140px;
+}
+.shot-chart-grid {
+  display: grid;
+  grid-template-columns: minmax(290px, 370px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.shot-chart-map-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.scoring-summary-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.scoring-summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.scoring-pill-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 490px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.play-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--well);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-primary);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+.play-pill:hover {
+  background: color-mix(in srgb, var(--cyan-bright) 10%, var(--well));
+  border-color: color-mix(in srgb, var(--cyan-bright) 48%, var(--border-medium));
+  transform: translateX(2px);
+}
+.play-pill.active {
+  background: color-mix(in srgb, var(--cyan-bright) 18%, var(--well));
+  border-color: var(--cyan-bright);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--cyan-bright) 45%, transparent);
+}
+.play-pill-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.play-team-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.play-team-dot.is-dark {
+  background: #1e293b;
+  border: 1.5px solid #94a3b8;
+}
+.play-team-dot.is-light {
+  background: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+}
+.play-game-tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.play-names {
+  font-size: 14px;
+  line-height: 1.25;
+}
+.play-arrow {
+  color: var(--cyan-bright);
+  font-weight: 900;
+  margin: 0 2px;
+}
+.play-2pt-badge {
+  font-size: 10.5px;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.2);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  color: var(--amber-bright);
+}
+.play-dist {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.player-map-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.player-map-controls .seg-btn {
+  padding: 4px 9px;
+  font-size: 12.5px;
+}
+.shot-profile-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--well);
+  border: 1px solid var(--border-hairline);
+}
+.sp-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+.sp-lbl {
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.sp-val {
+  color: var(--text-primary);
+  font-size: 13px;
+}
+.sp-split-bar {
+  display: flex;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface-2);
+  gap: 2px;
+}
+.sp-seg {
+  height: 100%;
+  border-radius: 999px;
+}
+.sp-seg-l { background: #38bdf8; }
+.sp-seg-c { background: #a855f7; }
+.sp-seg-r { background: #f59e0b; }
+.sp-seg-f { background: #34d399; }
+.sp-seg-d { background: #f97316; }
+
+@media (max-width: 900px) {
+  .shot-chart-grid { grid-template-columns: 1fr; }
+  .scoring-pill-list { max-height: 300px; }
+}
+
+

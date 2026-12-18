@@ -21,8 +21,15 @@
   let weekTeamFilter = 'ALL'; // 'ALL' | 'Dark' | 'Light'
   let weekSortCol = 'modPlusMinus';
   let weekSortDir = 'desc';
+  let weekMapLayer = 'zones'; // 'zones' | 'heat' | 'dots'
+  let weekMapStat = 'goals'; // 'goals' | 'assists'
+  let weekMapTeam = 'ALL'; // 'ALL' | 'Dark' | 'Light'
+  let weekMapPlayer = 'ALL';
+  let weekPinnedPairIdx = -1;
   let selectedPlayer = null;
   let playerStatMode = 'TOTALS'; // 'TOTALS' | 'PER_NIGHT' | 'MORE'
+  let playerMapLayer = 'zones'; // 'zones' | 'heat' | 'dots'
+  let playerMapStat = 'goals'; // 'goals' | 'assists'
   let formTrendStat = 'modPlusMinus'; // 'modPlusMinus' | 'goals' | 'assist' | 'totalBlocks' | 'totalTO'
   let playerLogSortCol = 'date';
   let playerLogSortDir = 'desc';
@@ -450,10 +457,105 @@
   }
 
   /* ---------- Goaltimate Field SVG Renderer (25-Yd Official Proportions) ---------- */
+  let fieldSvgUid = 0;
+
+  function pairDistanceFeet(pair) {
+    if (!pair?.assistEv?.loc || !pair?.goalEv?.loc) return null;
+    const dxYds = ((pair.goalEv.loc.x - pair.assistEv.loc.x) / 100) * 26;
+    const dyYds = ((pair.goalEv.loc.y - pair.assistEv.loc.y) / 100) * 47;
+    return Math.round(Math.hypot(dxYds, dyYds) * 3);
+  }
+
+  function computeShotProfile(events, pairs, playerName = null) {
+    const evs = events || [];
+    const assistEvs = evs.filter((e) => e.stat === 'assist' && e.loc && (!playerName || e.playerName === playerName));
+    const goalEvs = evs.filter((e) => (e.stat === 'goal1' || e.stat === 'goal2') && e.loc && (!playerName || e.playerName === playerName));
+    const thrownPairs = (pairs || []).filter((p) => p.assistEv?.loc && p.goalEv?.loc && (!playerName || p.assistEv.playerName === playerName));
+
+    const dists = thrownPairs.map(pairDistanceFeet).filter((d) => d !== null);
+    const avgDistFt = dists.length ? Math.round(dists.reduce((a, b) => a + b, 0) / dists.length) : null;
+    const maxDistFt = dists.length ? Math.max(...dists) : null;
+
+    let leftA = 0, centerA = 0, rightA = 0;
+    for (const e of assistEvs) {
+      const yx = (e.loc.x / 100) * 26;
+      if (yx < 9.5) leftA++;
+      else if (yx > 16.5) rightA++;
+      else centerA++;
+    }
+    const totA = assistEvs.length;
+
+    let frontG = 0, deepG = 0;
+    for (const e of goalEvs) {
+      const yy = (e.loc.y / 100) * 47;
+      if (yy < 38.2) frontG++;
+      else deepG++;
+    }
+    const totG = goalEvs.length;
+
+    return {
+      totA, totG, avgDistFt, maxDistFt,
+      leftPct: totA ? Math.round((leftA / totA) * 100) : 0,
+      centerPct: totA ? Math.round((centerA / totA) * 100) : 0,
+      rightPct: totA ? Math.round((rightA / totA) * 100) : 0,
+      frontPct: totG ? Math.round((frontG / totG) * 100) : 0,
+      deepPct: totG ? Math.round((deepG / totG) * 100) : 0
+    };
+  }
+
+  function renderShotProfileStrip(prof) {
+    if (!prof || (prof.totA === 0 && prof.totG === 0)) return '';
+    return `
+      <div class="shot-profile-strip">
+        ${prof.avgDistFt !== null ? `
+          <div class="sp-row">
+            <span class="sp-lbl">Assist Distance</span>
+            <span class="sp-val">Avg <strong>${prof.avgDistFt} ft</strong> <span class="c-muted">·</span> Longest <strong>${prof.maxDistFt} ft</strong></span>
+          </div>
+        ` : ''}
+        ${prof.totA > 0 ? `
+          <div class="sp-block">
+            <div class="sp-row">
+              <span class="sp-lbl">Throw Side (${prof.totA}A)</span>
+              <span class="sp-val mono">L ${prof.leftPct}% · C ${prof.centerPct}% · R ${prof.rightPct}%</span>
+            </div>
+            <div class="sp-split-bar">
+              ${prof.leftPct > 0 ? `<div class="sp-seg sp-seg-l" style="width:${prof.leftPct}%"></div>` : ''}
+              ${prof.centerPct > 0 ? `<div class="sp-seg sp-seg-c" style="width:${prof.centerPct}%"></div>` : ''}
+              ${prof.rightPct > 0 ? `<div class="sp-seg sp-seg-r" style="width:${prof.rightPct}%"></div>` : ''}
+            </div>
+          </div>
+        ` : ''}
+        ${prof.totG > 0 ? `
+          <div class="sp-block">
+            <div class="sp-row">
+              <span class="sp-lbl">Goal Catch Depth (${prof.totG}G)</span>
+              <span class="sp-val mono">Front ${prof.frontPct}% · Deep ${prof.deepPct}%</span>
+            </div>
+            <div class="sp-split-bar">
+              ${prof.frontPct > 0 ? `<div class="sp-seg sp-seg-f" style="width:${prof.frontPct}%"></div>` : ''}
+              ${prof.deepPct > 0 ? `<div class="sp-seg sp-seg-d" style="width:${prof.deepPct}%"></div>` : ''}
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
   function buildFieldSvg(events, pairs, emptyHint, opts = {}) {
-    const view = opts.view === 'NET' ? 'NET' : 'FULL';
+    const uid = ++fieldSvgUid;
+    const layer = opts.layer || 'zones'; // 'zones' | 'heat' | 'dots'
+    const stat = opts.stat || 'all'; // 'assists' | 'goals' | 'all'
+    const highlightPair = opts.highlightPair || null;
+    const view = highlightPair
+      ? 'FULL'
+      : (opts.view ? (opts.view === 'NET' ? 'NET' : 'FULL') : (stat === 'goals' ? 'NET' : 'FULL'));
     const zoomable = !!opts.zoomable;
-    const plotted = (events || []).filter((e) => (e.stat === 'assist' || e.stat === 'goal1' || e.stat === 'goal2') && e.loc);
+
+    const allPlotted = (events || []).filter((e) => (e.stat === 'assist' || e.stat === 'goal1' || e.stat === 'goal2') && e.loc);
+    const plotted = stat === 'assists'
+      ? allPlotted.filter((e) => e.stat === 'assist')
+      : (stat === 'goals' ? allPlotted.filter((e) => e.stat === 'goal1' || e.stat === 'goal2') : allPlotted);
 
     const toSvg = (loc) => {
       const yx = (loc.x / 100) * 26;
@@ -467,27 +569,188 @@
       return { x: 16 + yx * 11, y: yy < 10 ? 12 : Math.min(404, 24 + (yy - 10) * 11) };
     };
 
-    let pathsHtml = '';
-    for (const p of (pairs || [])) {
-      if (!p.assistEv.loc || !p.goalEv.loc) continue;
-      const p1 = toSvg(p.assistEv.loc), p2 = toSvg(p.goalEv.loc);
-      pathsHtml += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="rgba(56,189,248,0.58)" stroke-width="1.8" stroke-dasharray="4 3" />`;
+    const heatColorForRatio = (ratio, isGoalPalette) => {
+      if (ratio <= 0) return 'transparent';
+      if (isGoalPalette) {
+        if (ratio >= 0.78) return 'rgba(249, 115, 22, 0.62)';
+        if (ratio >= 0.5) return 'rgba(250, 204, 21, 0.52)';
+        if (ratio >= 0.25) return 'rgba(52, 211, 153, 0.44)';
+        return 'rgba(56, 189, 248, 0.32)';
+      }
+      if (ratio >= 0.78) return 'rgba(239, 68, 68, 0.56)';
+      if (ratio >= 0.5) return 'rgba(249, 115, 22, 0.48)';
+      if (ratio >= 0.25) return 'rgba(250, 204, 21, 0.40)';
+      return 'rgba(56, 189, 248, 0.30)';
+    };
+
+    let defsHtml = `
+      <filter id="heat-blur-${uid}" x="-35%" y="-35%" width="170%" height="170%">
+        <feGaussianBlur stdDeviation="${view === 'NET' ? 9 : 7.5}" />
+      </filter>
+      <clipPath id="arch-clip-${uid}">
+        <path d="M 90.5 211 C 90.5 293.9, 117.9 329.4, 159 329.4 C 200.1 329.4, 227.5 293.9, 227.5 211 Z" />
+      </clipPath>
+      <clipPath id="field-clip-${uid}">
+        <rect x="16" y="0" width="286" height="398" />
+      </clipPath>
+      <marker id="play-arrow-${uid}" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#38bdf8" />
+      </marker>
+    `;
+
+    let dataLayerHtml = '';
+    if (highlightPair && highlightPair.assistEv?.loc && highlightPair.goalEv?.loc) {
+      const p1 = toSvg(highlightPair.assistEv.loc);
+      const p2 = toSvg(highlightPair.goalEv.loc);
+      const is2 = highlightPair.goalEv.stat === 'goal2';
+      const distFt = pairDistanceFeet(highlightPair);
+      const aInit = initials(highlightPair.assistEv.playerName);
+      const gInit = initials(highlightPair.goalEv.playerName);
+      // Dock caption banner cleanly at bottom of map by default (flip to top only if goal is right at bottom edge)
+      const bannerTop = p2.y > 362 ? 30 : 374;
+      const playCaption = `${highlightPair.assistEv.playerName} → ${highlightPair.goalEv.playerName}${is2 ? ' (2PT)' : ''}${distFt ? ` · ${distFt} ft` : ''}`;
+      dataLayerHtml = `
+        <rect x="16" y="0" width="286" height="398" fill="rgba(7,12,24,0.34)" />
+        <line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="rgba(56,189,248,0.35)" stroke-width="7" stroke-linecap="round" />
+        <line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="#38bdf8" stroke-width="2.8" stroke-dasharray="6 4" marker-end="url(#play-arrow-${uid})" />
+        <circle cx="${p1.x.toFixed(1)}" cy="${p1.y.toFixed(1)}" r="10.5" fill="#0284c7" stroke="#ffffff" stroke-width="2" />
+        <text x="${p1.x.toFixed(1)}" y="${(p1.y + 3.2).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="900">${esc(aInit)}</text>
+        <circle cx="${p2.x.toFixed(1)}" cy="${p2.y.toFixed(1)}" r="10.5" fill="${is2 ? '#eab308' : '#10b981'}" stroke="#ffffff" stroke-width="2" />
+        <text x="${p2.x.toFixed(1)}" y="${(p2.y + 3.2).toFixed(1)}" text-anchor="middle" fill="${is2 ? '#0f172a' : '#ffffff'}" font-size="8.5" font-weight="900">${esc(gInit)}</text>
+        <g>
+          <rect x="26" y="${bannerTop}" width="266" height="23" rx="11.5" fill="rgba(10,16,29,0.92)" stroke="rgba(56,189,248,0.72)" stroke-width="1.2" />
+          <text x="159" y="${bannerTop + 14.8}" text-anchor="middle" fill="#f8fafc" font-size="9.5" font-weight="800">${esc(playCaption)}</text>
+        </g>
+      `;
+    } else if (plotted.length > 0 && layer === 'zones') {
+      if (view === 'NET') {
+        // 6 catch zones clipped inside the Goal Area U-arch: Shallow/Deep × Left/Mid/Right
+        const zones = [
+          { id: 'sl', x: 90.5, y: 211, w: 45.7, h: 59, lx: 114, ly: 244, count: 0 },
+          { id: 'sm', x: 136.2, y: 211, w: 45.6, h: 59, lx: 159, ly: 244, count: 0 },
+          { id: 'sr', x: 181.8, y: 211, w: 45.7, h: 59, lx: 204, ly: 244, count: 0 },
+          { id: 'dl', x: 90.5, y: 270, w: 45.7, h: 60, lx: 120, ly: 292, count: 0 },
+          { id: 'dm', x: 136.2, y: 270, w: 45.6, h: 60, lx: 159, ly: 300, count: 0 },
+          { id: 'dr', x: 181.8, y: 270, w: 45.7, h: 60, lx: 198, ly: 292, count: 0 }
+        ];
+        for (const ev of plotted) {
+          const yx = (ev.loc.x / 100) * 26;
+          const yy = (ev.loc.y / 100) * 47;
+          const col = yx < 11.72 ? 0 : (yx > 14.28 ? 2 : 1);
+          const row = yy < 38.2 ? 0 : 1;
+          zones[row * 3 + col].count++;
+        }
+        const maxC = Math.max(1, ...zones.map((z) => z.count));
+        const tot = plotted.length;
+        const rects = zones.map((z) => `<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" fill="${heatColorForRatio(z.count / maxC, true)}" />`).join('');
+        const dividers = `
+          <line x1="136.2" y1="211" x2="136.2" y2="329.4" stroke="rgba(255,255,255,0.42)" stroke-width="1.15" stroke-dasharray="4 3" />
+          <line x1="181.8" y1="211" x2="181.8" y2="329.4" stroke="rgba(255,255,255,0.42)" stroke-width="1.15" stroke-dasharray="4 3" />
+          <line x1="90.5" y1="270" x2="227.5" y2="270" stroke="rgba(255,255,255,0.42)" stroke-width="1.15" stroke-dasharray="4 3" />
+        `;
+        const labels = zones.filter((z) => z.count > 0).map((z) => {
+          const pct = Math.round((z.count / tot) * 100);
+          return `
+            <text x="${z.lx}" y="${z.ly - 1}" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="900" style="text-shadow:0 1px 4px rgba(0,0,0,0.85);">${pct}%</text>
+            <text x="${z.lx}" y="${z.ly + 10.5}" text-anchor="middle" fill="rgba(255,255,255,0.9)" font-size="8.5" font-weight="800" style="text-shadow:0 1px 3px rgba(0,0,0,0.85);">${z.count}G</text>
+          `;
+        }).join('');
+        dataLayerHtml = `<g clip-path="url(#arch-clip-${uid})">${rects}${dividers}</g>${labels}`;
+      } else {
+        // 8 Assist Hot Zones: Back (15yd to back of clear zone), Mid 3-way (5-15yd), Near-Net 4-way (0-5yd, center split vertically)
+        const zones = [
+          { id: 'back', x: 16, y: 0, w: 286, h: 134, lx: 159, ly: 76, count: 0 },
+          { id: 'ml', x: 16, y: 134, w: 104.5, h: 110, lx: 68.2, ly: 189, count: 0 },
+          { id: 'mc', x: 120.5, y: 134, w: 77, h: 110, lx: 159, ly: 189, count: 0 },
+          { id: 'mr', x: 197.5, y: 134, w: 104.5, h: 110, lx: 249.8, ly: 189, count: 0 },
+          { id: 'nl', x: 16, y: 244, w: 104.5, h: 55, lx: 68.2, ly: 271.5, count: 0 },
+          { id: 'nml', x: 120.5, y: 244, w: 38.5, h: 55, lx: 139.75, ly: 271.5, count: 0, narrow: true },
+          { id: 'nmr', x: 159, y: 244, w: 38.5, h: 55, lx: 178.25, ly: 271.5, count: 0, narrow: true },
+          { id: 'nr', x: 197.5, y: 244, w: 104.5, h: 55, lx: 249.8, ly: 271.5, count: 0 }
+        ];
+        for (const ev of plotted) {
+          const yx = (ev.loc.x / 100) * 26;
+          const yy = (ev.loc.y / 100) * 47;
+          if (yy < 20) { zones[0].count++; continue; }
+          if (yy < 30) {
+            const col = yx < 9.5 ? 0 : (yx > 16.5 ? 2 : 1);
+            zones[1 + col].count++;
+          } else {
+            if (yx < 9.5) zones[4].count++;
+            else if (yx < 13) zones[5].count++;
+            else if (yx <= 16.5) zones[6].count++;
+            else zones[7].count++;
+          }
+        }
+        const maxC = Math.max(1, ...zones.map((z) => z.count));
+        const tot = plotted.length;
+        const rects = zones.map((z) => `<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" fill="${heatColorForRatio(z.count / maxC, false)}" />`).join('');
+        const gridLines = `
+          <line x1="16" y1="134" x2="302" y2="134" stroke="rgba(255,255,255,0.34)" stroke-width="1.15" stroke-dasharray="4 4" />
+          <line x1="16" y1="244" x2="302" y2="244" stroke="rgba(255,255,255,0.34)" stroke-width="1.15" stroke-dasharray="4 4" />
+          <line x1="120.5" y1="134" x2="120.5" y2="299" stroke="rgba(255,255,255,0.30)" stroke-width="1.1" stroke-dasharray="4 4" />
+          <line x1="197.5" y1="134" x2="197.5" y2="299" stroke="rgba(255,255,255,0.30)" stroke-width="1.1" stroke-dasharray="4 4" />
+          <line x1="159" y1="244" x2="159" y2="299" stroke="rgba(255,255,255,0.34)" stroke-width="1.1" stroke-dasharray="3 3" />
+          <text x="296" y="130" text-anchor="end" font-size="7.5" fill="rgba(255,255,255,0.55)" font-weight="800">15 YD</text>
+          <text x="296" y="240" text-anchor="end" font-size="7.5" fill="rgba(255,255,255,0.55)" font-weight="800">5 YD</text>
+        `;
+        const labels = zones.filter((z) => z.count > 0).map((z) => {
+          const pct = Math.round((z.count / tot) * 100);
+          const rw = z.narrow ? 34 : 50;
+          const rh = z.narrow ? 28 : 32;
+          const fs = z.narrow ? 10.5 : 13;
+          const subFs = z.narrow ? 8 : 9;
+          return `
+            <rect x="${(z.lx - rw / 2).toFixed(1)}" y="${(z.ly - rh / 2).toFixed(1)}" width="${rw}" height="${rh}" rx="7" fill="rgba(10,16,29,0.58)" />
+            <text x="${z.lx.toFixed(1)}" y="${(z.ly - 1).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="${fs}" font-weight="900">${pct}%</text>
+            <text x="${z.lx.toFixed(1)}" y="${(z.ly + (z.narrow ? 9.5 : 11)).toFixed(1)}" text-anchor="middle" fill="rgba(226,232,240,0.9)" font-size="${subFs}" font-weight="800">${z.count}A</text>
+          `;
+        }).join('');
+        dataLayerHtml = `<g clip-path="url(#field-clip-${uid})">${rects}${gridLines}</g>${labels}`;
+      }
+    } else if (plotted.length > 0 && layer === 'heat') {
+      // High-contrast Thermal Glow heatmap
+      const rOuter = view === 'NET' ? 28 : 20;
+      const rMid = view === 'NET' ? 17 : 12;
+      const rCore = view === 'NET' ? 9 : 6.5;
+      const blobsOuter = plotted.map((ev) => {
+        const pt = toSvg(ev.loc);
+        const col = ev.stat === 'assist' ? '#38bdf8' : '#fde047';
+        return `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${rOuter}" fill="${col}" fill-opacity="0.58" />`;
+      }).join('');
+      const blobsMid = plotted.map((ev) => {
+        const pt = toSvg(ev.loc);
+        return `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${rMid}" fill="#fb923c" fill-opacity="0.68" />`;
+      }).join('');
+      const blobsCore = plotted.map((ev) => {
+        const pt = toSvg(ev.loc);
+        return `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${rCore}" fill="#ef4444" fill-opacity="0.82" />`;
+      }).join('');
+      const clipId = view === 'NET' ? `arch-clip-${uid}` : `field-clip-${uid}`;
+      dataLayerHtml = `<g clip-path="url(#${clipId})" filter="url(#heat-blur-${uid})">${blobsOuter}${blobsMid}${blobsCore}</g>`;
+    } else if (plotted.length > 0) {
+      // Classic clean Dots layer (no spaghetti arrows unless stat === 'all')
+      let pathsHtml = '';
+      if (stat === 'all') {
+        for (const p of (pairs || [])) {
+          if (!p.assistEv.loc || !p.goalEv.loc) continue;
+          const p1 = toSvg(p.assistEv.loc), p2 = toSvg(p.goalEv.loc);
+          pathsHtml += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="rgba(56,189,248,0.45)" stroke-width="1.5" stroke-dasharray="4 3" />`;
+        }
+      }
+      const pinsHtml = plotted.map((ev) => {
+        const pt = toSvg(ev.loc);
+        const isA = ev.stat === 'assist';
+        const is2 = ev.stat === 'goal2';
+        return `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${is2 ? 6 : 5}" fill="${isA ? '#38bdf8' : '#34d399'}" stroke="${is2 ? '#facc15' : '#0b1220'}" stroke-width="${is2 ? 2.2 : 1.4}"><title>${esc(ev.playerName)} · ${esc(ev.stat)}</title></circle>`;
+      }).join('');
+      dataLayerHtml = `${pathsHtml}${pinsHtml}`;
     }
 
-    let heatHtml = '';
-    let pinsHtml = '';
-    for (const ev of plotted) {
-      const pt = toSvg(ev.loc);
-      const isA = ev.stat === 'assist';
-      const col = isA ? '#38bdf8' : (ev.stat === 'goal2' ? '#facc15' : '#34d399');
-      heatHtml += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${view === 'NET' ? 20 : 15}" fill="${col}" fill-opacity="0.18" />`;
-      pinsHtml += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${ev.stat === 'goal2' ? 6 : 5.2}" fill="${isA ? '#38bdf8' : '#34d399'}" stroke="${ev.stat === 'goal2' ? '#facc15' : '#0b1220'}" stroke-width="${ev.stat === 'goal2' ? 2.2 : 1.5}"><title>${esc(ev.playerName)} · ${esc(ev.stat)}</title></circle>`;
-    }
-
-    const emptyOverlay = plotted.length === 0
+    const emptyOverlay = (!highlightPair && plotted.length === 0)
       ? `<rect x="26" y="132" width="266" height="64" rx="10" fill="rgba(7,9,14,0.76)" stroke="rgba(255,255,255,0.18)" />
-         <text x="159" y="159" text-anchor="middle" fill="#f4f7fb" font-size="12" font-weight="800">${esc(emptyHint || '2027 Shot Heatmap Ready')}</text>
-         <text x="159" y="178" text-anchor="middle" fill="#94a3b8" font-size="10">Locations appear once 2027 Studio games are added</text>`
+         <text x="159" y="159" text-anchor="middle" fill="#f4f7fb" font-size="12" font-weight="800">${esc(emptyHint || 'No plotted plays for this filter')}</text>
+         <text x="159" y="178" text-anchor="middle" fill="#94a3b8" font-size="10">Try switching Assists / Goals or clearing filters</text>`
       : '';
 
     const fieldMarkup = view === 'NET'
@@ -502,7 +765,7 @@
           <path d="M 90.5 211 C 90.5 293.9, 117.9 329.4, 159 329.4 C 200.1 329.4, 227.5 293.9, 227.5 211" fill="rgba(255,255,255,0.09)" class="turf-line" stroke-width="2.4" />
           <line x1="90.5" y1="211" x2="105.4" y2="211" class="turf-line" stroke-width="2" />
           <line x1="212.6" y1="211" x2="227.5" y2="211" class="turf-line" stroke-width="2" />
-          <text x="159" y="276" text-anchor="middle" font-size="10.5" class="turf-label">GOAL AREA</text>
+          ${layer === 'zones' && plotted.length > 0 ? '' : '<text x="159" y="276" text-anchor="middle" font-size="10.5" class="turf-label">GOAL AREA</text>'}
           <line x1="105.4" y1="211" x2="212.6" y2="211" stroke="#facc15" stroke-width="5.2" stroke-linecap="round" />
           <circle cx="105.4" cy="211" r="2.7" fill="#a16207" />
           <circle cx="212.6" cy="211" r="2.7" fill="#a16207" />
@@ -554,8 +817,9 @@
     return `
       <div class="field-stage ${zoomable ? 'zoomable' : ''}" ${zoomable ? 'data-zoom-field="1" title="Click to zoom in"' : ''}>
         <svg viewBox="0 0 338 412" style="width:100%; height:auto; display:block;" xmlns="http://www.w3.org/2000/svg">
+          <defs>${defsHtml}</defs>
           ${fieldMarkup}
-          ${heatHtml}${pathsHtml}${pinsHtml}${emptyOverlay}
+          ${dataLayerHtml}${emptyOverlay}
         </svg>
         ${zoomable ? '<span class="field-zoom-hint">Click to Zoom</span>' : ''}
       </div>
@@ -1228,12 +1492,95 @@
             </div>
           </section>
 
-          ${week.hasLocations ? `
-            <section class="panel" style="max-width:400px;">
-              <div class="eyebrow">Game Field Shot Chart</div>
-              ${buildFieldSvg(week.events, pairs)}
-            </section>
-          ` : `
+          ${week.hasLocations ? (() => {
+            const allWeekEvents = week.events || [];
+            const mapPlayerNames = Array.from(new Set(allWeekEvents.filter((e) => (e.stat === 'assist' || e.stat === 'goal1' || e.stat === 'goal2') && e.loc && e.playerName).map((e) => e.playerName))).sort((a, b) => a.localeCompare(b));
+            if (weekMapPlayer !== 'ALL' && !mapPlayerNames.includes(weekMapPlayer)) weekMapPlayer = 'ALL';
+            const teamKeyFilter = weekMapTeam === 'Dark' ? 'A' : (weekMapTeam === 'Light' ? 'B' : null);
+            const mapEvents = allWeekEvents.filter((e) => {
+              if (teamKeyFilter && e.team !== teamKeyFilter) return false;
+              if (weekMapPlayer !== 'ALL' && e.playerName !== weekMapPlayer) return false;
+              return true;
+            });
+            const mapPairs = (pairs || []).filter((pr) => {
+              if (!pr.assistEv?.loc || !pr.goalEv?.loc) return false;
+              if (teamKeyFilter && pr.assistEv.team !== teamKeyFilter && pr.goalEv.team !== teamKeyFilter) return false;
+              if (weekMapPlayer !== 'ALL' && pr.assistEv.playerName !== weekMapPlayer && pr.goalEv.playerName !== weekMapPlayer) return false;
+              return true;
+            });
+            if (weekPinnedPairIdx >= mapPairs.length) weekPinnedPairIdx = -1;
+            const pinnedPair = weekPinnedPairIdx >= 0 ? mapPairs[weekPinnedPairIdx] : null;
+            const weekShotProf = computeShotProfile(mapEvents, mapPairs, weekMapPlayer === 'ALL' ? null : weekMapPlayer);
+
+            return `
+              <section class="panel shot-chart-panel">
+                <div class="shot-chart-toolbar">
+                  <div>
+                    <div class="eyebrow c-cyan">Field Shot Chart &amp; Scoring Summary</div>
+                    <div style="font-size:15px; color:var(--text-secondary);">Hot Zones by default · hover or tap any scoring play to light it up</div>
+                  </div>
+                  <div class="shot-chart-controls">
+                    <div class="seg-bar">
+                      <button type="button" class="seg-btn ${weekMapStat === 'goals' ? 'active' : ''}" data-wm-stat="goals">Goals</button>
+                      <button type="button" class="seg-btn ${weekMapStat === 'assists' ? 'active' : ''}" data-wm-stat="assists">Assists</button>
+                    </div>
+                    <div class="seg-bar">
+                      <button type="button" class="seg-btn ${weekMapLayer === 'zones' ? 'active' : ''}" data-wm-layer="zones">Zones</button>
+                      <button type="button" class="seg-btn ${weekMapLayer === 'heat' ? 'active' : ''}" data-wm-layer="heat">Heat</button>
+                      <button type="button" class="seg-btn ${weekMapLayer === 'dots' ? 'active' : ''}" data-wm-layer="dots">Dots</button>
+                    </div>
+                    <div class="seg-bar">
+                      <button type="button" class="seg-btn ${weekMapTeam === 'ALL' ? 'active' : ''}" data-wm-team="ALL">All</button>
+                      <button type="button" class="seg-btn ${weekMapTeam === 'Dark' ? 'active' : ''}" data-wm-team="Dark">${esc(nameA)}</button>
+                      <button type="button" class="seg-btn ${weekMapTeam === 'Light' ? 'active' : ''}" data-wm-team="Light">${esc(nameB)}</button>
+                    </div>
+                    <select id="week-map-player" class="select-input shot-player-select" aria-label="Filter shot chart by player">
+                      <option value="ALL" ${weekMapPlayer === 'ALL' ? 'selected' : ''}>All Players</option>
+                      ${mapPlayerNames.map((n) => `<option value="${esc(n)}" ${weekMapPlayer === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+
+                <div class="shot-chart-grid">
+                  <div class="shot-chart-map-col">
+                    <div id="week-field-slot">
+                      ${buildFieldSvg(mapEvents, mapPairs, 'No plotted plays for this filter', { layer: weekMapLayer, stat: weekMapStat, highlightPair: pinnedPair })}
+                    </div>
+                    ${renderShotProfileStrip(weekShotProf)}
+                  </div>
+
+                  <div class="scoring-summary-col">
+                    <div class="scoring-summary-head">
+                      <div class="toolbar-group" style="gap:8px;">
+                        <span class="eyebrow c-gold">Scoring Summary</span>
+                        <span class="badge-chip">${mapPairs.length} ${mapPairs.length === 1 ? 'play' : 'plays'}</span>
+                      </div>
+                      <button type="button" class="btn" id="btn-clear-play-pin" style="padding:4px 10px; font-size:13px; ${pinnedPair ? '' : 'display:none;'}">Clear ×</button>
+                    </div>
+                    <div class="scoring-pill-list" id="week-scoring-pills">
+                      ${mapPairs.length ? mapPairs.map((pr, idx) => {
+                        const isDark = (pr.goalEv.team || pr.assistEv.team) === 'A';
+                        const is2 = pr.goalEv.stat === 'goal2';
+                        const distFt = pairDistanceFeet(pr);
+                        const gTag = pr.goalEv.game ? `G${pr.goalEv.game}` : `#${idx + 1}`;
+                        return `
+                          <button type="button" class="play-pill ${idx === weekPinnedPairIdx ? 'active' : ''}" data-pair-idx="${idx}">
+                            <span class="play-pill-left">
+                              <span class="play-team-dot ${isDark ? 'is-dark' : 'is-light'}" title="${isDark ? esc(nameA) : esc(nameB)}"></span>
+                              <span class="play-game-tag">${esc(gTag)}</span>
+                              <span class="play-names"><strong>${esc(pr.assistEv.playerName)}</strong> <span class="play-arrow">→</span> <strong>${esc(pr.goalEv.playerName)}</strong></span>
+                              ${is2 ? '<span class="play-2pt-badge">2PT</span>' : ''}
+                            </span>
+                            ${distFt !== null ? `<span class="play-dist mono">${distFt} ft</span>` : ''}
+                          </button>
+                        `;
+                      }).join('') : '<div class="c-muted" style="font-size:15px; padding:12px 4px;">No paired scoring plays match this filter.</div>'}
+                    </div>
+                  </div>
+                </div>
+              </section>
+            `;
+          })() : `
             <div class="panel" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px;">
               <span class="c-muted" style="font-size:17.5px;">Imported from <strong>2026 Excel Archive</strong> — Field Shot Charts &amp; Play-by-Play Scoring Summaries unlock automatically on 2027 Goalty Studio weeks.</span>
               <span class="badge-chip">Excel Archive</span>
@@ -1244,7 +1591,12 @@
     `;
 
     wireYouTubeFacades(container);
-    document.querySelectorAll('[data-week-id]').forEach((b) => b.addEventListener('click', () => { selectedWeekId = b.dataset.weekId; render(); }));
+    document.querySelectorAll('[data-week-id]').forEach((b) => b.addEventListener('click', () => {
+      selectedWeekId = b.dataset.weekId;
+      weekMapPlayer = 'ALL';
+      weekPinnedPairIdx = -1;
+      render();
+    }));
     document.querySelectorAll('[data-wf]').forEach((b) => b.addEventListener('click', () => { weekTeamFilter = b.dataset.wf; render(); }));
     document.querySelectorAll('[data-week-sort]').forEach((thEl) => thEl.addEventListener('click', () => {
       const k = thEl.dataset.weekSort;
@@ -1253,6 +1605,77 @@
       render();
     }));
     document.getElementById('btn-share-week')?.addEventListener('click', (e) => copyShareLink(e.currentTarget));
+
+    // Interactive Weekly Shot Chart & Scoring Summary controls
+    document.querySelectorAll('[data-wm-stat]').forEach((b) => b.addEventListener('click', () => {
+      weekMapStat = b.dataset.wmStat;
+      weekPinnedPairIdx = -1;
+      render();
+    }));
+    document.querySelectorAll('[data-wm-layer]').forEach((b) => b.addEventListener('click', () => {
+      weekMapLayer = b.dataset.wmLayer;
+      weekPinnedPairIdx = -1;
+      render();
+    }));
+    document.querySelectorAll('[data-wm-team]').forEach((b) => b.addEventListener('click', () => {
+      weekMapTeam = b.dataset.wmTeam;
+      weekPinnedPairIdx = -1;
+      render();
+    }));
+    document.getElementById('week-map-player')?.addEventListener('change', (e) => {
+      weekMapPlayer = e.target.value;
+      weekPinnedPairIdx = -1;
+      render();
+    });
+
+    if (week.hasLocations) {
+      const teamKeyFilter = weekMapTeam === 'Dark' ? 'A' : (weekMapTeam === 'Light' ? 'B' : null);
+      const mapEvents = (week.events || []).filter((e) => {
+        if (teamKeyFilter && e.team !== teamKeyFilter) return false;
+        if (weekMapPlayer !== 'ALL' && e.playerName !== weekMapPlayer) return false;
+        return true;
+      });
+      const mapPairs = (pairs || []).filter((pr) => {
+        if (!pr.assistEv?.loc || !pr.goalEv?.loc) return false;
+        if (teamKeyFilter && pr.assistEv.team !== teamKeyFilter && pr.goalEv.team !== teamKeyFilter) return false;
+        if (weekMapPlayer !== 'ALL' && pr.assistEv.playerName !== weekMapPlayer && pr.goalEv.playerName !== weekMapPlayer) return false;
+        return true;
+      });
+      const fieldSlot = document.getElementById('week-field-slot');
+      const pillList = document.getElementById('week-scoring-pills');
+      const clearPinBtn = document.getElementById('btn-clear-play-pin');
+
+      const updateWeekField = (pairIdx) => {
+        if (!fieldSlot) return;
+        const hp = pairIdx >= 0 && mapPairs[pairIdx] ? mapPairs[pairIdx] : null;
+        fieldSlot.innerHTML = buildFieldSvg(mapEvents, mapPairs, 'No plotted plays for this filter', {
+          layer: weekMapLayer, stat: weekMapStat, highlightPair: hp
+        });
+      };
+
+      const syncPinUi = () => {
+        if (clearPinBtn) clearPinBtn.style.display = weekPinnedPairIdx >= 0 ? '' : 'none';
+        pillList?.querySelectorAll('[data-pair-idx]').forEach((el) => {
+          el.classList.toggle('active', Number(el.dataset.pairIdx) === weekPinnedPairIdx);
+        });
+      };
+
+      pillList?.querySelectorAll('[data-pair-idx]').forEach((btn) => {
+        const idx = Number(btn.dataset.pairIdx);
+        btn.addEventListener('mouseenter', () => updateWeekField(idx));
+        btn.addEventListener('click', () => {
+          weekPinnedPairIdx = weekPinnedPairIdx === idx ? -1 : idx;
+          syncPinUi();
+          updateWeekField(weekPinnedPairIdx);
+        });
+      });
+      pillList?.addEventListener('mouseleave', () => updateWeekField(weekPinnedPairIdx));
+      clearPinBtn?.addEventListener('click', () => {
+        weekPinnedPairIdx = -1;
+        syncPinUi();
+        updateWeekField(-1);
+      });
+    }
   }
 
   /* ---------- VIEW 3: PLAYER PROFILES ---------- */
@@ -1896,18 +2319,36 @@
           </div>
         </div>
 
-        ${playerEvents.some((e) => e.loc) ? `
-        <section class="panel">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <div>
-              <span class="eyebrow">Shot &amp; Assist Heatmap</span>
-              <div class="mono c-muted" style="font-size:14.5px; margin-top:2px;">${playerEvents.filter((e) => e.loc).length} plotted</div>
-            </div>
-            <button type="button" class="btn" id="btn-zoom-heatmap" style="padding:5px 11px; font-size:15px;">Zoom Field</button>
-          </div>
-          ${buildFieldSvg(playerEvents, playerPairs, `${p.name}'s Heatmap`, { zoomable: true })}
-        </section>
-        ` : ''}
+        ${playerEvents.some((e) => e.loc) ? (() => {
+          const pProf = computeShotProfile(playerEvents, playerPairs, p.name);
+          const effStat = (playerMapStat === 'assists' && pProf.totA === 0 && pProf.totG > 0)
+            ? 'goals'
+            : ((playerMapStat === 'goals' && pProf.totG === 0 && pProf.totA > 0) ? 'assists' : playerMapStat);
+          return `
+            <section class="panel player-shot-panel">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                <div>
+                  <span class="eyebrow c-cyan">Shot &amp; Assist Profile</span>
+                  <div class="mono c-muted" style="font-size:13.5px; margin-top:2px;">${pProf.totA} assists · ${pProf.totG} goals plotted</div>
+                </div>
+                <button type="button" class="btn" id="btn-zoom-heatmap" style="padding:4px 10px; font-size:13.5px;">Zoom</button>
+              </div>
+              <div class="player-map-controls">
+                <div class="seg-bar">
+                  <button type="button" class="seg-btn ${effStat === 'goals' ? 'active' : ''}" data-pm-stat="goals">Goals (${pProf.totG})</button>
+                  <button type="button" class="seg-btn ${effStat === 'assists' ? 'active' : ''}" data-pm-stat="assists">Assists (${pProf.totA})</button>
+                </div>
+                <div class="seg-bar">
+                  <button type="button" class="seg-btn ${playerMapLayer === 'zones' ? 'active' : ''}" data-pm-layer="zones">Zones</button>
+                  <button type="button" class="seg-btn ${playerMapLayer === 'heat' ? 'active' : ''}" data-pm-layer="heat">Heat</button>
+                  <button type="button" class="seg-btn ${playerMapLayer === 'dots' ? 'active' : ''}" data-pm-layer="dots">Dots</button>
+                </div>
+              </div>
+              ${buildFieldSvg(playerEvents, playerPairs, `${p.name}'s ${effStat === 'goals' ? 'Goals' : 'Assists'}`, { layer: playerMapLayer, stat: effStat, zoomable: true })}
+              ${renderShotProfileStrip(pProf)}
+            </section>
+          `;
+        })() : ''}
       </div>
 
       <section class="panel">
@@ -2044,11 +2485,31 @@
       render();
     });
     const openPlayerFieldZoom = () => {
-      fieldZoomModal = { title: `${p.name} — Shot & Assist Heatmap`, events: playerEvents, pairs: playerPairs, emptyHint: `${p.name}'s Heatmap`, view: 'FULL' };
+      const pProf = computeShotProfile(playerEvents, playerPairs, p.name);
+      const effStat = (playerMapStat === 'assists' && pProf.totA === 0 && pProf.totG > 0)
+        ? 'goals'
+        : ((playerMapStat === 'goals' && pProf.totG === 0 && pProf.totA > 0) ? 'assists' : playerMapStat);
+      fieldZoomModal = {
+        title: `${p.name} — ${effStat === 'goals' ? 'Goal' : 'Assist'} ${playerMapLayer === 'zones' ? 'Hot Zones' : (playerMapLayer === 'heat' ? 'Heatmap' : 'Shot Chart')}`,
+        events: playerEvents,
+        pairs: playerPairs,
+        emptyHint: `${p.name}'s Map`,
+        view: effStat === 'goals' ? 'NET' : 'FULL',
+        layer: playerMapLayer,
+        stat: effStat
+      };
       renderFieldModal();
     };
     document.getElementById('btn-zoom-heatmap')?.addEventListener('click', openPlayerFieldZoom);
     container.querySelector('[data-zoom-field="1"]')?.addEventListener('click', openPlayerFieldZoom);
+    container.querySelectorAll('[data-pm-stat]').forEach((b) => b.addEventListener('click', () => {
+      playerMapStat = b.dataset.pmStat;
+      render();
+    }));
+    container.querySelectorAll('[data-pm-layer]').forEach((b) => b.addEventListener('click', () => {
+      playerMapLayer = b.dataset.pmLayer;
+      render();
+    }));
     container.querySelectorAll('[data-log-sort]').forEach((thEl) => {
       thEl.addEventListener('click', () => {
         const k = thEl.dataset.logSort;
@@ -2446,7 +2907,7 @@
             <button type="button" class="btn" id="btn-close-field-modal">Close ×</button>
           </div>
         </div>
-        ${buildFieldSvg(m.events, m.pairs, m.emptyHint, { view: m.view, zoomable: false })}
+        ${buildFieldSvg(m.events, m.pairs, m.emptyHint, { view: m.view, layer: m.layer || 'zones', stat: m.stat || 'all', zoomable: false })}
       </div>
     `;
     document.body.appendChild(backdrop);
