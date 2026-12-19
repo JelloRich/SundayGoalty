@@ -3241,5 +3241,330 @@ table.data-table tbody tr:hover td.col-highlight {
 .pop-purple { background: linear-gradient(135deg, #e9d5ff, #a855f7); }
 .pop-rose { background: linear-gradient(135deg, #fecdd3, #fb7185); }
 
+/* =========================================================================
+   FRONT PAGE BROADCAST UPGRADE (Stadium Hero, Scoreboard, Pulse, Medals)
+   ========================================================================= */
+:root {
+  --font-display: 'Barlow Condensed', system-ui, -apple-system, sans-serif;
+}
+.brand-title {
+  font-family: var(--font-display);
+  font-size: 29px;
+  letter-spacing: 0.02em;
+  line-height: 0.96;
+}
+.view-title {
+  font-family: var(--font-display);
+  font-size: 40px;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  line-height: 1.02;
+}
+.records-sec-title {
+  font-family: var(--font-display);
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+}
+
+/* Stadium Broadcast Hero */
+.hero-stage {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 65% 90% at 80% 15%, rgba(6, 182, 212, 0.24), transparent 65%),
+    radial-gradient(ellipse 50% 80% at 15% 85%, rgba(34, 197, 94, 0.14), transparent 60%),
+    linear-gradient(135deg, #0a1324 0%, #101d35 55%, #0b1629 100%);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  box-shadow: 0 18px 42px rgba(7, 13, 25, 0.26);
+  color: #f8fafc;
+}
+.hero-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+  gap: 28px;
+  align-items: center;
+  padding: 28px 30px 24px;
+}
+.hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.18);
+  border: 1px solid rgba(248, 113, 113, 0.42);
+  color: #fca5a5;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 12px;
+}
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 8px #ef4444;
+}
+.hero-title {
+  font-family: var(--font-display);
+  font-size: 46px;
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  color: #ffffff;
+  margin: 0 0 12px;
+}
+.hero-title span {
+  background: linear-gradient(90deg, #38bdf8, #4ade80);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero-desc {
+  font-size: 17.5px;
+  line-height: 1.5;
+  color: #cbd5e1;
+  max-width: 52ch;
+  margin: 0 0 22px;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hero-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 22px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #06b6d4, #0284c7);
+  border: 0;
+  color: #ffffff;
+  font-size: 15.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(6, 182, 212, 0.36);
+  transition: transform 130ms ease, filter 130ms ease;
+}
+.hero-btn-primary:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.hero-btn-yt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: rgba(239, 68, 68, 0.18);
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  color: #fecaca;
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 130ms ease;
+}
+.hero-btn-yt:hover { background: rgba(239, 68, 68, 0.30); color: #ffffff; transform: translateY(-1px); }
+.hero-media-wrap .yt-embed-shell {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+/* Built-In Latest Sunday Scoreboard Ticker */
+.hero-scoreboard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 13px 30px;
+  background: rgba(2, 6, 23, 0.54);
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
+}
+.sb-score-block {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+  text-align: left;
+}
+.sb-score-block:hover .sb-score { opacity: 0.88; }
+.sb-tag {
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgba(56, 189, 248, 0.16);
+  color: #38bdf8;
+}
+.sb-score {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  color: #ffffff;
+  line-height: 1;
+}
+.sb-score .win { color: #4ade80; }
+.sb-score .dash { color: #64748b; margin: 0 4px; }
+.sb-highlights {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.sb-hl-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 0;
+  padding: 2px 0;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  color: #cbd5e1;
+  transition: color 120ms ease;
+}
+.sb-hl-item:hover { color: #ffffff; }
+.sb-hl-lbl {
+  color: #94a3b8;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.sb-hl-val { color: #ffffff; font-weight: 800; }
+.sb-hl-stat {
+  color: #38bdf8;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+}
+
+/* League Pulse Strip */
+.pulse-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.pulse-pill {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 15px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--top-sheen), var(--shadow-panel);
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  transition: border-color 140ms ease, transform 120ms ease;
+}
+.pulse-pill:hover { border-color: var(--border-bright); transform: translateY(-2px); }
+.pulse-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+  background: var(--well);
+  border: 1px solid var(--border-hairline);
+}
+.pulse-kicker {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+}
+.pulse-main {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.25;
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pulse-main span {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--cyan-bright);
+  font-weight: 800;
+  margin-left: 4px;
+}
+.pulse-pill.is-rivalry {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--cyan) 10%, var(--surface-1)), color-mix(in srgb, var(--amber) 10%, var(--surface-1)));
+  border-color: color-mix(in srgb, var(--cyan) 36%, transparent);
+}
+
+/* Upgraded Podium Cards with Pop-Art Medals & Display Font */
+.podium-grid .podium-card::before {
+  left: 0; right: 0; top: 0; bottom: auto;
+  width: auto; height: 4px;
+}
+.podium-medal-wrap {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.podium-medal-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.20));
+  transition: transform 160ms ease;
+}
+.podium-card:hover .podium-medal-wrap img { transform: scale(1.08) rotate(-3deg); }
+.podium-grid .podium-name {
+  font-family: var(--font-display);
+  font-size: 27px;
+  line-height: 1.04;
+  letter-spacing: 0.01em;
+}
+.podium-grid .podium-val {
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 0.95;
+}
+
+@media (max-width: 1120px) {
+  .hero-main { grid-template-columns: 1fr; padding: 22px; gap: 20px; }
+  .pulse-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .brand-title { font-size: 21px; }
+  .view-title { font-size: 27px; }
+  .hero-main { padding: 18px 16px 16px; gap: 16px; }
+  .hero-title { font-size: 32px; }
+  .hero-desc { font-size: 14.5px; margin-bottom: 14px; }
+  .hero-btn-primary, .hero-btn-yt { padding: 10px 14px; font-size: 14px; }
+  .hero-scoreboard { padding: 12px 16px; gap: 10px; }
+  .sb-score { font-size: 22px; }
+  .sb-highlights { gap: 12px; }
+  .pulse-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .pulse-pill { padding: 10px 11px; gap: 8px; }
+  .pulse-icon { width: 30px; height: 30px; font-size: 15px; }
+  .pulse-main { font-size: 13.5px; }
+  .podium-medal-wrap { width: 44px; height: 44px; }
+  .podium-grid .podium-name { font-size: 20px; }
+  .podium-grid .podium-val { font-size: 28px; }
+}
+
+
 
 

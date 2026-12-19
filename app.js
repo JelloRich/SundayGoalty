@@ -954,25 +954,145 @@
       ? (DATA.series.find((s) => !s.isBonus && s.youtubeId === latestVid.id)
         || DATA.series.find((s) => s.youtubeId === latestVid.id)
         || DATA.series.find((s) => !s.isBonus))
-      : null;
+      : DATA.series.find((s) => !s.isBonus);
+
+    // Latest Sunday Scoreboard Ticker data
+    let sbHtml = '';
+    let lastWeekTopBlk = null;
+    if (latestRecapSeries) {
+      const sbRows = getSeriesPlayerRows(latestRecapSeries).filter((r) => !isExcludedPlayer(r.name));
+      const winsA = latestRecapSeries.teams?.A?.wins || 0;
+      const winsB = latestRecapSeries.teams?.B?.wins || 0;
+      const teamAName = (latestRecapSeries.teams?.A?.name || 'Dark').toUpperCase();
+      const teamBName = (latestRecapSeries.teams?.B?.name || 'Light').toUpperCase();
+      const sbMvp = getNightMvps(sbRows)[0];
+      const sbAst = [...sbRows].sort((a, b) => b.assist - a.assist || b.modPlusMinus - a.modPlusMinus)[0];
+      const sbBlk = [...sbRows].sort((a, b) => b.totalBlocks - a.totalBlocks || b.modPlusMinus - a.modPlusMinus)[0];
+      lastWeekTopBlk = sbBlk && sbBlk.totalBlocks > 0 ? { player: sbBlk, label: latestRecapSeries.shortLabel } : null;
+      sbHtml = `
+        <div class="hero-scoreboard">
+          <button type="button" class="sb-score-block" onclick="_sgwcOpenWeek('${esc(latestRecapSeries.id)}')" title="Open ${esc(latestRecapSeries.label)} recap">
+            <span class="sb-tag">Last Sunday · ${esc(latestRecapSeries.shortLabel)}</span>
+            <div class="sb-score">
+              <span class="${winsA > winsB ? 'win' : ''}">${esc(teamAName)} ${winsA}</span>
+              <span class="dash">–</span>
+              <span class="${winsB > winsA ? 'win' : ''}">${esc(teamBName)} ${winsB}</span>
+            </div>
+          </button>
+          <div class="sb-highlights">
+            ${sbMvp ? `
+              <button type="button" class="sb-hl-item" onclick="_sgwcOpenPlayer('${esc(sbMvp.name)}')">
+                <span class="sb-hl-lbl">★ MVP</span>
+                <span class="sb-hl-val">${esc(sbMvp.name)}</span>
+                <span class="sb-hl-stat">${fmtPts(sbMvp.modPlusMinus)} · ${sbMvp.goals}G</span>
+              </button>
+            ` : ''}
+            ${sbAst && sbAst.assist > 0 ? `
+              <button type="button" class="sb-hl-item" onclick="_sgwcOpenPlayer('${esc(sbAst.name)}')">
+                <span class="sb-hl-lbl">🎯 Playmaker</span>
+                <span class="sb-hl-val">${esc(sbAst.name)}</span>
+                <span class="sb-hl-stat">${sbAst.assist}A</span>
+              </button>
+            ` : ''}
+            ${sbBlk && sbBlk.totalBlocks > 0 ? `
+              <button type="button" class="sb-hl-item" onclick="_sgwcOpenPlayer('${esc(sbBlk.name)}')">
+                <span class="sb-hl-lbl">🧱 Blocks</span>
+                <span class="sb-hl-val">${esc(sbBlk.name)}</span>
+                <span class="sb-hl-stat">${sbBlk.totalBlocks} BLK</span>
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // League Pulse Strip data
+    const getWinStreak = (pl) => {
+      let n = 0;
+      for (const h of (pl.history || [])) {
+        if (h.wonSeries === 1) n += 1;
+        else if (h.wonSeries === -1 || h.wonSeries === 0) break;
+      }
+      return n;
+    };
+    const hotStreakPl = [...allPlayers]
+      .map((pl) => ({ pl, ws: getWinStreak(pl) }))
+      .filter((x) => x.ws >= 2)
+      .sort((a, b) => b.ws - a.ws || b.pl.modPlusMinus - a.pl.modPlusMinus)[0];
+    const minShotAtt = seriesList.length >= 6 ? 30 : 3;
+    const sharpShooter = [...allPlayers]
+      .filter((pl) => (pl.assist + pl.taGS) >= minShotAtt && pl.shotNum >= 0)
+      .sort((a, b) => b.shotNum - a.shotNum || b.assist - a.assist)[0];
+    const byPtsTop2 = [...allPlayers].sort((a, b) => b.modPlusMinus - a.modPlusMinus).slice(0, 2);
+
+    const heroTitleHtml = (() => {
+      if (!latestVid?.title) return 'Sunday Goalty<br /><span>Highlights</span>';
+      const parts = latestVid.title.split('·').map((s) => s.trim()).filter(Boolean);
+      if (parts.length >= 2) return `${esc(parts[0])}<br /><span>${esc(parts.slice(1).join(' · '))}</span>`;
+      return esc(latestVid.title);
+    })();
+
     container.innerHTML = `
       ${latestVid ? `
-        <section class="panel yt-spotlight" style="margin-bottom: 18px;">
-          <div class="yt-spotlight-info">
-            <div class="eyebrow c-red">Latest Highlight Video · ${esc(DATA.youtube.channelName || '@jellorich221')}</div>
-            <h3 class="yt-spotlight-title">${esc(latestVid.title)}</h3>
-            <p class="yt-spotlight-desc">Catch this week's highlights right here, or head over to the best goalty YouTube channel around for past games and highlights.</p>
-            <div class="yt-actions">
-              ${latestRecapSeries ? `<button type="button" class="btn btn-recap-jump" onclick="_sgwcOpenWeek('${esc(latestRecapSeries.id)}')">Sunday Recap</button>` : ''}
-              <a class="btn btn-yt" href="${esc(latestVid.url)}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
-              <a class="btn" href="${esc(DATA.youtube.channelUrl)}" target="_blank" rel="noopener noreferrer">More Videos ↗</a>
+        <section class="hero-stage">
+          <div class="hero-main">
+            <div class="hero-copy">
+              <div class="hero-kicker"><span class="live-dot"></span> Latest Highlight Video · ${esc(DATA.youtube.channelName || '@jellorich221')}</div>
+              <h2 class="hero-title">${heroTitleHtml}</h2>
+              <p class="hero-desc">Catch this week's highlights right here, or head over to the best goalty YouTube channel around for past games and highlights.</p>
+              <div class="hero-actions">
+                ${latestRecapSeries ? `<button type="button" class="hero-btn-primary" onclick="_sgwcOpenWeek('${esc(latestRecapSeries.id)}')">Sunday Recap</button>` : ''}
+                <a class="hero-btn-yt" href="${esc(latestVid.url)}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+              </div>
+            </div>
+            <div class="hero-media-wrap">
+              ${latestRecapSeries?.playOfTheWeek?.src
+                ? buildPlayOfTheWeekFacade(latestVid.id, latestVid.title, latestRecapSeries.playOfTheWeek)
+                : buildYouTubeFacade(latestVid.id, latestVid.title)}
             </div>
           </div>
-          ${latestRecapSeries?.playOfTheWeek?.src
-            ? buildPlayOfTheWeekFacade(latestVid.id, latestVid.title, latestRecapSeries.playOfTheWeek)
-            : buildYouTubeFacade(latestVid.id, latestVid.title)}
+          ${sbHtml}
         </section>
       ` : ''}
+
+      <section class="pulse-strip">
+        ${hotStreakPl ? `
+          <button type="button" class="pulse-pill" onclick="_sgwcOpenPlayer('${esc(hotStreakPl.pl.name)}')">
+            <div class="pulse-icon">🔥</div>
+            <div style="min-width:0;">
+              <div class="pulse-kicker">Hottest Streak</div>
+              <div class="pulse-main">${esc(hotStreakPl.pl.name)} <span>${hotStreakPl.ws}W</span></div>
+            </div>
+          </button>
+        ` : ''}
+        ${sharpShooter ? `
+          <button type="button" class="pulse-pill" onclick="_sgwcOpenPlayer('${esc(sharpShooter.name)}')">
+            <div class="pulse-icon">🎯</div>
+            <div style="min-width:0;">
+              <div class="pulse-kicker">Sharpest Shooter</div>
+              <div class="pulse-main">${esc(sharpShooter.name)} <span>${sharpShooter.shotNum}%</span></div>
+            </div>
+          </button>
+        ` : ''}
+        ${lastWeekTopBlk ? `
+          <button type="button" class="pulse-pill" onclick="_sgwcOpenPlayer('${esc(lastWeekTopBlk.player.name)}')">
+            <div class="pulse-icon">🧱</div>
+            <div style="min-width:0;">
+              <div class="pulse-kicker">${esc(lastWeekTopBlk.label)} Brick Wall</div>
+              <div class="pulse-main">${esc(lastWeekTopBlk.player.name)} <span>${lastWeekTopBlk.player.totalBlocks} BLK</span></div>
+            </div>
+          </button>
+        ` : ''}
+        ${byPtsTop2.length === 2 ? `
+          <button type="button" class="pulse-pill is-rivalry" data-pulse-compare-a="${esc(byPtsTop2[0].name)}" data-pulse-compare-b="${esc(byPtsTop2[1].name)}">
+            <div class="pulse-icon">⚔️</div>
+            <div style="min-width:0;">
+              <div class="pulse-kicker">Featured Head-to-Head</div>
+              <div class="pulse-main">${esc(byPtsTop2[0].name.split(' ')[0])} vs ${esc(byPtsTop2[1].name.split(' ')[0])} <span>→</span></div>
+            </div>
+          </button>
+        ` : ''}
+      </section>
 
       <div class="view-header">
         <div>
@@ -985,7 +1105,7 @@
         ${topSerWin ? `
           <button type="button" class="podium-card p-mod" onclick="_sgwcOpenPlayer('${esc(topSerWin.name)}')">
             <div class="podium-left">
-              ${avatarHtml(topSerWin.name, 'avatar-sm', 'av-mod')}
+              <div class="podium-medal-wrap">${medalImgHtml('series_champion', 'Series Win % Leader')}</div>
               <div style="min-width:0;">
                 <div class="eyebrow">Series Win % Leader</div>
                 <div class="podium-name">${esc(topSerWin.name)}</div>
@@ -997,7 +1117,7 @@
         ${topGoals ? `
           <button type="button" class="podium-card p-goals" onclick="_sgwcOpenPlayer('${esc(topGoals.name)}')">
             <div class="podium-left">
-              ${avatarHtml(topGoals.name, 'avatar-sm', 'av-goals')}
+              <div class="podium-medal-wrap">${medalImgHtml('goal_machine', has2Pt ? 'Top Scorer' : 'Goal Leader')}</div>
               <div style="min-width:0;">
                 <div class="eyebrow">${has2Pt ? 'Top Scorer (PTS)' : 'Goal Leader'}</div>
                 <div class="podium-name">${esc(topGoals.name)}</div>
@@ -1009,7 +1129,7 @@
         ${topAssists ? `
           <button type="button" class="podium-card p-assists" onclick="_sgwcOpenPlayer('${esc(topAssists.name)}')">
             <div class="podium-left">
-              ${avatarHtml(topAssists.name, 'avatar-sm', 'av-assists')}
+              <div class="podium-medal-wrap">${medalImgHtml('assist_leader', 'Assist Leader')}</div>
               <div style="min-width:0;">
                 <div class="eyebrow">Assist Leader</div>
                 <div class="podium-name">${esc(topAssists.name)}</div>
@@ -1021,7 +1141,7 @@
         ${topBlocks ? `
           <button type="button" class="podium-card p-blocks" onclick="_sgwcOpenPlayer('${esc(topBlocks.name)}')">
             <div class="podium-left">
-              ${avatarHtml(topBlocks.name, 'avatar-sm', 'av-blocks')}
+              <div class="podium-medal-wrap">${medalImgHtml('defensive_anchor', 'Block Leader')}</div>
               <div style="min-width:0;">
                 <div class="eyebrow">Block Leader</div>
                 <div class="podium-name">${esc(topBlocks.name)}</div>
@@ -1218,6 +1338,14 @@
 
     renderLbTbody();
     wireYouTubeFacades(container);
+    container.querySelectorAll('[data-pulse-compare-a]').forEach((b) => b.addEventListener('click', () => {
+      compareA = b.dataset.pulseCompareA;
+      compareB = b.dataset.pulseCompareB;
+      playerSubTab = 'compare';
+      activeView = 'player';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }));
     document.querySelectorAll('[data-stat-mode]').forEach((b) => b.addEventListener('click', () => {
       const nextMode = b.dataset.statMode;
       if (nextMode !== statMode) {
