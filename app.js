@@ -3431,57 +3431,12 @@
           <h2 class="view-title">${esc(seasonTag)} Records &amp; Awards</h2>
         </div>
         <div class="jump-pills">
-          <button type="button" class="btn jump-pill" data-jump="rec-sec-single">Single-Day Records</button>
           <button type="button" class="btn jump-pill" data-jump="rec-sec-leaders">Season Leaders</button>
+          <button type="button" class="btn jump-pill" data-jump="rec-sec-single">Single-Day Records</button>
           <button type="button" class="btn jump-pill" data-jump="rec-sec-milestones">Milestones &amp; Medals</button>
           <button type="button" class="btn jump-pill" data-jump="rec-sec-playful">Superlatives</button>
         </div>
       </div>
-
-      <section class="panel records-section sec-gold" id="rec-sec-single">
-        <div class="records-sec-head">
-          <div>
-            <div class="eyebrow c-gold">Single-Day Record Book</div>
-            <h3 class="records-sec-title">${esc(seasonTag)} Single-Day Records</h3>
-            <div class="records-sec-sub">Top 3 single-Sunday performances in every major category. Click any entry to jump to that week's recap.</div>
-          </div>
-        </div>
-        <div class="records-grid">
-          ${recordItems.map((it) => {
-            const first = it.top[0];
-            const runners = it.top.slice(1);
-            return `
-              <div class="record-card record-card-podium">
-                <button type="button" class="record-top-btn" onclick="_sgwcOpenWeek('${esc(first.series.id)}')">
-                  <div class="award-card-left">
-                    <div class="award-sticker-icon">${medalImgHtml(it.icon, it.title)}</div>
-                    <div style="min-width:0;">
-                      <div class="eyebrow">${it.title}</div>
-                      <div class="podium-name" style="margin-top:4px;">${esc(first.row.name)}</div>
-                      <div class="podium-sub">${esc(first.series.label)} · ${esc(first.row.team)}</div>
-                    </div>
-                  </div>
-                  <div class="podium-val ${it.cls}">${it.fmtVal(first.row)}</div>
-                </button>
-                ${runners.length ? `
-                  <div class="record-runners">
-                    ${runners.map((ru, i) => `
-                      <button type="button" class="record-runner-row" onclick="_sgwcOpenWeek('${esc(ru.series.id)}')">
-                        <span class="record-runner-left">
-                          <span class="record-rank-tag">#${i + 2}</span>
-                          <strong>${esc(ru.row.name)}</strong>
-                          <span class="c-muted">· ${esc(ru.series.shortLabel)}</span>
-                        </span>
-                        <span class="mono" style="font-weight:800;">${it.fmtVal(ru.row)}</span>
-                      </button>
-                    `).join('')}
-                  </div>
-                ` : ''}
-              </div>
-            `;
-          }).join('')}
-        </div>
-      </section>
 
       <section class="panel records-section sec-cyan" id="rec-sec-leaders">
         <div class="records-sec-head">
@@ -3559,6 +3514,51 @@
             </div>
           </div>
         ` : ''}
+      </section>
+
+      <section class="panel records-section sec-gold" id="rec-sec-single">
+        <div class="records-sec-head">
+          <div>
+            <div class="eyebrow c-gold">Single-Day Record Book</div>
+            <h3 class="records-sec-title">${esc(seasonTag)} Single-Day Records</h3>
+            <div class="records-sec-sub">Top 3 single-Sunday performances in every major category. Click any entry to jump to that week's recap.</div>
+          </div>
+        </div>
+        <div class="records-grid">
+          ${recordItems.map((it) => {
+            const first = it.top[0];
+            const runners = it.top.slice(1);
+            return `
+              <div class="record-card record-card-podium">
+                <button type="button" class="record-top-btn" onclick="_sgwcOpenWeek('${esc(first.series.id)}')">
+                  <div class="award-card-left">
+                    <div class="award-sticker-icon">${medalImgHtml(it.icon, it.title)}</div>
+                    <div style="min-width:0;">
+                      <div class="eyebrow">${it.title}</div>
+                      <div class="podium-name" style="margin-top:4px;">${esc(first.row.name)}</div>
+                      <div class="podium-sub">${esc(first.series.label)} · ${esc(first.row.team)}</div>
+                    </div>
+                  </div>
+                  <div class="podium-val ${it.cls}">${it.fmtVal(first.row)}</div>
+                </button>
+                ${runners.length ? `
+                  <div class="record-runners">
+                    ${runners.map((ru, i) => `
+                      <button type="button" class="record-runner-row" onclick="_sgwcOpenWeek('${esc(ru.series.id)}')">
+                        <span class="record-runner-left">
+                          <span class="record-rank-tag">#${i + 2}</span>
+                          <strong>${esc(ru.row.name)}</strong>
+                          <span class="c-muted">· ${esc(ru.series.shortLabel)}</span>
+                        </span>
+                        <span class="mono" style="font-weight:800;">${it.fmtVal(ru.row)}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
       </section>
 
       <section class="panel records-section sec-indigo" id="rec-sec-milestones">
