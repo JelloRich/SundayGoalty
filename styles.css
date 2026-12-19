@@ -3624,6 +3624,14 @@ table.data-table tbody tr:hover td.col-highlight {
   .podium-grid .podium-val { font-size: 29px; }
 }
 
+.tb-picker-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-hairline);
+}
+
 
 
 

@@ -984,7 +984,7 @@
               <button type="button" class="sb-hl-item" onclick="_sgwcOpenPlayer('${esc(sbMvp.name)}')">
                 <span class="sb-hl-lbl">★ MVP</span>
                 <span class="sb-hl-val">${esc(sbMvp.name)}</span>
-                <span class="sb-hl-stat">${fmtPts(sbMvp.modPlusMinus)} · ${sbMvp.goals}G</span>
+                <span class="sb-hl-stat">${fmtPts(sbMvp.modPlusMinus)} pts · ${sbMvp.goals}G</span>
               </button>
             ` : ''}
             ${sbAst && sbAst.assist > 0 ? `
@@ -1605,12 +1605,12 @@
                     ${week.has2Pt ? weekTh('pts', 'PTS') : ''}
                     ${weekTh('goals', '<span class="lbl-desktop">Goals</span><span class="lbl-mobile">G</span>')}
                     ${weekTh('assist', '<span class="lbl-desktop">Assists</span><span class="lbl-mobile">A</span>')}
+                    ${weekTh('modPlusMinus', 'Pts')}
                     ${weekTh('block', '<span class="lbl-desktop">Field Blocks</span><span class="lbl-mobile">F.BLK</span>')}
                     ${weekTh('blockGS', '<span class="lbl-desktop">Goal Blocks</span><span class="lbl-mobile">GS.BLK</span>')}
                     ${weekTh('throwaway', '<span class="lbl-desktop">Field Throwaways</span><span class="lbl-mobile">TA</span>')}
                     ${weekTh('taGS', '<span class="lbl-desktop">TA on GS</span><span class="lbl-mobile">TA GS</span>')}
                     ${weekTh('toPlusMinus', 'TO +/-')}
-                    ${weekTh('modPlusMinus', 'Pts')}
                     ${weekTh('shotNum', 'Shooting %')}
                   </tr>
                 </thead>
@@ -1637,12 +1637,12 @@
                       ${week.has2Pt ? `<td class="mono" style="font-weight:800;">${r.pts}</td>` : ''}
                       <td class="mono" style="font-weight:800;">${r.goals}</td>
                       <td class="mono">${r.assist}</td>
+                      <td><span class="${pmClass(r.modPlusMinus)}">${fmtPts(r.modPlusMinus)}</span></td>
                       <td class="mono">${r.block}</td>
                       <td class="mono">${r.blockGS}</td>
                       <td class="mono" title="Drop: ${r.drop}, TA: ${r.throwaway}, TA-GS: ${r.taGS}, Stall: ${r.stall}">${r.throwaway}</td>
                       <td class="mono">${r.taGS}</td>
                       <td class="mono ${signedTxtClass(r.toPlusMinus)}">${fmtSigned(r.toPlusMinus)}</td>
-                      <td><span class="${pmClass(r.modPlusMinus)}">${fmtPts(r.modPlusMinus)}</span></td>
                       <td class="mono">${r.shotNum >= 0 ? r.shotPct : '<span class="c-muted">–</span>'}</td>
                     </tr>
                   `).join('')}
@@ -3963,7 +3963,7 @@
         <div class="toolbar" style="${tbPickerOpen ? '' : 'margin-bottom:0;'}">
           <div class="toolbar-group tb-picker-head-row">
             <span class="eyebrow c-cyan">${selectedRoster.length} Selected${lockedCount ? ` · ${lockedCount} Locked` : ''}</span>
-            <button type="button" class="btn tb-toggle-picker-btn" id="tb-toggle-picker">${tbPickerOpen ? 'Hide Picker ▲' : 'Edit Players ▼'}</button>
+            ${!tbPickerOpen ? `<button type="button" class="btn tb-toggle-picker-btn" id="tb-toggle-picker">Edit Players ▼</button>` : ''}
           </div>
           ${tbPickerOpen ? `
             <div class="toolbar-group tb-quick-btns">
@@ -4005,6 +4005,10 @@
                 </button>
               `;
             }).join('')}
+          </div>
+
+          <div class="tb-picker-footer">
+            <button type="button" class="btn tb-toggle-picker-btn" id="tb-toggle-picker">Hide Picker ▲</button>
           </div>
         ` : ''}
       </section>
