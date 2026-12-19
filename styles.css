@@ -3249,13 +3249,14 @@ table.data-table tbody tr:hover td.col-highlight {
 }
 .brand-title {
   font-family: var(--font-display);
-  font-size: 29px;
+  font-size: 35px;
   letter-spacing: 0.02em;
   line-height: 0.96;
 }
+.brand-sub { font-size: 15px; }
 .view-title {
   font-family: var(--font-display);
-  font-size: 40px;
+  font-size: 42px;
   letter-spacing: 0.015em;
   text-transform: uppercase;
   line-height: 1.02;
@@ -3290,33 +3291,33 @@ table.data-table tbody tr:hover td.col-highlight {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 12px;
+  padding: 6px 14px;
   border-radius: 999px;
   background: rgba(239, 68, 68, 0.18);
   border: 1px solid rgba(248, 113, 113, 0.42);
   color: #fca5a5;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin-bottom: 12px;
+  letter-spacing: 0.07em;
+  margin-bottom: 14px;
 }
 .live-dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: #ef4444;
   box-shadow: 0 0 8px #ef4444;
 }
 .hero-title {
   font-family: var(--font-display);
-  font-size: 46px;
+  font-size: 56px;
   font-weight: 900;
-  line-height: 0.98;
+  line-height: 0.96;
   letter-spacing: 0.015em;
   text-transform: uppercase;
   color: #ffffff;
-  margin: 0 0 12px;
+  margin: 0 0 14px;
 }
 .hero-title span {
   background: linear-gradient(90deg, #38bdf8, #4ade80);
@@ -3324,27 +3325,27 @@ table.data-table tbody tr:hover td.col-highlight {
   -webkit-text-fill-color: transparent;
 }
 .hero-desc {
-  font-size: 17.5px;
-  line-height: 1.5;
+  font-size: 20px;
+  line-height: 1.48;
   color: #cbd5e1;
   max-width: 52ch;
-  margin: 0 0 22px;
+  margin: 0 0 24px;
 }
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
 }
 .hero-btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 12px 22px;
+  padding: 13px 24px;
   border-radius: 12px;
   background: linear-gradient(135deg, #06b6d4, #0284c7);
   border: 0;
   color: #ffffff;
-  font-size: 15.5px;
+  font-size: 17.5px;
   font-weight: 800;
   cursor: pointer;
   box-shadow: 0 6px 18px rgba(6, 182, 212, 0.36);
@@ -3355,12 +3356,12 @@ table.data-table tbody tr:hover td.col-highlight {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 12px 18px;
+  padding: 13px 20px;
   border-radius: 12px;
   background: rgba(239, 68, 68, 0.18);
   border: 1px solid rgba(248, 113, 113, 0.45);
   color: #fecaca;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 800;
   text-decoration: none;
   cursor: pointer;
@@ -3379,7 +3380,7 @@ table.data-table tbody tr:hover td.col-highlight {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 14px;
-  padding: 13px 30px;
+  padding: 14px 30px;
   background: rgba(2, 6, 23, 0.54);
   border-top: 1px solid rgba(255, 255, 255, 0.10);
 }
@@ -3396,18 +3397,18 @@ table.data-table tbody tr:hover td.col-highlight {
 }
 .sb-score-block:hover .sb-score { opacity: 0.88; }
 .sb-tag {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 900;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding: 4px 9px;
-  border-radius: 6px;
+  letter-spacing: 0.07em;
+  padding: 5px 10px;
+  border-radius: 7px;
   background: rgba(56, 189, 248, 0.16);
   color: #38bdf8;
 }
 .sb-score {
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 900;
   letter-spacing: 0.03em;
   color: #ffffff;
@@ -3419,17 +3420,17 @@ table.data-table tbody tr:hover td.col-highlight {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 18px;
+  gap: 20px;
 }
 .sb-hl-item {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   background: transparent;
   border: 0;
   padding: 2px 0;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   color: #cbd5e1;
   transition: color 120ms ease;
@@ -3437,7 +3438,7 @@ table.data-table tbody tr:hover td.col-highlight {
 .sb-hl-item:hover { color: #ffffff; }
 .sb-hl-lbl {
   color: #94a3b8;
-  font-size: 12px;
+  font-size: 13.5px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -3445,7 +3446,7 @@ table.data-table tbody tr:hover td.col-highlight {
 .sb-hl-stat {
   color: #38bdf8;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 /* Light Mode Hero Theme (matches light cards with a fresh sky-to-mint wash) */
@@ -3535,18 +3536,18 @@ table.data-table tbody tr:hover td.col-highlight {
   border: 1px solid var(--border-hairline);
 }
 .pulse-kicker {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.06em;
   color: var(--text-muted);
 }
 .pulse-main {
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 800;
   color: var(--text-primary);
   line-height: 1.25;
-  margin-top: 1px;
+  margin-top: 2px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3602,22 +3603,25 @@ table.data-table tbody tr:hover td.col-highlight {
   .pulse-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {
-  .brand-title { font-size: 21px; }
-  .view-title { font-size: 27px; }
+  .brand-title { font-size: 25px; }
+  .view-title { font-size: 30px; }
   .hero-main { padding: 18px 16px 16px; gap: 16px; }
-  .hero-title { font-size: 32px; }
-  .hero-desc { font-size: 14.5px; margin-bottom: 14px; }
-  .hero-btn-primary, .hero-btn-yt { padding: 10px 14px; font-size: 14px; }
+  .hero-kicker { font-size: 12px; }
+  .hero-title { font-size: 38px; }
+  .hero-desc { font-size: 16px; margin-bottom: 16px; }
+  .hero-btn-primary, .hero-btn-yt { padding: 11px 16px; font-size: 15px; }
   .hero-scoreboard { padding: 12px 16px; gap: 10px; }
-  .sb-score { font-size: 22px; }
+  .sb-score { font-size: 25px; }
   .sb-highlights { gap: 12px; }
+  .sb-hl-item { font-size: 14.5px; }
   .pulse-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .pulse-pill { padding: 10px 11px; gap: 8px; }
-  .pulse-icon { width: 30px; height: 30px; font-size: 15px; }
-  .pulse-main { font-size: 13.5px; }
+  .pulse-icon { width: 32px; height: 32px; font-size: 16px; }
+  .pulse-kicker { font-size: 11px; }
+  .pulse-main { font-size: 14.5px; }
   .podium-medal-wrap { width: 44px; height: 44px; }
-  .podium-grid .podium-name { font-size: 20px; }
-  .podium-grid .podium-val { font-size: 28px; }
+  .podium-grid .podium-name { font-size: 21px; }
+  .podium-grid .podium-val { font-size: 29px; }
 }
 
 
