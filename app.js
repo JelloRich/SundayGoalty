@@ -1007,23 +1007,51 @@
     }
 
     // League Pulse Strip data
-    const getWinStreak = (pl) => {
+    const getSeriesStreak = (pl, targetVal) => {
       let n = 0;
       for (const h of (pl.history || [])) {
-        if (h.wonSeries === 1) n += 1;
-        else if (h.wonSeries === -1 || h.wonSeries === 0) break;
+        if (h.wonSeries === targetVal) n += 1;
+        else if (h.wonSeries !== null && h.wonSeries !== undefined) break;
       }
       return n;
     };
     const hotStreakPl = [...allPlayers]
-      .map((pl) => ({ pl, ws: getWinStreak(pl) }))
+      .map((pl) => ({ pl, ws: getSeriesStreak(pl, 1) }))
       .filter((x) => x.ws >= 2)
       .sort((a, b) => b.ws - a.ws || b.pl.modPlusMinus - a.pl.modPlusMinus)[0];
-    const minShotAtt = seriesList.length >= 6 ? 30 : 3;
-    const sharpShooter = [...allPlayers]
-      .filter((pl) => (pl.assist + pl.taGS) >= minShotAtt && pl.shotNum >= 0)
-      .sort((a, b) => b.shotNum - a.shotNum || b.assist - a.assist)[0];
-    const byPtsTop2 = [...allPlayers].sort((a, b) => b.modPlusMinus - a.modPlusMinus).slice(0, 2);
+
+    const coldStreakPl = [...allPlayers]
+      .map((pl) => ({ pl, ls: getSeriesStreak(pl, -1) }))
+      .filter((x) => x.ls >= 2)
+      .sort((a, b) => b.ls - a.ls || a.pl.modPlusMinus - b.pl.modPlusMinus)[0];
+
+    const minHeatDays = allPlayers.filter((pl) => (pl.history?.length || 0) >= 4).length >= 3 ? 4 : 3;
+    const heatingUpPl = [...allPlayers]
+      .filter((pl) => (pl.history?.length || 0) >= minHeatDays)
+      .map((pl) => {
+        const sAvg = pl.modPlusMinus / pl.history.length;
+        const l3Avg = pl.history.slice(0, 3).reduce((acc, h) => acc + (h.row.modPlusMinus || 0), 0) / 3;
+        return { pl, delta: l3Avg - sAvg };
+      })
+      .filter((x) => x.delta > 0.2)
+      .sort((a, b) => b.delta - a.delta || b.pl.modPlusMinus - a.pl.modPlusMinus)[0];
+
+    // Sunday's Headliner: top Dark player vs top Light player from the latest week
+    const getHeadlinerPair = (s) => {
+      if (!s) return null;
+      const rows = getSeriesPlayerRows(s).filter((r) => !isExcludedPlayer(r.name));
+      const tA = s.teams?.A?.name || 'Dark';
+      const tB = s.teams?.B?.name || 'Light';
+      const topA = rows.filter((r) => r.team === tA).sort((a, b) => b.modPlusMinus - a.modPlusMinus || b.goals - a.goals)[0];
+      const topB = rows.filter((r) => r.team === tB).sort((a, b) => b.modPlusMinus - a.modPlusMinus || b.goals - a.goals)[0];
+      if (!topA || !topB) return null;
+      return { a: topA.name, b: topB.name, label: s.shortLabel };
+    };
+    const activePlayerNames = new Set(allPlayers.map((pl) => pl.name));
+    let headliner = getHeadlinerPair(latestRecapSeries);
+    if (!headliner || !activePlayerNames.has(headliner.a) || !activePlayerNames.has(headliner.b)) {
+      headliner = getHeadlinerPair(seriesList.find((s) => !s.isBonus) || seriesList[0]);
+    }
 
     const heroTitleHtml = (() => {
       if (!latestVid?.title) return 'Sunday Goalty<br /><span>Highlights</span>';
@@ -1065,30 +1093,30 @@
             </div>
           </button>
         ` : ''}
-        ${sharpShooter ? `
-          <button type="button" class="pulse-pill" onclick="_sgwcOpenPlayer('${esc(sharpShooter.name)}')">
-            <div class="pulse-icon">🎯</div>
+        ${heatingUpPl ? `
+          <button type="button" class="pulse-pill" onclick="_sgwcOpenPlayer('${esc(heatingUpPl.pl.name)}')">
+            <div class="pulse-icon">📈</div>
             <div style="min-width:0;">
-              <div class="pulse-kicker">Sharpest Shooter</div>
-              <div class="pulse-main">${esc(sharpShooter.name)} <span>${sharpShooter.shotNum}%</span></div>
+              <div class="pulse-kicker">Heating Up (Last 3)</div>
+              <div class="pulse-main">${esc(heatingUpPl.pl.name)} <span class="c-green">+${heatingUpPl.delta.toFixed(1)}/d</span></div>
             </div>
           </button>
         ` : ''}
-        ${lastWeekTopBlk ? `
-          <button type="button" class="pulse-pill" onclick="_sgwcOpenPlayer('${esc(lastWeekTopBlk.player.name)}')">
-            <div class="pulse-icon">🧱</div>
+        ${coldStreakPl ? `
+          <button type="button" class="pulse-pill" onclick="_sgwcOpenPlayer('${esc(coldStreakPl.pl.name)}')">
+            <div class="pulse-icon">❄️</div>
             <div style="min-width:0;">
-              <div class="pulse-kicker">${esc(lastWeekTopBlk.label)} Brick Wall</div>
-              <div class="pulse-main">${esc(lastWeekTopBlk.player.name)} <span>${lastWeekTopBlk.player.totalBlocks} BLK</span></div>
+              <div class="pulse-kicker">Coldest Streak</div>
+              <div class="pulse-main">${esc(coldStreakPl.pl.name)} <span class="c-red">${coldStreakPl.ls}L</span></div>
             </div>
           </button>
         ` : ''}
-        ${byPtsTop2.length === 2 ? `
-          <button type="button" class="pulse-pill is-rivalry" data-pulse-compare-a="${esc(byPtsTop2[0].name)}" data-pulse-compare-b="${esc(byPtsTop2[1].name)}">
+        ${headliner ? `
+          <button type="button" class="pulse-pill is-rivalry" data-pulse-compare-a="${esc(headliner.a)}" data-pulse-compare-b="${esc(headliner.b)}">
             <div class="pulse-icon">⚔️</div>
             <div style="min-width:0;">
-              <div class="pulse-kicker">Featured Head-to-Head</div>
-              <div class="pulse-main">${esc(byPtsTop2[0].name.split(' ')[0])} vs ${esc(byPtsTop2[1].name.split(' ')[0])} <span>→</span></div>
+              <div class="pulse-kicker">Sunday's Headliner</div>
+              <div class="pulse-main">${esc(headliner.a.split(' ')[0])} vs ${esc(headliner.b.split(' ')[0])} <span>→</span></div>
             </div>
           </button>
         ` : ''}

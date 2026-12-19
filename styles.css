@@ -3557,6 +3557,8 @@ table.data-table tbody tr:hover td.col-highlight {
   font-weight: 800;
   margin-left: 4px;
 }
+.pulse-main span.c-green { color: var(--emerald-bright); }
+.pulse-main span.c-red { color: var(--rose-bright); }
 .pulse-pill.is-rivalry {
   background: linear-gradient(135deg, color-mix(in srgb, var(--cyan) 10%, var(--surface-1)), color-mix(in srgb, var(--amber) 10%, var(--surface-1)));
   border-color: color-mix(in srgb, var(--cyan) 36%, transparent);
