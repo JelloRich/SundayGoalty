@@ -1299,6 +1299,175 @@
       .teams-grid, .leaders-grid, .roster-editor-grid { grid-template-columns: 1fr; }
       .stat-pads { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
+
+    /* CapCut Scoreboard PNG Exporter Modal */
+    .cc-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: rgba(4, 7, 13, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .cc-modal-backdrop.hidden { display: none; }
+    .cc-modal {
+      width: min(1040px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface-1);
+      border: 1px solid var(--border-bright);
+      border-radius: 16px;
+      box-shadow: var(--shadow-float);
+      display: flex;
+      flex-direction: column;
+    }
+    .cc-modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .cc-modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .cc-modal-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+    .cc-modal-body {
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: 350px minmax(0, 1fr);
+      gap: 18px;
+    }
+    @media (max-width: 860px) {
+      .cc-modal-body { grid-template-columns: 1fr; }
+    }
+    .cc-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .cc-game-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cc-game-pill {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-medium);
+      background: var(--well);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cc-game-pill:hover { color: var(--text-primary); border-color: var(--border-bright); }
+    .cc-game-pill.active {
+      background: var(--team-a-soft);
+      border-color: color-mix(in srgb, var(--team-a) 60%, transparent);
+      color: var(--team-a-bright);
+    }
+    .cc-steps-list {
+      background: var(--well);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .cc-step-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+    .cc-step-row:hover { border-color: var(--border-medium); }
+    .cc-step-row.active {
+      border-color: var(--team-a);
+      background: var(--team-a-soft);
+    }
+    .cc-step-score {
+      font-weight: 800;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+    .cc-step-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 170px;
+    }
+    .cc-canvas-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-medium);
+      background: #0a0f18;
+    }
+    .cc-canvas-frame canvas { width: 100%; height: 100%; display: block; }
+    .cc-controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
+    }
+    .cc-field { display: flex; flex-direction: column; gap: 5px; }
+    .cc-field label {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cc-field label span { color: var(--text-primary); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .cc-field select, .cc-field input[type="range"] { width: 100%; }
+    .cc-field select {
+      background: var(--well);
+      color: var(--text-primary);
+      border: 1px solid var(--border-medium);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12.5px;
+    }
+    .cc-color-row { display: flex; align-items: center; gap: 7px; }
+    .cc-color-row input[type="color"] {
+      width: 30px; height: 26px; padding: 1px;
+      border: 1px solid var(--border-medium); border-radius: 6px;
+      background: transparent; cursor: pointer;
+    }
+    .cc-swatch {
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.28); cursor: pointer;
+    }
+    .cc-toggle {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--well); border: 1px solid var(--border-hairline);
+      border-radius: 8px; padding: 7px 10px; font-size: 12px; color: var(--text-primary);
+    }
+    .cc-toggle input { width: 15px; height: 15px; accent-color: var(--team-a); cursor: pointer; }
+    .cc-export-bar {
+      display: flex; flex-direction: column; gap: 8px;
+      padding-top: 4px;
+    }
+    .cc-export-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .cc-export-row .btn { flex: 1; justify-content: center; }
   </style>
 </head>
 <body>
@@ -1337,6 +1506,14 @@
           <input id="chk-bonus-game" type="checkbox" />
           Bonus
         </label>
+        <button id="btn-capcut-pngs" type="button" class="btn btn-subtle" title="Auto-scan play-by-play scores and export transparent PNG scoreboards for CapCut">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <path d="M8 10h2v4H8z"></path>
+            <path d="M14 10h2v4h-2z"></path>
+          </svg>
+          CapCut PNGs
+        </button>
         <button id="btn-export-series" type="button" class="btn btn-subtle" title="Download this series as a .json file to upload to the website">Export JSON</button>
         <button id="btn-copy-tsv" type="button" class="btn btn-cyan">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -1858,6 +2035,136 @@
           </div>
         </div>
       </aside>
+    </div>
+  </div>
+
+  <!-- CAPCUT SCOREBOARD PNG EXPORTER MODAL -->
+  <div id="capcut-modal" class="cc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cc-modal-title">
+    <div class="cc-modal">
+      <div class="cc-modal-header">
+        <div>
+          <div id="cc-modal-title" class="cc-modal-title">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--team-a-bright);">
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <path d="M8 10h2v4H8z"></path>
+              <path d="M14 10h2v4h-2z"></path>
+            </svg>
+            CapCut Scoreboard PNG Exporter
+          </div>
+          <div class="cc-modal-sub">Auto-scans your Play-by-Play goals into transparent PNGs ready to drop onto your CapCut timeline.</div>
+        </div>
+        <button id="cc-close" type="button" class="btn btn-subtle">Close</button>
+      </div>
+
+      <div class="cc-modal-body">
+        <!-- LEFT: SCANNED GAMES & SCORE PROGRESSION -->
+        <div class="cc-col">
+          <div>
+            <div class="section-eyebrow" style="margin-bottom:7px;">Scanned Games from Play-by-Play</div>
+            <div id="cc-game-pills" class="cc-game-pills"></div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span id="cc-steps-heading" class="section-eyebrow">Game 1 Score Progression</span>
+              <span id="cc-steps-count" style="font-size:11.5px; color:var(--text-muted); font-family:ui-monospace,monospace;">1 PNG</span>
+            </div>
+            <div id="cc-steps-list" class="cc-steps-list"></div>
+          </div>
+
+          <div class="cc-export-bar">
+            <button id="cc-download-game" type="button" class="btn btn-cyan" style="width:100%; justify-content:center; padding:10px 14px;">
+              Download Selected Game PNGs (ZIP)
+            </button>
+            <div class="cc-export-row">
+              <button id="cc-download-series" type="button" class="btn" title="Downloads every game in this series organized into Game_1/, Game_2/, ... folders">
+                Download Entire Series (ZIP)
+              </button>
+              <button id="cc-download-single" type="button" class="btn btn-subtle" title="Download just the currently previewed score PNG">
+                Single PNG
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: LIVE PREVIEW & STYLE SETTINGS -->
+        <div class="cc-col">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="section-eyebrow">Live 16:9 Preview</span>
+            <div class="cc-game-pills">
+              <button type="button" class="cc-game-pill active" data-cc-bg="field">Sample Field</button>
+              <button type="button" class="cc-game-pill" data-cc-bg="checker">Transparent</button>
+            </div>
+          </div>
+
+          <div class="cc-canvas-frame">
+            <canvas id="cc-preview-canvas" width="1920" height="1080"></canvas>
+          </div>
+
+          <div class="cc-controls-grid">
+            <div class="cc-field">
+              <label>Dark Team (Blue)</label>
+              <div class="cc-color-row">
+                <input id="cc-dark-color" type="color" value="#38bdf8" />
+                <span class="cc-swatch" style="background:#38bdf8;" data-cc-dark="#38bdf8" title="Sky Blue"></span>
+                <span class="cc-swatch" style="background:#3b82f6;" data-cc-dark="#3b82f6" title="Royal Blue"></span>
+                <span class="cc-swatch" style="background:#60a5fa;" data-cc-dark="#60a5fa" title="Bright Blue"></span>
+                <span class="cc-swatch" style="background:#00d4ff;" data-cc-dark="#00d4ff" title="Electric Cyan"></span>
+              </div>
+            </div>
+
+            <div class="cc-field">
+              <label>Light Team (White)</label>
+              <div class="cc-color-row">
+                <input id="cc-light-color" type="color" value="#ffffff" />
+                <span class="cc-swatch" style="background:#ffffff;" data-cc-light="#ffffff" title="Pure White"></span>
+                <span class="cc-swatch" style="background:#f1f5f9;" data-cc-light="#f1f5f9" title="Soft White"></span>
+              </div>
+            </div>
+
+            <div class="cc-field">
+              <label>Corner Position</label>
+              <select id="cc-corner">
+                <option value="tl">Top-Left</option>
+                <option value="tr">Top-Right</option>
+                <option value="bl">Bottom-Left</option>
+                <option value="br">Bottom-Right</option>
+                <option value="tc">Top-Center</option>
+              </select>
+            </div>
+
+            <div class="cc-field">
+              <label>Score Size <span id="cc-val-size">96px</span></label>
+              <input id="cc-font-size" type="range" min="48" max="180" value="96" />
+            </div>
+
+            <div class="cc-field">
+              <label>Side Margin <span id="cc-val-mx">60px</span></label>
+              <input id="cc-margin-x" type="range" min="16" max="240" value="60" />
+            </div>
+
+            <div class="cc-field">
+              <label>Top/Bottom Margin <span id="cc-val-my">48px</span></label>
+              <input id="cc-margin-y" type="range" min="16" max="200" value="48" />
+            </div>
+
+            <div class="cc-field">
+              <label>Outline Thickness <span id="cc-val-stroke">6px</span></label>
+              <input id="cc-stroke" type="range" min="0" max="14" value="6" />
+            </div>
+
+            <div class="cc-field">
+              <label>Dark Pill Opacity <span id="cc-val-pill">62%</span></label>
+              <input id="cc-pill-opacity" type="range" min="0" max="95" value="62" />
+            </div>
+          </div>
+
+          <label class="cc-toggle" style="cursor:pointer;">
+            <span><strong>Full 1920×1080 Transparent Frame</strong> — auto-snaps to the exact same corner in CapCut (uncheck for tight crop)</span>
+            <input id="cc-full-frame" type="checkbox" checked />
+          </label>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -3577,8 +3884,13 @@
     });
 
     document.addEventListener('keydown', (e) => {
+      const ccModal = document.getElementById('capcut-modal');
+      if (ccModal && !ccModal.classList.contains('hidden')) {
+        if (e.key === 'Escape') ccModal.classList.add('hidden');
+        return;
+      }
       const tag = document.activeElement?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
       if (e.key === 'Tab') { e.preventDefault(); switchTeam(state.activeTeam === 'A' ? 'B' : 'A'); return; }
@@ -3597,6 +3909,459 @@
       else if (key === 'p') recordStat('goal2');
       else if (key === 'z') undoLast();
       else if (key === 'v') { fieldZoomMode = fieldZoomMode === 'full' ? 'zoom' : 'full'; renderFieldChart(); }
+    });
+
+    // =========================================================================
+    // CAPCUT SCOREBOARD PNG EXPORTER (AUTO-SCANS PLAY-BY-PLAY)
+    // =========================================================================
+    const CC_STYLE_KEY = 'goaltimate_capcut_style_v1';
+    const ccStyle = {
+      darkColor: '#38bdf8',
+      lightColor: '#ffffff',
+      corner: 'tl',
+      fontSize: 96,
+      marginX: 60,
+      marginY: 48,
+      strokeWidth: 6,
+      pillOpacity: 0.62,
+      fullFrame: true,
+      bgMode: 'field'
+    };
+
+    try {
+      const savedStyle = JSON.parse(localStorage.getItem(CC_STYLE_KEY) || 'null');
+      if (savedStyle && typeof savedStyle === 'object') Object.assign(ccStyle, savedStyle);
+    } catch {}
+
+    function saveCcStyle() {
+      try { localStorage.setItem(CC_STYLE_KEY, JSON.stringify(ccStyle)); } catch {}
+    }
+
+    let ccSelectedGame = 1;
+    let ccSelectedStepIdx = 0;
+
+    function scanPlayByPlayGames() {
+      const chrono = [...state.events].reverse();
+      const gameNums = new Set();
+      for (const ev of chrono) if (ev.game) gameNums.add(ev.game);
+      for (const g of (state.gameHistory || [])) if (g.game) gameNums.add(g.game);
+      gameNums.add(state.gameNumber || 1);
+
+      const sortedNums = [...gameNums].sort((a, b) => a - b);
+      const result = new Map();
+
+      for (const gNum of sortedNums) {
+        let dark = 0;
+        let light = 0;
+        const steps = [{ step: 1, dark: 0, light: 0, label: 'Start of game', time: '' }];
+
+        for (const ev of chrono) {
+          if (ev.game !== gNum) continue;
+          if (!isGoal(ev.stat)) continue;
+          const pts = STAT_META[ev.stat]?.pts || 1;
+          if (ev.team === 'A') dark += pts;
+          else light += pts;
+          steps.push({
+            step: steps.length + 1,
+            dark,
+            light,
+            label: `${ev.playerName} (+${pts})`,
+            team: ev.team,
+            time: ev.time || ''
+          });
+        }
+
+        // Skip trailing unstarted empty game if earlier games already have goals and this game has 0 events
+        const hasEvents = chrono.some((ev) => ev.game === gNum);
+        const isCurrent = gNum === state.gameNumber;
+        if (hasEvents || isCurrent || sortedNums.length === 1) {
+          result.set(gNum, steps);
+        }
+      }
+      return result;
+    }
+
+    function ccGetMetrics(targetCtx, darkScore, lightScore) {
+      const fs = ccStyle.fontSize;
+      targetCtx.font = `900 ${fs}px system-ui, -apple-system, 'Segoe UI', sans-serif`;
+      targetCtx.textBaseline = 'middle';
+
+      const sDark = String(darkScore);
+      const sSep = '-';
+      const sLight = String(lightScore);
+      const gap = Math.round(fs * 0.22);
+      const wDark = targetCtx.measureText(sDark).width;
+      const wSep = targetCtx.measureText(sSep).width;
+      const wLight = targetCtx.measureText(sLight).width;
+      const contentW = wDark + gap + wSep + gap + wLight;
+      const contentH = fs * 1.05;
+      const hasPill = ccStyle.pillOpacity > 0;
+      const padX = hasPill ? Math.round(fs * 0.42) : Math.round(ccStyle.strokeWidth + 14);
+      const padY = hasPill ? Math.round(fs * 0.24) : Math.round(ccStyle.strokeWidth + 12);
+
+      return {
+        sDark, sSep, sLight, gap, wDark, wSep, wLight,
+        boxW: Math.ceil(contentW + padX * 2),
+        boxH: Math.ceil(contentH + padY * 2),
+        padX, padY
+      };
+    }
+
+    function ccDrawBox(targetCtx, darkScore, lightScore, boxX, boxY, m) {
+      const fs = ccStyle.fontSize;
+      targetCtx.save();
+      targetCtx.font = `900 ${fs}px system-ui, -apple-system, 'Segoe UI', sans-serif`;
+      targetCtx.textBaseline = 'middle';
+      targetCtx.textAlign = 'left';
+
+      if (ccStyle.pillOpacity > 0) {
+        const radius = Math.round(m.boxH * 0.28);
+        targetCtx.fillStyle = `rgba(8, 12, 20, ${ccStyle.pillOpacity})`;
+        targetCtx.beginPath();
+        targetCtx.roundRect(boxX, boxY, m.boxW, m.boxH, radius);
+        targetCtx.fill();
+        targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+        targetCtx.lineWidth = 2;
+        targetCtx.stroke();
+      }
+
+      const centerY = boxY + m.boxH / 2 + Math.round(fs * 0.03);
+      let cursorX = boxX + m.padX;
+
+      const drawPart = (txt, color) => {
+        targetCtx.save();
+        targetCtx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+        targetCtx.shadowBlur = Math.round(fs * 0.14);
+        targetCtx.shadowOffsetY = Math.round(fs * 0.04);
+        if (ccStyle.strokeWidth > 0) {
+          targetCtx.lineJoin = 'round';
+          targetCtx.miterLimit = 2;
+          targetCtx.lineWidth = ccStyle.strokeWidth * 2;
+          targetCtx.strokeStyle = 'rgba(5, 8, 14, 0.92)';
+          targetCtx.strokeText(txt, cursorX, centerY);
+        }
+        targetCtx.fillStyle = color;
+        targetCtx.fillText(txt, cursorX, centerY);
+        targetCtx.restore();
+      };
+
+      drawPart(m.sDark, ccStyle.darkColor);
+      cursorX += m.wDark + m.gap;
+      drawPart(m.sSep, 'rgba(255, 255, 255, 0.75)');
+      cursorX += m.wSep + m.gap;
+      drawPart(m.sLight, ccStyle.lightColor);
+      targetCtx.restore();
+    }
+
+    function ccCornerCoords(boxW, boxH) {
+      const mx = ccStyle.marginX;
+      const my = ccStyle.marginY;
+      switch (ccStyle.corner) {
+        case 'tr': return { x: 1920 - boxW - mx, y: my };
+        case 'bl': return { x: mx, y: 1080 - boxH - my };
+        case 'br': return { x: 1920 - boxW - mx, y: 1080 - boxH - my };
+        case 'tc': return { x: Math.round((1920 - boxW) / 2), y: my };
+        default:   return { x: mx, y: my };
+      }
+    }
+
+    function ccRenderPngBytes(darkScore, lightScore) {
+      const off = document.createElement('canvas');
+      const octx = off.getContext('2d');
+      const m = ccGetMetrics(octx, darkScore, lightScore);
+      if (ccStyle.fullFrame) {
+        off.width = 1920;
+        off.height = 1080;
+        const pos = ccCornerCoords(m.boxW, m.boxH);
+        ccDrawBox(octx, darkScore, lightScore, pos.x, pos.y, m);
+      } else {
+        const bleed = 24;
+        off.width = m.boxW + bleed * 2;
+        off.height = m.boxH + bleed * 2;
+        ccDrawBox(octx, darkScore, lightScore, bleed, bleed, m);
+      }
+      const b64 = off.toDataURL('image/png').split(',')[1];
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    // Minimal zero-dependency ZIP builder (Store method + CRC32)
+    const ccCrcTable = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+
+    function ccCrc32(bytes) {
+      let c = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) c = ccCrcTable[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    }
+
+    function ccBuildZip(files) {
+      const enc = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      for (const f of files) {
+        const nameBytes = enc.encode(f.name);
+        const data = f.data;
+        const crc = ccCrc32(data);
+
+        const lh = new ArrayBuffer(30 + nameBytes.length);
+        const lv = new DataView(lh);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, data.length, true);
+        lv.setUint32(22, data.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        new Uint8Array(lh, 30).set(nameBytes);
+        localParts.push(new Uint8Array(lh), data);
+
+        const ch = new ArrayBuffer(46 + nameBytes.length);
+        const cv = new DataView(ch);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, data.length, true);
+        cv.setUint32(24, data.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        new Uint8Array(ch, 46).set(nameBytes);
+        centralParts.push(new Uint8Array(ch));
+
+        offset += 30 + nameBytes.length + data.length;
+      }
+
+      const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+      const eocd = new ArrayBuffer(22);
+      const ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+
+      return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], { type: 'application/zip' });
+    }
+
+    function ccDownloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function ccRenderPreview(darkScore, lightScore) {
+      const c = document.getElementById('cc-preview-canvas');
+      if (!c) return;
+      const g = c.getContext('2d');
+      g.clearRect(0, 0, 1920, 1080);
+
+      if (ccStyle.bgMode === 'checker') {
+        const sz = 32;
+        for (let y = 0; y < 1080; y += sz) {
+          for (let x = 0; x < 1920; x += sz) {
+            g.fillStyle = ((x / sz + y / sz) % 2 === 0) ? '#1e2430' : '#141923';
+            g.fillRect(x, y, sz, sz);
+          }
+        }
+      } else {
+        const grad = g.createLinearGradient(0, 0, 0, 1080);
+        grad.addColorStop(0, '#5ea1d6');
+        grad.addColorStop(0.32, '#8ec3eb');
+        grad.addColorStop(0.34, '#2d6a36');
+        grad.addColorStop(1, '#1e4d25');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 1920, 1080);
+        g.strokeStyle = 'rgba(255,255,255,0.5)';
+        g.lineWidth = 10;
+        g.beginPath();
+        g.arc(960, 620, 220, Math.PI, 0, false);
+        g.stroke();
+      }
+
+      const m = ccGetMetrics(g, darkScore, lightScore);
+      const pos = ccCornerCoords(m.boxW, m.boxH);
+      ccDrawBox(g, darkScore, lightScore, pos.x, pos.y, m);
+    }
+
+    function ccSyncStyleInputs() {
+      document.getElementById('cc-dark-color').value = ccStyle.darkColor;
+      document.getElementById('cc-light-color').value = ccStyle.lightColor;
+      document.getElementById('cc-corner').value = ccStyle.corner;
+      document.getElementById('cc-font-size').value = ccStyle.fontSize;
+      document.getElementById('cc-val-size').textContent = `${ccStyle.fontSize}px`;
+      document.getElementById('cc-margin-x').value = ccStyle.marginX;
+      document.getElementById('cc-val-mx').textContent = `${ccStyle.marginX}px`;
+      document.getElementById('cc-margin-y').value = ccStyle.marginY;
+      document.getElementById('cc-val-my').textContent = `${ccStyle.marginY}px`;
+      document.getElementById('cc-stroke').value = ccStyle.strokeWidth;
+      document.getElementById('cc-val-stroke').textContent = `${ccStyle.strokeWidth}px`;
+      const pillPct = Math.round(ccStyle.pillOpacity * 100);
+      document.getElementById('cc-pill-opacity').value = pillPct;
+      document.getElementById('cc-val-pill').textContent = pillPct === 0 ? 'Off' : `${pillPct}%`;
+      document.getElementById('cc-full-frame').checked = ccStyle.fullFrame;
+    }
+
+    function renderCapCutModal() {
+      const gamesMap = scanPlayByPlayGames();
+      const gameNums = [...gamesMap.keys()];
+      if (!gamesMap.has(ccSelectedGame)) ccSelectedGame = gameNums[gameNums.length - 1] || 1;
+
+      const pillsEl = document.getElementById('cc-game-pills');
+      pillsEl.innerHTML = '';
+      for (const gNum of gameNums) {
+        const steps = gamesMap.get(gNum);
+        const last = steps[steps.length - 1];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cc-game-pill' + (gNum === ccSelectedGame ? ' active' : '');
+        btn.textContent = `G${gNum} (${last.dark}-${last.light})`;
+        btn.onclick = () => {
+          ccSelectedGame = gNum;
+          ccSelectedStepIdx = steps.length - 1;
+          renderCapCutModal();
+        };
+        pillsEl.appendChild(btn);
+      }
+
+      const steps = gamesMap.get(ccSelectedGame) || [{ step: 1, dark: 0, light: 0, label: 'Start of game', time: '' }];
+      if (ccSelectedStepIdx >= steps.length) ccSelectedStepIdx = steps.length - 1;
+      if (ccSelectedStepIdx < 0) ccSelectedStepIdx = 0;
+
+      document.getElementById('cc-steps-heading').textContent = `Game ${ccSelectedGame} Score Progression`;
+      document.getElementById('cc-steps-count').textContent = `${steps.length} PNG${steps.length === 1 ? '' : 's'}`;
+      document.getElementById('cc-download-game').textContent = `Download Game ${ccSelectedGame} PNGs (${steps.length} files ZIP)`;
+
+      const totalSeriesPngs = [...gamesMap.values()].reduce((s, arr) => s + arr.length, 0);
+      document.getElementById('cc-download-series').textContent = `Entire Series (${gamesMap.size}G · ${totalSeriesPngs} PNGs)`;
+
+      const listEl = document.getElementById('cc-steps-list');
+      listEl.innerHTML = '';
+      steps.forEach((st, idx) => {
+        const row = document.createElement('div');
+        row.className = 'cc-step-row' + (idx === ccSelectedStepIdx ? ' active' : '');
+        row.onclick = () => {
+          ccSelectedStepIdx = idx;
+          renderCapCutModal();
+        };
+        row.innerHTML = `
+          <div style="display:flex; align-items:center; gap:9px;">
+            <span style="font-size:11px; color:var(--text-muted); font-family:ui-monospace,monospace;">${String(idx + 1).padStart(2, '0')}</span>
+            <span class="cc-step-score">
+              <span style="color:${ccStyle.darkColor}">${st.dark}</span>
+              <span style="color:var(--text-muted); margin:0 3px;">-</span>
+              <span style="color:${ccStyle.lightColor}">${st.light}</span>
+            </span>
+          </div>
+          <span class="cc-step-meta">${escapeHtml(st.label)}${st.time ? ' · ' + escapeHtml(st.time) : ''}</span>
+        `;
+        listEl.appendChild(row);
+      });
+
+      const activeStep = steps[ccSelectedStepIdx] || steps[0];
+      ccRenderPreview(activeStep.dark, activeStep.light);
+    }
+
+    function ccSafeSlug(str) {
+      return String(str || 'Series').trim().replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'Series';
+    }
+
+    document.getElementById('btn-capcut-pngs').addEventListener('click', () => {
+      const gamesMap = scanPlayByPlayGames();
+      const nums = [...gamesMap.keys()];
+      ccSelectedGame = gamesMap.has(state.gameNumber) ? state.gameNumber : (nums[nums.length - 1] || 1);
+      const steps = gamesMap.get(ccSelectedGame) || [];
+      ccSelectedStepIdx = Math.max(0, steps.length - 1);
+      ccSyncStyleInputs();
+      renderCapCutModal();
+      document.getElementById('capcut-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('cc-close').addEventListener('click', () => {
+      document.getElementById('capcut-modal').classList.add('hidden');
+    });
+
+    document.getElementById('capcut-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'capcut-modal') document.getElementById('capcut-modal').classList.add('hidden');
+    });
+
+    document.getElementById('cc-download-game').addEventListener('click', () => {
+      const gamesMap = scanPlayByPlayGames();
+      const steps = gamesMap.get(ccSelectedGame) || [{ dark: 0, light: 0 }];
+      const files = steps.map((st, idx) => ({
+        name: `G${ccSelectedGame}_${String(idx + 1).padStart(2, '0')}_${st.dark}-${st.light}.png`,
+        data: ccRenderPngBytes(st.dark, st.light)
+      }));
+      const slug = ccSafeSlug(state.seriesLabel);
+      ccDownloadBlob(ccBuildZip(files), `${slug}_G${ccSelectedGame}_Scoreboard_PNGs.zip`);
+      showToast(`Saved ${files.length} CapCut PNGs for Game ${ccSelectedGame}!`);
+    });
+
+    document.getElementById('cc-download-series').addEventListener('click', () => {
+      const gamesMap = scanPlayByPlayGames();
+      const files = [];
+      for (const [gNum, steps] of gamesMap.entries()) {
+        steps.forEach((st, idx) => {
+          files.push({
+            name: `Game_${gNum}/G${gNum}_${String(idx + 1).padStart(2, '0')}_${st.dark}-${st.light}.png`,
+            data: ccRenderPngBytes(st.dark, st.light)
+          });
+        });
+      }
+      const slug = ccSafeSlug(state.seriesLabel);
+      ccDownloadBlob(ccBuildZip(files), `${slug}_Series_Scoreboard_PNGs.zip`);
+      showToast(`Saved ${files.length} CapCut PNGs across ${gamesMap.size} game${gamesMap.size === 1 ? '' : 's'}!`);
+    });
+
+    document.getElementById('cc-download-single').addEventListener('click', () => {
+      const gamesMap = scanPlayByPlayGames();
+      const steps = gamesMap.get(ccSelectedGame) || [{ dark: 0, light: 0 }];
+      const st = steps[ccSelectedStepIdx] || steps[0];
+      const bytes = ccRenderPngBytes(st.dark, st.light);
+      ccDownloadBlob(new Blob([bytes], { type: 'image/png' }), `G${ccSelectedGame}_${st.dark}-${st.light}.png`);
+      showToast(`Saved G${ccSelectedGame}_${st.dark}-${st.light}.png`);
+    });
+
+    // Style control bindings
+    document.getElementById('cc-dark-color').addEventListener('input', (e) => { ccStyle.darkColor = e.target.value; saveCcStyle(); renderCapCutModal(); });
+    document.getElementById('cc-light-color').addEventListener('input', (e) => { ccStyle.lightColor = e.target.value; saveCcStyle(); renderCapCutModal(); });
+    document.querySelectorAll('[data-cc-dark]').forEach((el) => {
+      el.addEventListener('click', () => { ccStyle.darkColor = el.dataset.ccDark; saveCcStyle(); ccSyncStyleInputs(); renderCapCutModal(); });
+    });
+    document.querySelectorAll('[data-cc-light]').forEach((el) => {
+      el.addEventListener('click', () => { ccStyle.lightColor = el.dataset.ccLight; saveCcStyle(); ccSyncStyleInputs(); renderCapCutModal(); });
+    });
+    document.getElementById('cc-corner').addEventListener('change', (e) => { ccStyle.corner = e.target.value; saveCcStyle(); renderCapCutModal(); });
+    document.getElementById('cc-font-size').addEventListener('input', (e) => { ccStyle.fontSize = Number(e.target.value); saveCcStyle(); ccSyncStyleInputs(); renderCapCutModal(); });
+    document.getElementById('cc-margin-x').addEventListener('input', (e) => { ccStyle.marginX = Number(e.target.value); saveCcStyle(); ccSyncStyleInputs(); renderCapCutModal(); });
+    document.getElementById('cc-margin-y').addEventListener('input', (e) => { ccStyle.marginY = Number(e.target.value); saveCcStyle(); ccSyncStyleInputs(); renderCapCutModal(); });
+    document.getElementById('cc-stroke').addEventListener('input', (e) => { ccStyle.strokeWidth = Number(e.target.value); saveCcStyle(); ccSyncStyleInputs(); renderCapCutModal(); });
+    document.getElementById('cc-pill-opacity').addEventListener('input', (e) => { ccStyle.pillOpacity = Number(e.target.value) / 100; saveCcStyle(); ccSyncStyleInputs(); renderCapCutModal(); });
+    document.getElementById('cc-full-frame').addEventListener('change', (e) => { ccStyle.fullFrame = e.target.checked; saveCcStyle(); });
+
+    document.querySelectorAll('[data-cc-bg]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-cc-bg]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        ccStyle.bgMode = btn.dataset.ccBg;
+        saveCcStyle();
+        renderCapCutModal();
+      });
     });
 
     restoreState();
