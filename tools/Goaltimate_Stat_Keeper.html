@@ -982,6 +982,22 @@
     .play-item.edge-a { border-left-color: var(--team-a-bright); }
     .play-item.edge-b { border-left-color: var(--team-b-bright); }
     .play-item.play-flagged { border-color: color-mix(in srgb, var(--rose) 65%, transparent); border-left-color: var(--rose-bright); background: var(--rose-soft); }
+    .play-item[draggable="true"] { cursor: grab; }
+    .play-item[draggable="true"]:active { cursor: grabbing; }
+    .play-item.is-dragging { opacity: 0.42; border-style: dashed; }
+    .play-item.drag-over-top { box-shadow: 0 -2.5px 0 0 var(--team-a-bright); }
+    .play-item.drag-over-bottom { box-shadow: 0 2.5px 0 0 var(--team-a-bright); }
+    .play-grip {
+      color: var(--text-muted);
+      opacity: 0.38;
+      font-size: 12px;
+      line-height: 1;
+      letter-spacing: -1px;
+      user-select: none;
+      flex-shrink: 0;
+      transition: opacity 100ms ease;
+    }
+    .play-item:hover .play-grip { opacity: 0.9; }
 
     .play-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
     .game-chip {
@@ -3424,7 +3440,7 @@
         return;
       }
       const doubleAssistIds = getDoubleAssistIds(state.events);
-      ul.innerHTML = combined.slice(0, 80).map((entry) => {
+      ul.innerHTML = combined.slice(0, 400).map((entry) => {
         if (entry.kind === 'hl') {
           const h = entry.item;
           const edgeCls = h.team === 'A' ? 'edge-a' : 'edge-b';
@@ -3451,9 +3467,12 @@
         const pinBtn = canPin
           ? `<button type="button" class="play-pin ${ev.loc ? 'has-loc' : ''} ${ev.stat === 'assist' ? 'is-assist' : ''} ${isTarget ? 'is-targeting' : ''}" onclick="setPlotTarget('${ev.id}')" title="${ev.loc ? 'Click to move location on field' : 'Click to plot location on field'}">${pinSvg}</button>`
           : '';
+        const dragAttr = state.completed ? '' : 'draggable="true"';
+        const gripHtml = state.completed ? '' : '<span class="play-grip" aria-hidden="true" title="Drag to reorder">⋮⋮</span>';
         return `
-          <li class="play-item ${edgeCls} ${isFlagged ? 'play-flagged' : ''}" title="${isFlagged ? 'Flagged by Stat Checker' : ''}">
+          <li class="play-item ${edgeCls} ${isFlagged ? 'play-flagged' : ''}" ${dragAttr} data-event-id="${ev.id}" title="${isFlagged ? 'Flagged by Stat Checker · Drag to reorder' : 'Drag to reorder'}">
             <span class="play-left">
+              ${gripHtml}
               <span class="game-chip">G${ev.game}</span>
               <span class="play-player">${escapeHtml(ev.playerName)}</span>
               <span class="play-stat ${m.cls}">${label}</span>
@@ -4373,6 +4392,119 @@
         renderCapCutModal();
       });
     });
+
+    // =========================================================================
+    // DRAG-AND-DROP PLAY-BY-PLAY REORDERING
+    // =========================================================================
+    function reorderEventById(draggedId, targetId, position) {
+      if (state.completed) { showToast('Reopen series to reorder plays.'); return; }
+      const fromIdx = state.events.findIndex((e) => String(e.id) === String(draggedId));
+      const targetEv = state.events.find((e) => String(e.id) === String(targetId));
+      if (fromIdx === -1 || !targetEv || String(draggedId) === String(targetId)) return;
+
+      const [moved] = state.events.splice(fromIdx, 1);
+      const targetIdx = state.events.findIndex((e) => String(e.id) === String(targetId));
+      const insertIdx = position === 'before' ? targetIdx : targetIdx + 1;
+      state.events.splice(insertIdx, 0, moved);
+
+      // Update game number if dragged into a different game's plays
+      const prevGame = moved.game;
+      if (targetEv.game && moved.game !== targetEv.game) {
+        moved.game = targetEv.game;
+      }
+
+      // Keep ev.ts strictly descending to match state.events array order
+      const getTs = (e) => e.ts || e.id || 0;
+      const above = state.events[insertIdx - 1];
+      const below = state.events[insertIdx + 1];
+      let needRenorm = false;
+
+      if (above && below) {
+        const hi = getTs(above);
+        const lo = getTs(below);
+        if (hi - lo > 0.001) {
+          moved.ts = (hi + lo) / 2;
+        } else {
+          needRenorm = true;
+        }
+      } else if (below) {
+        moved.ts = getTs(below) + 1000;
+      } else if (above) {
+        moved.ts = getTs(above) - 1000;
+      }
+
+      if (needRenorm) {
+        const base = Date.now();
+        state.events.forEach((ev, i) => { ev.ts = base - i * 1000; });
+      }
+
+      persistState();
+      renderAll();
+      const gameNote = prevGame !== moved.game ? ` → G${moved.game}` : '';
+      showToast(`Moved ${moved.playerName} (${STAT_META[moved.stat].label})${gameNote}`);
+    }
+
+    (() => {
+      const feedList = document.getElementById('feed-list');
+      if (!feedList) return;
+      let draggedId = null;
+
+      const clearIndicators = () => {
+        feedList.querySelectorAll('.drag-over-top, .drag-over-bottom').forEach((el) => {
+          el.classList.remove('drag-over-top', 'drag-over-bottom');
+        });
+      };
+
+      feedList.addEventListener('dragstart', (e) => {
+        if (state.completed) { e.preventDefault(); return; }
+        if (e.target.closest('button')) { e.preventDefault(); return; }
+        const li = e.target.closest('li.play-item[data-event-id]');
+        if (!li) return;
+        draggedId = li.dataset.eventId;
+        li.classList.add('is-dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', draggedId);
+      });
+
+      feedList.addEventListener('dragover', (e) => {
+        if (!draggedId) return;
+        const li = e.target.closest('li.play-item[data-event-id]');
+        if (!li || li.dataset.eventId === draggedId) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        clearIndicators();
+        const rect = li.getBoundingClientRect();
+        const pos = (e.clientY - rect.top) < rect.height / 2 ? 'before' : 'after';
+        li.classList.add(pos === 'before' ? 'drag-over-top' : 'drag-over-bottom');
+      });
+
+      feedList.addEventListener('dragleave', (e) => {
+        const li = e.target.closest('li.play-item[data-event-id]');
+        if (li && !li.contains(e.relatedTarget)) {
+          li.classList.remove('drag-over-top', 'drag-over-bottom');
+        }
+      });
+
+      feedList.addEventListener('drop', (e) => {
+        if (!draggedId) return;
+        const li = e.target.closest('li.play-item[data-event-id]');
+        clearIndicators();
+        if (!li || li.dataset.eventId === draggedId) return;
+        e.preventDefault();
+        const rect = li.getBoundingClientRect();
+        const pos = (e.clientY - rect.top) < rect.height / 2 ? 'before' : 'after';
+        const targetId = li.dataset.eventId;
+        const srcId = draggedId;
+        draggedId = null;
+        reorderEventById(srcId, targetId, pos);
+      });
+
+      feedList.addEventListener('dragend', () => {
+        draggedId = null;
+        clearIndicators();
+        feedList.querySelectorAll('.is-dragging').forEach((el) => el.classList.remove('is-dragging'));
+      });
+    })();
 
     restoreState();
     renderAll();
