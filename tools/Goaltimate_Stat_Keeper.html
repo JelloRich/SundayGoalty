@@ -2154,10 +2154,15 @@
             </div>
 
             <div class="cc-field">
-              <label>Dark Pill Opacity <span id="cc-val-pill">62%</span></label>
-              <input id="cc-pill-opacity" type="range" min="0" max="95" value="62" />
+              <label>Dark Pill Opacity <span id="cc-val-pill">Off</span></label>
+              <input id="cc-pill-opacity" type="range" min="15" max="95" value="62" disabled />
             </div>
           </div>
+
+          <label class="cc-toggle" style="cursor:pointer;">
+            <span><strong>Dark Pill Behind Score</strong> — unchecked for clean text-only numbers (no background box)</span>
+            <input id="cc-show-pill" type="checkbox" />
+          </label>
 
           <label class="cc-toggle" style="cursor:pointer;">
             <span><strong>Full 1920×1080 Transparent Frame</strong> — auto-snaps to the exact same corner in CapCut (uncheck for tight crop)</span>
@@ -3923,6 +3928,7 @@
       marginX: 60,
       marginY: 48,
       strokeWidth: 6,
+      showPill: false,
       pillOpacity: 0.62,
       fullFrame: true,
       bgMode: 'field'
@@ -3995,7 +4001,7 @@
       const wLight = targetCtx.measureText(sLight).width;
       const contentW = wDark + gap + wSep + gap + wLight;
       const contentH = fs * 1.05;
-      const hasPill = ccStyle.pillOpacity > 0;
+      const hasPill = !!ccStyle.showPill && ccStyle.pillOpacity > 0;
       const padX = hasPill ? Math.round(fs * 0.42) : Math.round(ccStyle.strokeWidth + 14);
       const padY = hasPill ? Math.round(fs * 0.24) : Math.round(ccStyle.strokeWidth + 12);
 
@@ -4014,7 +4020,7 @@
       targetCtx.textBaseline = 'middle';
       targetCtx.textAlign = 'left';
 
-      if (ccStyle.pillOpacity > 0) {
+      if (ccStyle.showPill && ccStyle.pillOpacity > 0) {
         const radius = Math.round(m.boxH * 0.28);
         targetCtx.fillStyle = `rgba(8, 12, 20, ${ccStyle.pillOpacity})`;
         targetCtx.beginPath();
@@ -4212,8 +4218,11 @@
       document.getElementById('cc-stroke').value = ccStyle.strokeWidth;
       document.getElementById('cc-val-stroke').textContent = `${ccStyle.strokeWidth}px`;
       const pillPct = Math.round(ccStyle.pillOpacity * 100);
-      document.getElementById('cc-pill-opacity').value = pillPct;
-      document.getElementById('cc-val-pill').textContent = pillPct === 0 ? 'Off' : `${pillPct}%`;
+      const pillSlider = document.getElementById('cc-pill-opacity');
+      document.getElementById('cc-show-pill').checked = !!ccStyle.showPill;
+      pillSlider.value = Math.max(15, pillPct);
+      pillSlider.disabled = !ccStyle.showPill;
+      document.getElementById('cc-val-pill').textContent = ccStyle.showPill ? `${Math.max(15, pillPct)}%` : 'Off';
       document.getElementById('cc-full-frame').checked = ccStyle.fullFrame;
     }
 
@@ -4351,6 +4360,7 @@
     document.getElementById('cc-margin-x').addEventListener('input', (e) => { ccStyle.marginX = Number(e.target.value); saveCcStyle(); ccSyncStyleInputs(); renderCapCutModal(); });
     document.getElementById('cc-margin-y').addEventListener('input', (e) => { ccStyle.marginY = Number(e.target.value); saveCcStyle(); ccSyncStyleInputs(); renderCapCutModal(); });
     document.getElementById('cc-stroke').addEventListener('input', (e) => { ccStyle.strokeWidth = Number(e.target.value); saveCcStyle(); ccSyncStyleInputs(); renderCapCutModal(); });
+    document.getElementById('cc-show-pill').addEventListener('change', (e) => { ccStyle.showPill = e.target.checked; saveCcStyle(); ccSyncStyleInputs(); renderCapCutModal(); });
     document.getElementById('cc-pill-opacity').addEventListener('input', (e) => { ccStyle.pillOpacity = Number(e.target.value) / 100; saveCcStyle(); ccSyncStyleInputs(); renderCapCutModal(); });
     document.getElementById('cc-full-frame').addEventListener('change', (e) => { ccStyle.fullFrame = e.target.checked; saveCcStyle(); });
 
