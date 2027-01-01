@@ -7,6 +7,2585 @@
   ],
   "series": [
     {
+      "id": "2026-dec-27",
+      "season": "2027-pre",
+      "date": "2026-12-27",
+      "label": "Dec 27, 2026",
+      "shortLabel": "Dec 27",
+      "tag": "2027 Pre-Season",
+      "source": "studio",
+      "has2Pt": false,
+      "hasLocations": true,
+      "isBonus": false,
+      "notes": "",
+      "videoUrl": "",
+      "youtubeId": "",
+      "teams": {
+        "A": {
+          "name": "Dark",
+          "players": [
+            "Russ Hamilton",
+            "Derek Knoechel",
+            "Ethan",
+            "Richie"
+          ],
+          "wins": 3
+        },
+        "B": {
+          "name": "Light",
+          "players": [
+            "Justin Mulcahy",
+            "Silas",
+            "Phil",
+            "Quinn"
+          ],
+          "wins": 2
+        }
+      },
+      "gameHistory": [
+        {
+          "game": 1,
+          "winner": "B",
+          "scoreA": 1,
+          "scoreB": 5,
+          "rosters": {
+            "A": [
+              "Russ Hamilton",
+              "Derek Knoechel",
+              "Ethan",
+              "Richie"
+            ],
+            "B": [
+              "Justin Mulcahy",
+              "Silas",
+              "Phil",
+              "Quinn"
+            ]
+          }
+        },
+        {
+          "game": 2,
+          "winner": "B",
+          "scoreA": 4,
+          "scoreB": 5,
+          "rosters": {
+            "A": [
+              "Russ Hamilton",
+              "Derek Knoechel",
+              "Ethan",
+              "Richie"
+            ],
+            "B": [
+              "Justin Mulcahy",
+              "Silas",
+              "Phil",
+              "Quinn"
+            ]
+          }
+        },
+        {
+          "game": 3,
+          "winner": "A",
+          "scoreA": 5,
+          "scoreB": 4,
+          "rosters": {
+            "A": [
+              "Russ Hamilton",
+              "Derek Knoechel",
+              "Ethan",
+              "Richie"
+            ],
+            "B": [
+              "Justin Mulcahy",
+              "Silas",
+              "Phil",
+              "Quinn"
+            ]
+          }
+        },
+        {
+          "game": 4,
+          "winner": "A",
+          "scoreA": 6,
+          "scoreB": 2,
+          "rosters": {
+            "A": [
+              "Russ Hamilton",
+              "Derek Knoechel",
+              "Ethan",
+              "Richie"
+            ],
+            "B": [
+              "Justin Mulcahy",
+              "Silas",
+              "Phil",
+              "Quinn"
+            ]
+          }
+        },
+        {
+          "game": 5,
+          "winner": "A",
+          "scoreA": 5,
+          "scoreB": 4,
+          "rosters": {
+            "A": [
+              "Russ Hamilton",
+              "Derek Knoechel",
+              "Ethan",
+              "Richie"
+            ],
+            "B": [
+              "Justin Mulcahy",
+              "Silas",
+              "Phil",
+              "Quinn"
+            ]
+          }
+        }
+      ],
+      "events": [
+        {
+          "id": 1798780043559.428,
+          "ts": 1798780043559,
+          "game": 5,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "goal1",
+          "time": "10:07 PM"
+        },
+        {
+          "id": 1798780041711.8352,
+          "ts": 1798780041711,
+          "game": 5,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "assist",
+          "time": "10:07 PM"
+        },
+        {
+          "id": 1798779932812.1057,
+          "ts": 1798779932812,
+          "game": 5,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "blockGS",
+          "time": "10:05 PM"
+        },
+        {
+          "id": 1798779929236.3496,
+          "ts": 1798779929236,
+          "game": 5,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "taGS",
+          "time": "10:05 PM"
+        },
+        {
+          "id": 1798779910324.1904,
+          "ts": 1798779910324,
+          "game": 5,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "blockGS",
+          "time": "10:05 PM"
+        },
+        {
+          "id": 1798779908740.0083,
+          "ts": 1798779908740,
+          "game": 5,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "taGS",
+          "time": "10:05 PM"
+        },
+        {
+          "id": 1798779899764.8267,
+          "ts": 1798779899764,
+          "game": 5,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "blockGS",
+          "time": "10:04 PM"
+        },
+        {
+          "id": 1798779897483.3867,
+          "ts": 1798779897483,
+          "game": 5,
+          "team": "B",
+          "playerName": "Justin Mulcahy",
+          "stat": "taGS",
+          "time": "10:04 PM"
+        },
+        {
+          "id": 1798779839362.212,
+          "ts": 1798779839362,
+          "game": 5,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "goal1",
+          "time": "10:03 PM",
+          "loc": {
+            "x": 37.2,
+            "y": 85.9
+          }
+        },
+        {
+          "id": 1798779835714.0017,
+          "ts": 1798779835714,
+          "game": 5,
+          "team": "B",
+          "playerName": "Justin Mulcahy",
+          "stat": "assist",
+          "time": "10:03 PM",
+          "loc": {
+            "x": 55.4,
+            "y": 66.1
+          }
+        },
+        {
+          "id": 1798779788137.5195,
+          "ts": 1798779788137,
+          "game": 5,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "goal1",
+          "time": "10:03 PM",
+          "loc": {
+            "x": 44.1,
+            "y": 77.9
+          }
+        },
+        {
+          "id": 1798779786321.188,
+          "ts": 1798779786321,
+          "game": 5,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "assist",
+          "time": "10:03 PM",
+          "loc": {
+            "x": 61.5,
+            "y": 64.9
+          }
+        },
+        {
+          "id": 1798779717295.4673,
+          "ts": 1798779717295,
+          "game": 5,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "goal1",
+          "time": "10:01 PM",
+          "loc": {
+            "x": 51.5,
+            "y": 79.8
+          }
+        },
+        {
+          "id": 1798779715471.8623,
+          "ts": 1798779715471,
+          "game": 5,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "assist",
+          "time": "10:01 PM",
+          "loc": {
+            "x": 60,
+            "y": 68.5
+          }
+        },
+        {
+          "id": 1798779663254.1562,
+          "ts": 1798779663254,
+          "game": 5,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "taGS",
+          "time": "10:01 PM"
+        },
+        {
+          "id": 1798779574076.084,
+          "ts": 1798779574076,
+          "game": 5,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "blockGS",
+          "time": "09:59 PM"
+        },
+        {
+          "id": 1798779571604.5977,
+          "ts": 1798779571604,
+          "game": 5,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "taGS",
+          "time": "09:59 PM"
+        },
+        {
+          "id": 1798779549316.54,
+          "ts": 1798779549316,
+          "game": 5,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "taGS",
+          "time": "09:59 PM"
+        },
+        {
+          "id": 1798779536587.7517,
+          "ts": 1798779536587,
+          "game": 5,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "taGS",
+          "time": "09:58 PM"
+        },
+        {
+          "id": 1798779493346.8037,
+          "ts": 1798779493346,
+          "game": 5,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "throwaway",
+          "time": "09:58 PM"
+        },
+        {
+          "id": 1798779457106.8977,
+          "ts": 1798779457106,
+          "game": 5,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "goal1",
+          "time": "09:57 PM",
+          "loc": {
+            "x": 49.8,
+            "y": 83.1
+          }
+        },
+        {
+          "id": 1798779455489.9795,
+          "ts": 1798779455489,
+          "game": 5,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "assist",
+          "time": "09:57 PM",
+          "loc": {
+            "x": 43.6,
+            "y": 53.8
+          }
+        },
+        {
+          "id": 1798779411905.403,
+          "ts": 1798779411905,
+          "game": 5,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "taGS",
+          "time": "09:56 PM"
+        },
+        {
+          "id": 1798779380576.6978,
+          "ts": 1798779380576,
+          "game": 5,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "throwaway",
+          "time": "09:56 PM"
+        },
+        {
+          "id": 1798779364067.6013,
+          "ts": 1798779364067,
+          "game": 5,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "stall",
+          "time": "09:56 PM"
+        },
+        {
+          "id": 1798779329391.2048,
+          "ts": 1798779329391,
+          "game": 5,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "blockGS",
+          "time": "09:55 PM"
+        },
+        {
+          "id": 1798779324575.4404,
+          "ts": 1798779324575,
+          "game": 5,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "taGS",
+          "time": "09:55 PM"
+        },
+        {
+          "id": 1798779288133.2744,
+          "ts": 1798779288133,
+          "game": 5,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "throwaway",
+          "time": "09:54 PM"
+        },
+        {
+          "id": 1798779238484.5234,
+          "ts": 1798779238484,
+          "game": 5,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "throwaway",
+          "time": "09:53 PM"
+        },
+        {
+          "id": 1798779183963.4307,
+          "ts": 1798779183963,
+          "game": 5,
+          "team": "B",
+          "playerName": "Justin Mulcahy",
+          "stat": "taGS",
+          "time": "09:53 PM"
+        },
+        {
+          "id": 1798779162339.9004,
+          "ts": 1798779162339,
+          "game": 5,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "throwaway",
+          "time": "09:52 PM"
+        },
+        {
+          "id": 1798779145803.6194,
+          "ts": 1798779145803,
+          "game": 5,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "throwaway",
+          "time": "09:52 PM"
+        },
+        {
+          "id": 1798779132282.3132,
+          "ts": 1798779132282,
+          "game": 5,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "taGS",
+          "time": "09:52 PM"
+        },
+        {
+          "id": 1798779075673.356,
+          "ts": 1798779075673,
+          "game": 5,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "block",
+          "time": "09:51 PM"
+        },
+        {
+          "id": 1798779073545.6953,
+          "ts": 1798779073545,
+          "game": 5,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "throwaway",
+          "time": "09:51 PM"
+        },
+        {
+          "id": 1798779020784.6455,
+          "ts": 1798779020784,
+          "game": 5,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "goal1",
+          "time": "09:50 PM",
+          "loc": {
+            "x": 60.9,
+            "y": 82.6
+          }
+        },
+        {
+          "id": 1798779019400.3706,
+          "ts": 1798779019400,
+          "game": 5,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "assist",
+          "time": "09:50 PM",
+          "loc": {
+            "x": 46.3,
+            "y": 69.4
+          }
+        },
+        {
+          "id": 1798778980759.0227,
+          "ts": 1798778980759,
+          "game": 5,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "taGS",
+          "time": "09:49 PM"
+        },
+        {
+          "id": 1798778929357.525,
+          "ts": 1798778929357,
+          "game": 5,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "goal1",
+          "time": "09:48 PM",
+          "loc": {
+            "x": 62.9,
+            "y": 77.8
+          }
+        },
+        {
+          "id": 1798778927606.6108,
+          "ts": 1798778927606,
+          "game": 5,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "assist",
+          "time": "09:48 PM",
+          "loc": {
+            "x": 47,
+            "y": 69
+          }
+        },
+        {
+          "id": 1798778876981.7793,
+          "ts": 1798778876981,
+          "game": 5,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "drop",
+          "time": "09:47 PM"
+        },
+        {
+          "id": 1798778866444.1414,
+          "ts": 1798778866444,
+          "game": 5,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "taGS",
+          "time": "09:47 PM"
+        },
+        {
+          "id": 1798778831475.7031,
+          "ts": 1798778831475,
+          "game": 5,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "blockGS",
+          "time": "09:47 PM"
+        },
+        {
+          "id": 1798778828324.2844,
+          "ts": 1798778828324,
+          "game": 5,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "taGS",
+          "time": "09:47 PM"
+        },
+        {
+          "id": 1798778804587.9382,
+          "ts": 1798778804587,
+          "game": 5,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "taGS",
+          "time": "09:46 PM"
+        },
+        {
+          "id": 1798778773378.657,
+          "ts": 1798778773378,
+          "game": 5,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "throwaway",
+          "time": "09:46 PM"
+        },
+        {
+          "id": 1798778736017.2627,
+          "ts": 1798778736017,
+          "game": 5,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "blockGS",
+          "time": "09:45 PM"
+        },
+        {
+          "id": 1798778732641.9734,
+          "ts": 1798778732641,
+          "game": 5,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "taGS",
+          "time": "09:45 PM"
+        },
+        {
+          "id": 1798778699408.2766,
+          "ts": 1798778699408,
+          "game": 5,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "goal1",
+          "time": "09:44 PM",
+          "loc": {
+            "x": 38.8,
+            "y": 82.5
+          }
+        },
+        {
+          "id": 1798778692216.8975,
+          "ts": 1798778692216,
+          "game": 5,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "assist",
+          "time": "09:44 PM",
+          "loc": {
+            "x": 57.8,
+            "y": 60.1
+          }
+        },
+        {
+          "id": 1798778516572.5498,
+          "ts": 1798778516572,
+          "game": 5,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "goal1",
+          "time": "09:41 PM",
+          "loc": {
+            "x": 50.1,
+            "y": 81.2
+          }
+        },
+        {
+          "id": 1798778507364.7793,
+          "ts": 1798778507364,
+          "game": 5,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "assist",
+          "time": "09:41 PM",
+          "loc": {
+            "x": 42.5,
+            "y": 66.9
+          }
+        },
+        {
+          "id": 1798778417434.5376,
+          "ts": 1798778417434,
+          "game": 5,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "blockGS",
+          "time": "09:40 PM"
+        },
+        {
+          "id": 1798778414090.4858,
+          "ts": 1798778414090,
+          "game": 5,
+          "team": "B",
+          "playerName": "Justin Mulcahy",
+          "stat": "taGS",
+          "time": "09:40 PM"
+        },
+        {
+          "id": 1798778390737.3396,
+          "ts": 1798778390737,
+          "game": 5,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "taGS",
+          "time": "09:39 PM"
+        },
+        {
+          "id": 1798778362937.9343,
+          "ts": 1798778362937,
+          "game": 5,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "block",
+          "time": "09:39 PM"
+        },
+        {
+          "id": 1798778358232.0615,
+          "ts": 1798778358232,
+          "game": 5,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "throwaway",
+          "time": "09:39 PM"
+        },
+        {
+          "id": 1798778348929.8318,
+          "ts": 1798778348929,
+          "game": 5,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "taGS",
+          "time": "09:39 PM"
+        },
+        {
+          "id": 1798754430409.8562,
+          "ts": 1798754430409,
+          "game": 5,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "stall",
+          "time": "03:00 PM"
+        },
+        {
+          "id": 1798751595823.3584,
+          "ts": 1798751595823,
+          "game": 4,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "goal1",
+          "time": "02:13 PM",
+          "loc": {
+            "x": 38.1,
+            "y": 81.5
+          }
+        },
+        {
+          "id": 1798751594735.459,
+          "ts": 1798751594735,
+          "game": 4,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "assist",
+          "time": "02:13 PM",
+          "loc": {
+            "x": 56.4,
+            "y": 71.1
+          }
+        },
+        {
+          "id": 1798751497493.229,
+          "ts": 1798751497493,
+          "game": 4,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "taGS",
+          "time": "02:11 PM"
+        },
+        {
+          "id": 1798751483724.5244,
+          "ts": 1798751483724,
+          "game": 4,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "taGS",
+          "time": "02:11 PM"
+        },
+        {
+          "id": 1798751405962.6987,
+          "ts": 1798751405962,
+          "game": 4,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "goal1",
+          "time": "02:10 PM",
+          "loc": {
+            "x": 38.1,
+            "y": 77
+          }
+        },
+        {
+          "id": 1798751402458.4016,
+          "ts": 1798751402458,
+          "game": 4,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "assist",
+          "time": "02:10 PM",
+          "loc": {
+            "x": 49,
+            "y": 68.5
+          }
+        },
+        {
+          "id": 1798751322025.4797,
+          "ts": 1798751322025,
+          "game": 4,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "blockGS",
+          "time": "02:08 PM"
+        },
+        {
+          "id": 1798751319761.6575,
+          "ts": 1798751319761,
+          "game": 4,
+          "team": "B",
+          "playerName": "Justin Mulcahy",
+          "stat": "taGS",
+          "time": "02:08 PM"
+        },
+        {
+          "id": 1798751278679.7964,
+          "ts": 1798751278679,
+          "game": 4,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "goal1",
+          "time": "02:07 PM",
+          "loc": {
+            "x": 61.5,
+            "y": 76.6
+          }
+        },
+        {
+          "id": 1798751275127.328,
+          "ts": 1798751275127,
+          "game": 4,
+          "team": "B",
+          "playerName": "Justin Mulcahy",
+          "stat": "assist",
+          "time": "02:07 PM",
+          "loc": {
+            "x": 40.1,
+            "y": 69.2
+          }
+        },
+        {
+          "id": 1798751240014.1494,
+          "ts": 1798751240014,
+          "game": 4,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "taGS",
+          "time": "02:07 PM"
+        },
+        {
+          "id": 1798751220382.614,
+          "ts": 1798751220382,
+          "game": 4,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "blockGS",
+          "time": "02:07 PM"
+        },
+        {
+          "id": 1798751218094.2412,
+          "ts": 1798751218094,
+          "game": 4,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "taGS",
+          "time": "02:06 PM"
+        },
+        {
+          "id": 1798751207142.6863,
+          "ts": 1798751207142,
+          "game": 4,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "drop",
+          "time": "02:06 PM"
+        },
+        {
+          "id": 1798751199030.0784,
+          "ts": 1798751199030,
+          "game": 4,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "blockGS",
+          "time": "02:06 PM"
+        },
+        {
+          "id": 1798751193310.3625,
+          "ts": 1798751193310,
+          "game": 4,
+          "team": "B",
+          "playerName": "Justin Mulcahy",
+          "stat": "taGS",
+          "time": "02:06 PM"
+        },
+        {
+          "id": 1798752951766.395,
+          "ts": 1798751170125.25,
+          "game": 4,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "goal1",
+          "time": "02:35 PM",
+          "loc": {
+            "x": 56.5,
+            "y": 85.3
+          }
+        },
+        {
+          "id": 1798752761252.8374,
+          "ts": 1798751146940.5,
+          "game": 4,
+          "team": "B",
+          "playerName": "Justin Mulcahy",
+          "stat": "assist",
+          "time": "02:32 PM",
+          "loc": {
+            "x": 44.1,
+            "y": 72.3
+          }
+        },
+        {
+          "id": 1798751100571.2656,
+          "ts": 1798751100571,
+          "game": 4,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "taGS",
+          "time": "02:05 PM"
+        },
+        {
+          "id": 1798751074827.2112,
+          "ts": 1798751074827,
+          "game": 4,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "goal1",
+          "time": "02:04 PM",
+          "loc": {
+            "x": 49,
+            "y": 75.6
+          }
+        },
+        {
+          "id": 1798751073483.7305,
+          "ts": 1798751073483,
+          "game": 4,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "assist",
+          "time": "02:04 PM",
+          "loc": {
+            "x": 54.7,
+            "y": 69.3
+          }
+        },
+        {
+          "id": 1798750970593.7576,
+          "ts": 1798750970593,
+          "game": 4,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "goal1",
+          "time": "02:02 PM",
+          "loc": {
+            "x": 37.9,
+            "y": 76.1
+          }
+        },
+        {
+          "id": 1798750968216.9983,
+          "ts": 1798750968216,
+          "game": 4,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "assist",
+          "time": "02:02 PM",
+          "loc": {
+            "x": 40.3,
+            "y": 71.2
+          }
+        },
+        {
+          "id": 1798750918719.4167,
+          "ts": 1798750918719,
+          "game": 4,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "taGS",
+          "time": "02:01 PM"
+        },
+        {
+          "id": 1798750906895.4111,
+          "ts": 1798750906895,
+          "game": 4,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "blockGS",
+          "time": "02:01 PM"
+        },
+        {
+          "id": 1798750905199.092,
+          "ts": 1798750905199,
+          "game": 4,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "taGS",
+          "time": "02:01 PM"
+        },
+        {
+          "id": 1798750888302.7815,
+          "ts": 1798750888302,
+          "game": 4,
+          "team": "B",
+          "playerName": "Justin Mulcahy",
+          "stat": "throwaway",
+          "time": "02:01 PM"
+        },
+        {
+          "id": 1798750879638.0356,
+          "ts": 1798750879638,
+          "game": 4,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "block",
+          "time": "02:01 PM"
+        },
+        {
+          "id": 1798750878063.0183,
+          "ts": 1798750878063,
+          "game": 4,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "throwaway",
+          "time": "02:01 PM"
+        },
+        {
+          "id": 1798750833749.949,
+          "ts": 1798750833749,
+          "game": 4,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "goal1",
+          "time": "02:00 PM",
+          "loc": {
+            "x": 62.4,
+            "y": 78
+          }
+        },
+        {
+          "id": 1798750830709.487,
+          "ts": 1798750830709,
+          "game": 4,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "assist",
+          "time": "02:00 PM",
+          "loc": {
+            "x": 48.9,
+            "y": 72.2
+          }
+        },
+        {
+          "id": 1798750744547.0908,
+          "ts": 1798750744547,
+          "game": 4,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "goal1",
+          "time": "01:59 PM",
+          "loc": {
+            "x": 51.2,
+            "y": 84.2
+          }
+        },
+        {
+          "id": 1798750743003.6372,
+          "ts": 1798750743003,
+          "game": 4,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "assist",
+          "time": "01:59 PM",
+          "loc": {
+            "x": 39,
+            "y": 72.6
+          }
+        },
+        {
+          "id": 1798750699042.7834,
+          "ts": 1798750699042,
+          "game": 4,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "blockGS",
+          "time": "01:58 PM"
+        },
+        {
+          "id": 1798750692778.7185,
+          "ts": 1798750692778,
+          "game": 4,
+          "team": "B",
+          "playerName": "Justin Mulcahy",
+          "stat": "taGS",
+          "time": "01:58 PM"
+        },
+        {
+          "id": 1798750650753.012,
+          "ts": 1798750650753,
+          "game": 4,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "taGS",
+          "time": "01:57 PM"
+        },
+        {
+          "id": 1798750603864.292,
+          "ts": 1798750603864,
+          "game": 4,
+          "team": "B",
+          "playerName": "Justin Mulcahy",
+          "stat": "taGS",
+          "time": "01:56 PM"
+        },
+        {
+          "id": 1798750580240.3406,
+          "ts": 1798750580240,
+          "game": 4,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "block",
+          "time": "01:56 PM"
+        },
+        {
+          "id": 1798750577247.1755,
+          "ts": 1798750577247,
+          "game": 4,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "throwaway",
+          "time": "01:56 PM"
+        },
+        {
+          "id": 1798750561191.213,
+          "ts": 1798750561191,
+          "game": 4,
+          "team": "B",
+          "playerName": "Justin Mulcahy",
+          "stat": "taGS",
+          "time": "01:56 PM"
+        },
+        {
+          "id": 1798750535086.0308,
+          "ts": 1798750535086,
+          "game": 4,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "throwaway",
+          "time": "01:55 PM"
+        },
+        {
+          "id": 1798750520702.7773,
+          "ts": 1798750520702,
+          "game": 4,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "taGS",
+          "time": "01:55 PM"
+        },
+        {
+          "id": 1798750501230.636,
+          "ts": 1798750501230,
+          "game": 4,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "throwaway",
+          "time": "01:55 PM"
+        },
+        {
+          "id": 1798750478389.9983,
+          "ts": 1798750478389,
+          "game": 4,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "block",
+          "time": "01:54 PM"
+        },
+        {
+          "id": 1798750476877.7651,
+          "ts": 1798750476877,
+          "game": 4,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "throwaway",
+          "time": "01:54 PM"
+        },
+        {
+          "id": 1798750466277.622,
+          "ts": 1798750466277,
+          "game": 4,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "throwaway",
+          "time": "01:54 PM"
+        },
+        {
+          "id": 1798704632566.885,
+          "ts": 1798704632566,
+          "game": 3,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "goal1",
+          "time": "01:10 AM",
+          "loc": {
+            "x": 38.5,
+            "y": 76.4
+          }
+        },
+        {
+          "id": 1798704631254.3367,
+          "ts": 1798704631254,
+          "game": 3,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "assist",
+          "time": "01:10 AM",
+          "loc": {
+            "x": 58.2,
+            "y": 69.7
+          }
+        },
+        {
+          "id": 1798704552501.4597,
+          "ts": 1798704552501,
+          "game": 3,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "block",
+          "time": "01:09 AM"
+        },
+        {
+          "id": 1798704550381.5872,
+          "ts": 1798704550381,
+          "game": 3,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "throwaway",
+          "time": "01:09 AM"
+        },
+        {
+          "id": 1798704493779.339,
+          "ts": 1798704493779,
+          "game": 3,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "goal1",
+          "time": "01:08 AM",
+          "loc": {
+            "x": 57.1,
+            "y": 74.9
+          }
+        },
+        {
+          "id": 1798704491963.661,
+          "ts": 1798704491963,
+          "game": 3,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "assist",
+          "time": "01:08 AM",
+          "loc": {
+            "x": 54.2,
+            "y": 65.7
+          }
+        },
+        {
+          "id": 1798704439346.1292,
+          "ts": 1798704439346,
+          "game": 3,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "throwaway",
+          "time": "01:07 AM"
+        },
+        {
+          "id": 1798704416970.8262,
+          "ts": 1798704416970,
+          "game": 3,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "blockGS",
+          "time": "01:06 AM"
+        },
+        {
+          "id": 1798704414969.146,
+          "ts": 1798704414969,
+          "game": 3,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "taGS",
+          "time": "01:06 AM"
+        },
+        {
+          "id": 1798704388337.0598,
+          "ts": 1798704388337,
+          "game": 3,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "throwaway",
+          "time": "01:06 AM"
+        },
+        {
+          "id": 1798704357576.1104,
+          "ts": 1798704357576,
+          "game": 3,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "goal1",
+          "time": "01:05 AM",
+          "loc": {
+            "x": 43,
+            "y": 76.7
+          }
+        },
+        {
+          "id": 1798704356000.178,
+          "ts": 1798704356000,
+          "game": 3,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "assist",
+          "time": "01:05 AM",
+          "loc": {
+            "x": 55.3,
+            "y": 69.4
+          }
+        },
+        {
+          "id": 1798704260574.6824,
+          "ts": 1798704260574,
+          "game": 3,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "goal1",
+          "time": "01:04 AM",
+          "loc": {
+            "x": 49.8,
+            "y": 86.8
+          }
+        },
+        {
+          "id": 1798704259502.83,
+          "ts": 1798704259502,
+          "game": 3,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "assist",
+          "time": "01:04 AM",
+          "loc": {
+            "x": 31,
+            "y": 64.8
+          }
+        },
+        {
+          "id": 1798704235133.327,
+          "ts": 1798704235133,
+          "game": 3,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "block",
+          "time": "01:03 AM"
+        },
+        {
+          "id": 1798704232989.0283,
+          "ts": 1798704232989,
+          "game": 3,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "throwaway",
+          "time": "01:03 AM"
+        },
+        {
+          "id": 1798704204789.001,
+          "ts": 1798704204789,
+          "game": 3,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "taGS",
+          "time": "01:03 AM"
+        },
+        {
+          "id": 1798704179852.074,
+          "ts": 1798704179852,
+          "game": 3,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "drop",
+          "time": "01:02 AM"
+        },
+        {
+          "id": 1798704169660.0479,
+          "ts": 1798704169660,
+          "game": 3,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "taGS",
+          "time": "01:02 AM"
+        },
+        {
+          "id": 1798704088946.377,
+          "ts": 1798704088946,
+          "game": 3,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "goal1",
+          "time": "01:01 AM",
+          "loc": {
+            "x": 44.8,
+            "y": 86.2
+          }
+        },
+        {
+          "id": 1798704087842.309,
+          "ts": 1798704087842,
+          "game": 3,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "assist",
+          "time": "01:01 AM",
+          "loc": {
+            "x": 55.3,
+            "y": 67.8
+          }
+        },
+        {
+          "id": 1798703816755.2004,
+          "ts": 1798703816755,
+          "game": 3,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "throwaway",
+          "time": "12:56 AM"
+        },
+        {
+          "id": 1798703806500.299,
+          "ts": 1798703806500,
+          "game": 3,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "block",
+          "time": "12:56 AM"
+        },
+        {
+          "id": 1798703805123.4893,
+          "ts": 1798703805123,
+          "game": 3,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "throwaway",
+          "time": "12:56 AM"
+        },
+        {
+          "id": 1798703770770.973,
+          "ts": 1798703770770,
+          "game": 3,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "block",
+          "time": "12:56 AM"
+        },
+        {
+          "id": 1798703764458.0183,
+          "ts": 1798703764458,
+          "game": 3,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "throwaway",
+          "time": "12:56 AM"
+        },
+        {
+          "id": 1798703746194.2705,
+          "ts": 1798703746194,
+          "game": 3,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "throwaway",
+          "time": "12:55 AM"
+        },
+        {
+          "id": 1798703723385.4973,
+          "ts": 1798703723385,
+          "game": 3,
+          "team": "B",
+          "playerName": "Justin Mulcahy",
+          "stat": "taGS",
+          "time": "12:55 AM"
+        },
+        {
+          "id": 1798703700057.3225,
+          "ts": 1798703700057,
+          "game": 3,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "taGS",
+          "time": "12:55 AM"
+        },
+        {
+          "id": 1798703686481.4155,
+          "ts": 1798703686481,
+          "game": 3,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "throwaway",
+          "time": "12:54 AM"
+        },
+        {
+          "id": 1798703671152.591,
+          "ts": 1798703671152,
+          "game": 3,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "taGS",
+          "time": "12:54 AM"
+        },
+        {
+          "id": 1798703625575.7693,
+          "ts": 1798703625575,
+          "game": 3,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "goal1",
+          "time": "12:53 AM",
+          "loc": {
+            "x": 55.6,
+            "y": 86.5
+          }
+        },
+        {
+          "id": 1798703624471.139,
+          "ts": 1798703624471,
+          "game": 3,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "assist",
+          "time": "12:53 AM",
+          "loc": {
+            "x": 49.4,
+            "y": 69.1
+          }
+        },
+        {
+          "id": 1798703586382.9407,
+          "ts": 1798703586382,
+          "game": 3,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "taGS",
+          "time": "12:53 AM"
+        },
+        {
+          "id": 1798703571270.157,
+          "ts": 1798703571270,
+          "game": 3,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "blockGS",
+          "time": "12:52 AM"
+        },
+        {
+          "id": 1798703550846.4897,
+          "ts": 1798703550846,
+          "game": 3,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "taGS",
+          "time": "12:52 AM"
+        },
+        {
+          "id": 1798703513405.0327,
+          "ts": 1798703513405,
+          "game": 3,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "throwaway",
+          "time": "12:51 AM"
+        },
+        {
+          "id": 1798703487588.6472,
+          "ts": 1798703487588,
+          "game": 3,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "taGS",
+          "time": "12:51 AM"
+        },
+        {
+          "id": 1798703473332.1025,
+          "ts": 1798703473332,
+          "game": 3,
+          "team": "B",
+          "playerName": "Justin Mulcahy",
+          "stat": "taGS",
+          "time": "12:51 AM"
+        },
+        {
+          "id": 1798703402858.6516,
+          "ts": 1798703402858,
+          "game": 3,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "goal1",
+          "time": "12:50 AM",
+          "loc": {
+            "x": 58,
+            "y": 76.4
+          }
+        },
+        {
+          "id": 1798703401130.3914,
+          "ts": 1798703401130,
+          "game": 3,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "assist",
+          "time": "12:50 AM",
+          "loc": {
+            "x": 38.8,
+            "y": 66.4
+          }
+        },
+        {
+          "id": 1798703352881.8381,
+          "ts": 1798703352881,
+          "game": 3,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "taGS",
+          "time": "12:49 AM"
+        },
+        {
+          "id": 1798703318168.2375,
+          "ts": 1798703318168,
+          "game": 3,
+          "team": "B",
+          "playerName": "Justin Mulcahy",
+          "stat": "taGS",
+          "time": "12:48 AM"
+        },
+        {
+          "id": 1798703282879.2708,
+          "ts": 1798703282879,
+          "game": 3,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "throwaway",
+          "time": "12:48 AM"
+        },
+        {
+          "id": 1798703270007.222,
+          "ts": 1798703270007,
+          "game": 3,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "blockGS",
+          "time": "12:47 AM"
+        },
+        {
+          "id": 1798703268247.7812,
+          "ts": 1798703268247,
+          "game": 3,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "taGS",
+          "time": "12:47 AM"
+        },
+        {
+          "id": 1798703228583.8684,
+          "ts": 1798703228583,
+          "game": 3,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "goal1",
+          "time": "12:47 AM",
+          "loc": {
+            "x": 36.4,
+            "y": 80.8
+          }
+        },
+        {
+          "id": 1798703227350.1812,
+          "ts": 1798703227350,
+          "game": 3,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "assist",
+          "time": "12:47 AM",
+          "loc": {
+            "x": 68.1,
+            "y": 71.5
+          }
+        },
+        {
+          "id": 1798703015129.801,
+          "ts": 1798703015129,
+          "game": 3,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "assist",
+          "time": "12:43 AM",
+          "loc": {
+            "x": 75.2,
+            "y": 63
+          }
+        },
+        {
+          "id": 1798703014394.2512,
+          "ts": 1798703014394,
+          "game": 3,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "goal1",
+          "time": "12:43 AM",
+          "loc": {
+            "x": 43.3,
+            "y": 83.8
+          }
+        },
+        {
+          "id": 1798702355658.7556,
+          "ts": 1798702355658,
+          "game": 2,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "goal1",
+          "time": "12:32 AM",
+          "loc": {
+            "x": 55.4,
+            "y": 84.3
+          }
+        },
+        {
+          "id": 1798702352954.9363,
+          "ts": 1798702352954,
+          "game": 2,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "assist",
+          "time": "12:32 AM",
+          "loc": {
+            "x": 36.4,
+            "y": 69.4
+          }
+        },
+        {
+          "id": 1798702270296.865,
+          "ts": 1798702270296,
+          "game": 2,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "blockGS",
+          "time": "12:31 AM"
+        },
+        {
+          "id": 1798702267672.2896,
+          "ts": 1798702267672,
+          "game": 2,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "taGS",
+          "time": "12:31 AM"
+        },
+        {
+          "id": 1798702228903.099,
+          "ts": 1798702228903,
+          "game": 2,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "taGS",
+          "time": "12:30 AM"
+        },
+        {
+          "id": 1798702195046.2231,
+          "ts": 1798702195046,
+          "game": 2,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "taGS",
+          "time": "12:29 AM"
+        },
+        {
+          "id": 1798702172862.0234,
+          "ts": 1798702172862,
+          "game": 2,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "block",
+          "time": "12:29 AM"
+        },
+        {
+          "id": 1798702171166.8008,
+          "ts": 1798702171166,
+          "game": 2,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "throwaway",
+          "time": "12:29 AM"
+        },
+        {
+          "id": 1798702144269.7212,
+          "ts": 1798702144269,
+          "game": 2,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "taGS",
+          "time": "12:29 AM"
+        },
+        {
+          "id": 1798702114477.6882,
+          "ts": 1798702114477,
+          "game": 2,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "goal1",
+          "time": "12:28 AM"
+        },
+        {
+          "id": 1798702108044.7214,
+          "ts": 1798702108044,
+          "game": 2,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "assist",
+          "time": "12:28 AM"
+        },
+        {
+          "id": 1798702068043.0183,
+          "ts": 1798702068043,
+          "game": 2,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "taGS",
+          "time": "12:27 AM"
+        },
+        {
+          "id": 1798702035347.9578,
+          "ts": 1798702035347,
+          "game": 2,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "goal1",
+          "time": "12:27 AM",
+          "loc": {
+            "x": 54.5,
+            "y": 86.5
+          }
+        },
+        {
+          "id": 1798702033899.0132,
+          "ts": 1798702033899,
+          "game": 2,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "assist",
+          "time": "12:27 AM",
+          "loc": {
+            "x": 50.1,
+            "y": 68.8
+          }
+        },
+        {
+          "id": 1798702031475.8726,
+          "ts": 1798702031475,
+          "game": 2,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "throwaway",
+          "time": "12:27 AM"
+        },
+        {
+          "id": 1798701885039.7107,
+          "ts": 1798701885039,
+          "game": 2,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "goal1",
+          "time": "12:24 AM",
+          "loc": {
+            "x": 50,
+            "y": 84.3
+          }
+        },
+        {
+          "id": 1798701882759.2896,
+          "ts": 1798701882759,
+          "game": 2,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "assist",
+          "time": "12:24 AM",
+          "loc": {
+            "x": 71.3,
+            "y": 63.5
+          }
+        },
+        {
+          "id": 1798701800637.3884,
+          "ts": 1798701800637,
+          "game": 2,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "goal1",
+          "time": "12:23 AM",
+          "loc": {
+            "x": 47,
+            "y": 85.6
+          }
+        },
+        {
+          "id": 1798701797589.6926,
+          "ts": 1798701797589,
+          "game": 2,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "assist",
+          "time": "12:23 AM",
+          "loc": {
+            "x": 51.4,
+            "y": 55.9
+          }
+        },
+        {
+          "id": 1798701744396.769,
+          "ts": 1798701744396,
+          "game": 2,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "block",
+          "time": "12:22 AM"
+        },
+        {
+          "id": 1798701742780.0405,
+          "ts": 1798701742780,
+          "game": 2,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "throwaway",
+          "time": "12:22 AM"
+        },
+        {
+          "id": 1798701707355.0718,
+          "ts": 1798701707355,
+          "game": 2,
+          "team": "B",
+          "playerName": "Justin Mulcahy",
+          "stat": "goal1",
+          "time": "12:21 AM",
+          "loc": {
+            "x": 39.2,
+            "y": 76.1
+          }
+        },
+        {
+          "id": 1798701704827.9597,
+          "ts": 1798701704827,
+          "game": 2,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "assist",
+          "time": "12:21 AM",
+          "loc": {
+            "x": 53.8,
+            "y": 67.9
+          }
+        },
+        {
+          "id": 1798701650042.9766,
+          "ts": 1798701650042,
+          "game": 2,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "block",
+          "time": "12:20 AM"
+        },
+        {
+          "id": 1798701647746.7036,
+          "ts": 1798701647746,
+          "game": 2,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "throwaway",
+          "time": "12:20 AM"
+        },
+        {
+          "id": 1798701616145.5195,
+          "ts": 1798701616145,
+          "game": 2,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "goal1",
+          "time": "12:20 AM",
+          "loc": {
+            "x": 50.1,
+            "y": 79.4
+          }
+        },
+        {
+          "id": 1798701615017.886,
+          "ts": 1798701615017,
+          "game": 2,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "assist",
+          "time": "12:20 AM",
+          "loc": {
+            "x": 41.9,
+            "y": 53.4
+          }
+        },
+        {
+          "id": 1798701586449.8977,
+          "ts": 1798701586449,
+          "game": 2,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "drop",
+          "time": "12:19 AM"
+        },
+        {
+          "id": 1798701547816.7869,
+          "ts": 1798701547816,
+          "game": 2,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "goal1",
+          "time": "12:19 AM",
+          "loc": {
+            "x": 57.8,
+            "y": 85.2
+          }
+        },
+        {
+          "id": 1798701546056.9233,
+          "ts": 1798701546056,
+          "game": 2,
+          "team": "B",
+          "playerName": "Justin Mulcahy",
+          "stat": "assist",
+          "time": "12:19 AM",
+          "loc": {
+            "x": 50.5,
+            "y": 69.8
+          }
+        },
+        {
+          "id": 1798701474798.2332,
+          "ts": 1798701474798,
+          "game": 2,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "goal1",
+          "time": "12:17 AM",
+          "loc": {
+            "x": 57.8,
+            "y": 85.3
+          }
+        },
+        {
+          "id": 1798701472558.1707,
+          "ts": 1798701472558,
+          "game": 2,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "assist",
+          "time": "12:17 AM",
+          "loc": {
+            "x": 48.3,
+            "y": 68.8
+          }
+        },
+        {
+          "id": 1798701399956.378,
+          "ts": 1798701399956,
+          "game": 2,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "taGS",
+          "time": "12:16 AM"
+        },
+        {
+          "id": 1798701384068.5051,
+          "ts": 1798701384068,
+          "game": 2,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "drop",
+          "time": "12:16 AM"
+        },
+        {
+          "id": 1798701365612.8196,
+          "ts": 1798701365612,
+          "game": 2,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "taGS",
+          "time": "12:16 AM"
+        },
+        {
+          "id": 1798701299290.6606,
+          "ts": 1798701299290,
+          "game": 2,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "throwaway",
+          "time": "12:14 AM"
+        },
+        {
+          "id": 1798699708045.6555,
+          "ts": 1798699708045,
+          "game": 1,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "goal1",
+          "time": "11:48 PM",
+          "loc": {
+            "x": 44.9,
+            "y": 86.4
+          }
+        },
+        {
+          "id": 1798699704333.3926,
+          "ts": 1798699704333,
+          "game": 1,
+          "team": "B",
+          "playerName": "Justin Mulcahy",
+          "stat": "assist",
+          "time": "11:48 PM",
+          "loc": {
+            "x": 48.7,
+            "y": 64.4
+          }
+        },
+        {
+          "id": 1798699559170.9836,
+          "ts": 1798699559170,
+          "game": 1,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "goal1",
+          "time": "11:45 PM",
+          "loc": {
+            "x": 60.8,
+            "y": 78.5
+          }
+        },
+        {
+          "id": 1798699556210.2083,
+          "ts": 1798699556210,
+          "game": 1,
+          "team": "B",
+          "playerName": "Justin Mulcahy",
+          "stat": "assist",
+          "time": "11:45 PM",
+          "loc": {
+            "x": 37.8,
+            "y": 70.9
+          }
+        },
+        {
+          "id": 1798699166265.035,
+          "ts": 1798699166265,
+          "game": 1,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "goal1",
+          "time": "11:39 PM",
+          "loc": {
+            "x": 60.6,
+            "y": 82.9
+          }
+        },
+        {
+          "id": 1798699164169.9846,
+          "ts": 1798699164169,
+          "game": 1,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "assist",
+          "time": "11:39 PM",
+          "loc": {
+            "x": 45.1,
+            "y": 68.6
+          }
+        },
+        {
+          "id": 1798699149160.0417,
+          "ts": 1798699149160,
+          "game": 1,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "throwaway",
+          "time": "11:39 PM"
+        },
+        {
+          "id": 1798699140576.9204,
+          "ts": 1798699140576,
+          "game": 1,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "throwaway",
+          "time": "11:39 PM"
+        },
+        {
+          "id": 1798699131088.0405,
+          "ts": 1798699131088,
+          "game": 1,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "taGS",
+          "time": "11:38 PM"
+        },
+        {
+          "id": 1798699098575.4604,
+          "ts": 1798699098575,
+          "game": 1,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "block",
+          "time": "11:38 PM"
+        },
+        {
+          "id": 1798699095783.6628,
+          "ts": 1798699095783,
+          "game": 1,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "throwaway",
+          "time": "11:38 PM"
+        },
+        {
+          "id": 1798699084351.9607,
+          "ts": 1798699084351,
+          "game": 1,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "drop",
+          "time": "11:38 PM"
+        },
+        {
+          "id": 1798699075167.2002,
+          "ts": 1798699075167,
+          "game": 1,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "block",
+          "time": "11:37 PM"
+        },
+        {
+          "id": 1798699073735.7322,
+          "ts": 1798699073735,
+          "game": 1,
+          "team": "B",
+          "playerName": "Justin Mulcahy",
+          "stat": "throwaway",
+          "time": "11:37 PM"
+        },
+        {
+          "id": 1798699060846.2107,
+          "ts": 1798699060846,
+          "game": 1,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "throwaway",
+          "time": "11:37 PM"
+        },
+        {
+          "id": 1798699030046.0505,
+          "ts": 1798699030046,
+          "game": 1,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "block",
+          "time": "11:37 PM"
+        },
+        {
+          "id": 1798699027509.022,
+          "ts": 1798699027509,
+          "game": 1,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "throwaway",
+          "time": "11:37 PM"
+        },
+        {
+          "id": 1798699016389.5378,
+          "ts": 1798699016389,
+          "game": 1,
+          "team": "B",
+          "playerName": "Justin Mulcahy",
+          "stat": "block",
+          "time": "11:36 PM"
+        },
+        {
+          "id": 1798699012149.3418,
+          "ts": 1798699012149,
+          "game": 1,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "throwaway",
+          "time": "11:36 PM"
+        },
+        {
+          "id": 1798699002205.4878,
+          "ts": 1798699002205,
+          "game": 1,
+          "team": "A",
+          "playerName": "Derek Knoechel",
+          "stat": "blockGS",
+          "time": "11:36 PM"
+        },
+        {
+          "id": 1798699000333.8845,
+          "ts": 1798699000333,
+          "game": 1,
+          "team": "B",
+          "playerName": "Justin Mulcahy",
+          "stat": "taGS",
+          "time": "11:36 PM"
+        },
+        {
+          "id": 1798698965836.3047,
+          "ts": 1798698965836,
+          "game": 1,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "goal1",
+          "time": "11:36 PM",
+          "loc": {
+            "x": 48.9,
+            "y": 86.2
+          }
+        },
+        {
+          "id": 1798698957780.3647,
+          "ts": 1798698957780,
+          "game": 1,
+          "team": "B",
+          "playerName": "Justin Mulcahy",
+          "stat": "assist",
+          "time": "11:35 PM",
+          "loc": {
+            "x": 65,
+            "y": 68.4
+          }
+        },
+        {
+          "id": 1798698822529.8398,
+          "ts": 1798698822529,
+          "game": 1,
+          "team": "B",
+          "playerName": "Justin Mulcahy",
+          "stat": "blockGS",
+          "time": "11:33 PM"
+        },
+        {
+          "id": 1798698816281.2012,
+          "ts": 1798698816281,
+          "game": 1,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "stat": "taGS",
+          "time": "11:33 PM"
+        },
+        {
+          "id": 1798698805336.2468,
+          "ts": 1798698805336,
+          "game": 1,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "taGS",
+          "time": "11:33 PM"
+        },
+        {
+          "id": 1798698794032.9685,
+          "ts": 1798698794032,
+          "game": 1,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "throwaway",
+          "time": "11:33 PM"
+        },
+        {
+          "id": 1798698774696.5461,
+          "ts": 1798698774696,
+          "game": 1,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "throwaway",
+          "time": "11:32 PM"
+        },
+        {
+          "id": 1798698741759.139,
+          "ts": 1798698741759,
+          "game": 1,
+          "team": "B",
+          "playerName": "Silas",
+          "stat": "goal1",
+          "time": "11:32 PM",
+          "loc": {
+            "x": 47.1,
+            "y": 87.2
+          }
+        },
+        {
+          "id": 1798698739671.1165,
+          "ts": 1798698739671,
+          "game": 1,
+          "team": "B",
+          "playerName": "Justin Mulcahy",
+          "stat": "assist",
+          "time": "11:32 PM",
+          "loc": {
+            "x": 52,
+            "y": 59.7
+          }
+        },
+        {
+          "id": 1798698713054.6892,
+          "ts": 1798698713054,
+          "game": 1,
+          "team": "B",
+          "playerName": "Phil",
+          "stat": "blockGS",
+          "time": "11:31 PM"
+        },
+        {
+          "id": 1798698709446.3977,
+          "ts": 1798698709446,
+          "game": 1,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "taGS",
+          "time": "11:31 PM"
+        },
+        {
+          "id": 1798698694972.9207,
+          "ts": 1798698694972,
+          "game": 1,
+          "team": "B",
+          "playerName": "Quinn",
+          "stat": "stall",
+          "time": "11:31 PM"
+        },
+        {
+          "id": 1798698644101.627,
+          "ts": 1798698644101,
+          "game": 1,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "drop",
+          "time": "11:30 PM"
+        },
+        {
+          "id": 1798698607964.1277,
+          "ts": 1798698607964,
+          "game": 1,
+          "team": "A",
+          "playerName": "Ethan",
+          "stat": "goal1",
+          "time": "11:30 PM",
+          "loc": {
+            "x": 59.1,
+            "y": 84.6
+          }
+        },
+        {
+          "id": 1798698603612.8293,
+          "ts": 1798698603612,
+          "game": 1,
+          "team": "A",
+          "playerName": "Richie",
+          "stat": "assist",
+          "time": "11:30 PM",
+          "loc": {
+            "x": 49.3,
+            "y": 65.4
+          }
+        }
+      ],
+      "highlights": [
+        {
+          "id": 1798779633049.2302,
+          "ts": 1798779633049,
+          "game": 5,
+          "team": "B",
+          "playerName": "Silas",
+          "tag": "layoutCatch",
+          "label": "Layout Catch",
+          "time": "10:00 PM"
+        },
+        {
+          "id": 1798778697551.2197,
+          "ts": 1798778697551,
+          "game": 5,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "tag": "doink",
+          "label": "Doink",
+          "time": "09:44 PM"
+        },
+        {
+          "id": 1798751101754.713,
+          "ts": 1798751101754,
+          "game": 4,
+          "team": "A",
+          "playerName": "Russ Hamilton",
+          "tag": "doink",
+          "label": "Doink",
+          "time": "02:05 PM"
+        },
+        {
+          "id": 1798703588561.771,
+          "ts": 1798703588561,
+          "game": 3,
+          "team": "B",
+          "playerName": "Quinn",
+          "tag": "doink",
+          "label": "Doink",
+          "time": "12:53 AM"
+        },
+        {
+          "id": 1798702232230.282,
+          "ts": 1798702232230,
+          "game": 2,
+          "team": "B",
+          "playerName": "Silas",
+          "tag": "doink",
+          "label": "Doink",
+          "time": "12:30 AM"
+        },
+        {
+          "id": 1798702109320.0044,
+          "ts": 1798702109320,
+          "game": 2,
+          "team": "A",
+          "playerName": "Richie",
+          "tag": "doink",
+          "label": "Doink",
+          "time": "12:28 AM"
+        },
+        {
+          "id": 1798701947493.2083,
+          "ts": 1798701947493,
+          "game": 2,
+          "team": "B",
+          "playerName": "Justin Mulcahy",
+          "tag": "doink",
+          "label": "Doink",
+          "time": "12:25 AM"
+        },
+        {
+          "id": 1798701918302.5623,
+          "ts": 1798701918302,
+          "game": 2,
+          "team": "A",
+          "playerName": "Ethan",
+          "tag": "doink",
+          "label": "Doink",
+          "time": "12:25 AM"
+        }
+      ],
+      "recap": "Down two games early in a gritty 4v4 battle, Dark pulled off a thrilling reverse sweep by taking three straight to steal the series 3-2 in a nail-biter finale. Russ Hamilton took home Series MVP by orchestrating the offence and locking down the field on defence, while Ethan and Silas traded highlight-reel scores (including a clutch Game 5 layout catch from Silas) on a morning that saw the hoop rattled seven separate times."
+    },
+    {
       "id": "2026-dec-13",
       "season": "2027-pre",
       "date": "2026-12-13",
